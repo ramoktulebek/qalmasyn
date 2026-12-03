@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Qalmasyn для заведений — продавайте остатки дня</title>
+  <meta name="theme-color" content="#1d2a24">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🥐</text></svg>">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="app.css">
+  <style>
+    .pitch-hero { padding: 48px 0 24px; }
+    .pitch section { padding: 56px 0; }
+    .pitch .hero__actions { margin-bottom: 0; }
+  </style>
+</head>
+<body class="pitch">
+
+<div class="demobar">
+  <span class="demobar__tag">ДЕМО</span>
+  <a href="index.html">Покупатель</a>
+  <a href="partner.html">Заведение</a>
+  <a href="pitch.html" class="is-active">Условия</a>
+</div>
+
+<main>
+  <section class="pitch-hero">
+    <div class="container">
+      <a href="../index.html" class="logo" style="margin-bottom:28px"><span class="logo__mark">Q</span>Qalmasyn</a>
+      <p class="badge">Для пекарен, кофеен и кафе Актау</p>
+      <h1>Продавайте остатки дня, а&nbsp;не&nbsp;выбрасывайте их</h1>
+      <p class="lead">Вечером вы собираете из того, что не продалось, пакеты-сюрпризы и ставите свою цену. Люди рядом бронируют их в нашем приложении, приходят в ваше время и платят вам на кассе. <b>Комиссия для заведения — 0%.</b></p>
+      <div class="hero__actions">
+        <a href="index.html" class="btn">Как это видит покупатель</a>
+        <a href="partner.html" class="btn btn--ghost">Попробовать панель заведения</a>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <div class="section-head"><h2>Что нужно от вас</h2></div>
+      <div class="steps">
+        <div class="step">
+          <div class="step__num">1</div>
+          <h3>Вечером — 1 минута</h3>
+          <p>Видите, что останется, и выставляете в панели: сколько пакетов, ваша цена и время выдачи.</p>
+        </div>
+        <div class="step">
+          <div class="step__num">2</div>
+          <h3>Клиенты бронируют</h3>
+          <p>Брони сразу видны в панели: имя, телефон и код. Никаких звонков.</p>
+        </div>
+        <div class="step">
+          <div class="step__num">3</div>
+          <h3>Выдача по коду</h3>
+          <p>Клиент называет код, вы проверяете его в панели, клиент платит по вашему Kaspi QR.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section style="background:#fff;border-block:1px solid var(--line)">
+    <div class="container">
+      <div class="section-head">
+        <h2>Сколько можно вернуть за месяц</h2>
+        <p>Подвигайте ползунки под своё заведение.</p>
+      </div>
+      <div class="calc">
+        <div>
+          <div class="field">
+            <label for="c-packs">Пакетов в вечер <output id="o-packs"></output></label>
+            <input id="c-packs" type="range" min="1" max="20" value="4">
+          </div>
+          <div class="field">
+            <label for="c-price">Ваша цена пакета <output id="o-price"></output></label>
+            <input id="c-price" type="range" min="500" max="5000" step="100" value="1500">
+          </div>
+          <div class="field">
+            <label for="c-days">Дней в месяц с остатками <output id="o-days"></output></label>
+            <input id="c-days" type="range" min="1" max="30" value="25">
+          </div>
+        </div>
+        <div class="calc__result">
+          <div class="calc__line"><span>Пакетов в месяц</span><b id="r-count"></b></div>
+          <div class="calc__line"><span>Комиссия Qalmasyn</span><b>0 ₸</b></div>
+          <div class="calc__line calc__total"><span>Вам в месяц</span><b id="r-net"></b></div>
+          <p class="hint">Это деньги за еду, которая иначе ушла бы в списание. Плюс новые гости, которые потом приходят за полную цену.</p>
+          <p class="hint" id="r-buyer"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <div class="section-head"><h2>Условия</h2></div>
+      <div class="terms">
+        <div class="term"><h3>Подключение — бесплатно</h3><p>Без абонплаты и без оборудования. Нужен только телефон.</p></div>
+        <div class="term"><h3>Комиссия — 0%</h3><p id="t-fee"></p></div>
+        <div class="term"><h3>Деньги — сразу вам</h3><p>Клиент платит на кассе по вашему Kaspi QR. Мы не держим ваши деньги.</p></div>
+        <div class="term"><h3>Без обязательств</h3><p>Нет остатков — не выставляете. Можно остановиться в любой момент.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="faq" style="border-top:1px solid var(--line)">
+    <div class="container faq__inner">
+      <div class="section-head"><h2>Частые вопросы заведений</h2></div>
+      <details>
+        <summary>Не перестанут ли постоянные гости покупать по полной цене?</summary>
+        <p>Пакет — это сюрприз: выбрать конкретный товар нельзя, и забрать его можно только вечером в ваше окно. Обычно его берут другие люди — студенты и те, кто хочет попробовать новое место.</p>
+      </details>
+      <details>
+        <summary>Что если клиент забронировал и не пришёл?</summary>
+        <p>Покупатель заранее платит сервисный сбор, поэтому неявок меньше. А если всё же не пришёл — вы ничего не теряете: пакет остаётся у вас, и его можно продать как обычно.</p>
+      </details>
+      <details>
+        <summary>На чём тогда зарабатывает Qalmasyn?</summary>
+        <p id="faq-fee"></p>
+      </details>
+      <details>
+        <summary>А если в какой-то день ничего не останется?</summary>
+        <p>Просто не выставляйте пакеты. Обязательного количества нет.</p>
+      </details>
+      <details>
+        <summary>Кто отвечает за качество?</summary>
+        <p>Заведение — так же, как при обычной продаже. Кладите только то, что сами продали бы сегодня.</p>
+      </details>
+      <details>
+        <summary>Сколько времени это занимает у персонала?</summary>
+        <p>Около минуты вечером, чтобы выставить пакеты, и несколько секунд на выдачу по коду.</p>
+      </details>
+    </div>
+  </section>
+
+  <section>
+    <div class="container center">
+      <h2>Попробуем у вас?</h2>
+      <p class="lead" style="margin:0 auto 24px">Подключим за 5 минут прямо сейчас.</p>
+      <a href="partner.html" class="btn">Подключить заведение</a>
+    </div>
+  </section>
+</main>
+
+<script src="config.js"></script>
+<script src="store.js"></script>
+<script>
+  // В рабочем режиме прячем полоску «ДЕМО»
+  if ((window.QALMASYN_CONFIG || {}).supabaseUrl && sessionStorage.getItem("qalmasyn_force_demo") !== "1") document.body.classList.add("is-live");
+</script>
+<script>
+  (function () {
+    const { $, fmt } = UI;
+    const { buyerFee, minDiscount } = Store.CONFIG;
+    const minPct = Math.round(minDiscount * 100);
+    $('#t-fee').textContent = `Вы ставите свою цену и получаете её целиком. Покупатель отдельно платит нам сервисный сбор ${fmt(buyerFee)} за бронь.`;
+    $('#faq-fee').textContent = `На сервисном сборе ${fmt(buyerFee)}, который покупатель платит при брони. Например, ваша цена ${fmt(1200)} — покупатель видит ${fmt(1200 + buyerFee)}: ${fmt(1200)} платит вам на кассе, ${fmt(buyerFee)} — нам. Единственное правило: для покупателя пакет должен быть дешевле обычного минимум на ${minPct}%, иначе ему неинтересно.`;
+
+    function calc() {
+      const packs = +$('#c-packs').value, price = +$('#c-price').value, days = +$('#c-days').value;
+      const count = packs * days;
+      $('#o-packs').textContent = packs;
+      $('#o-price').textContent = fmt(price);
+      $('#o-days').textContent = days;
+      $('#r-count').textContent = count;
+      $('#r-net').textContent = fmt(count * price);
+      $('#r-buyer').textContent = `Покупатель увидит ${fmt(price + buyerFee)} за пакет (ваши ${fmt(price)} + сбор ${fmt(buyerFee)}).`;
+    }
+    document.querySelectorAll('.calc input').forEach((i) => i.addEventListener('input', calc));
+    calc();
+  })();
+</script>
+</body>
+</html>

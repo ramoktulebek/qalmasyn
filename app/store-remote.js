@@ -1,0 +1,237 @@
+// Хранилище данных: РАБОЧИЙ режим (сервер Supabase).
+// Включается, если в config.js заданы supabaseUrl и supabaseAnonKey.
+// Демо можно открыть принудительно ссылкой с ?demo, вернуться — ?live.
+(function () {
+  const cfg = window.QALMASYN_CONFIG || {};
+  const params = new URLSearchParams(location.search);
+  if (params.has('demo')) sessionStorage.setItem('qalmasyn_force_demo', '1');
+  if (params.has('live')) sessionStorage.removeItem('qalmasyn_force_demo');
+  const forceDemo = sessionStorage.getItem('qalmasyn_force_demo') === '1';
+
+  if (!cfg.supabaseUrl || !cfg.supabaseAnonKey || forceDemo) return; // остаётся демо (store.js)
+  if (!window.supabase) {
+    console.error('Не загрузилась библиотека Supabase — проверьте интернет');
+    return;
+  }
+
+  const demo = window.Store;                 // берём оттуда справочники и CONFIG
+  const CONFIG = demo.CONFIG;                // тот же объект: UI.discount видит обновлённый сбор
+  const sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey);
+  const TOKENS_KEY = 'qalmasyn_booking_tokens';
+  const POLL_MS = 15000;
+
+  const cache = { venues: [], offers: [], bookings: [], my: [], session: null };
+  const listeners = new Set();
+  const emit = () => listeners.forEach((fn) => fn());
+  let kind = null;      // 'buyer' | 'partner'
+  let pollTimer = null;
+
+  // ===== Преобразование строк базы в объекты приложения =====
+  const hhmm = (t) => String(t || '').slice(0, 5);
+  const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Aqtau' }).format(new Date());
+  const mapVenue = (r) => ({
+    id: r.id, name: r.name, type: r.type, district: r.district, address: r.address,
+    emoji: r.emoji, rating: r.rating == null ? null : Number(r.rating), active: r.is_active ?? true,
+  });
+  const mapOffer = (r) => ({
+    id: r.id, venueId: r.venue_id, category: r.category, description: r.description || '',
+    qty: r.qty, price: r.price, oldPrice: r.old_price,
+    pickupFrom: hhmm(r.pickup_from), pickupTo: hhmm(r.pickup_to), booked: r.booked || 0,
+  });
+  const mapBooking = (r) => ({
+    id: r.id, code: r.code, offerId: r.offer_id, venueId: r.venue_id, name: r.name, phone: r.phone,
+    fee: r.fee, status: r.status, createdAt: Date.parse(r.created_at),
+    pickedAt: r.picked_at ? Date.parse(r.picked_at) : null,
+  });
+
+  // Понятные коды ошибок из сообщений базы
+  const KNOWN = ['sold_out', 'limit', 'bad_name', 'bad_phone', 'not_found', 'discount_too_small',
+    'qty_below_booked', 'not_allowed', 'has_bookings'];
+  function toError(e) {
+    const msg = (e && (e.message || e.error_description || e.msg)) || String(e);
+    if (/invalid login credentials/i.test(msg)) return new Error('bad_login');
+    if (/email not confirmed/i.test(msg)) return new Error('email_not_confirmed');
+    if (/already registered|already been registered/i.test(msg)) return new Error('email_taken');
+    if (/password should be/i.test(msg)) return new Error('weak_password');
+    if (/foreign key/i.test(msg)) return new Error('has_bookings');
+    if (/failed to fetch|network/i.test(msg)) return new Error('network');
+    const code = KNOWN.find((k) => msg.includes(k));
+    const err = new Error(code || 'server');
+    err.details = msg;
+    return err;
+  }
+  const check = ({ data, error }) => { if (error) throw toError(error); return data; };
+
+  // ===== Токены броней покупателя (хранятся на его телефоне) =====
+  const myTokens = () => { try { return JSON.parse(localStorage.getItem(TOKENS_KEY)) || []; } catch (e) { return []; } };
+  const saveTokens = (list) => localStorage.setItem(TOKENS_KEY, JSON.stringify(list.slice(-50)));
+
+  // ===== Загрузка =====
+  async function loadSettings() {
+    const s = check(await sb.rpc('app_settings'));
+    CONFIG.buyerFee = Number(s.buyer_fee);
+    CONFIG.minDiscount = Number(s.min_discount);
+  }
+
+  async function loadBuyer() {
+    const [venues, offers] = await Promise.all([sb.rpc('public_venues'), sb.rpc('public_offers')]);
+    cache.venues = check(venues).map(mapVenue);
+    cache.offers = check(offers).map(mapOffer);
+
+    const tokens = myTokens().map((t) => t.token);
+    if (tokens.length) {
+      const rows = check(await sb.rpc('my_bookings', { p_tokens: tokens }));
+      cache.my = rows.map((r) => ({
+        ...mapBooking(r), token: r.token,
+        // снимок пакета и заведения: бронь видна, даже если пакет уже снят с витрины
+        offer: { category: r.category, price: r.price, pickupFrom: r.pickup_from, pickupTo: r.pickup_to },
+        venue: { name: r.venue_name, address: r.venue_address },
+      }));
+    } else {
+      cache.my = [];
+    }
+  }
+
+  async function loadPartner() {
+    const { data } = await sb.auth.getSession();
+    const user = data.session?.user;
+    if (!user) { cache.session = null; cache.venues = []; cache.offers = []; cache.bookings = []; return; }
+
+    const venues = check(await sb.from('venues')
+      .select('id,name,type,district,address,emoji,rating,is_active').eq('owner_id', user.id).limit(1));
+    if (!venues.length) { cache.session = { venueId: null, email: user.email }; return; }
+
+    const v = mapVenue(venues[0]);
+    cache.venues = [v];
+    cache.session = { venueId: v.id, active: v.active, email: user.email };
+
+    const day = today();
+    const [offers, bookings] = await Promise.all([
+      sb.from('offers').select('*').eq('venue_id', v.id).eq('day', day).order('created_at'),
+      sb.from('bookings').select('id,code,offer_id,venue_id,name,phone,fee,status,created_at,picked_at')
+        .eq('venue_id', v.id).eq('day', day).order('created_at', { ascending: false }),
+    ]);
+    cache.bookings = check(bookings).map(mapBooking);
+    cache.offers = check(offers).map((r) => {
+      const o = mapOffer(r);
+      o.booked = cache.bookings.filter((b) => b.offerId === o.id && b.status !== 'cancelled').length;
+      return o;
+    });
+  }
+
+  async function refresh() {
+    if (kind === 'buyer') await loadBuyer();
+    if (kind === 'partner') await loadPartner();
+    emit();
+  }
+
+  function startPolling() {
+    clearInterval(pollTimer);
+    pollTimer = setInterval(() => { if (!document.hidden) refresh().catch(() => {}); }, POLL_MS);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh().catch(() => {}); });
+  }
+
+  const offer = (id) => cache.offers.find((o) => o.id === id);
+  const available = (o) => Math.max(0, o.qty - (o.booked || 0));
+
+  window.Store = {
+    CONFIG,
+    CATEGORIES: demo.CATEGORIES,
+    TYPES: demo.TYPES,
+    TYPE_DEFAULTS: demo.TYPE_DEFAULTS,
+    mode: 'live',
+
+    // Экран вызывает один раз: Store.start('buyer') или Store.start('partner')
+    async start(pageKind) {
+      kind = pageKind;
+      await loadSettings();
+      await refresh();
+      startPolling();
+    },
+    refresh,
+    subscribe: (fn) => listeners.add(fn),
+
+    // Заведения
+    venues: () => cache.venues,
+    venue: (id) => cache.venues.find((v) => v.id === id),
+
+    // Пакеты
+    offers: () => cache.offers,
+    offersOf: (venueId) => cache.offers.filter((o) => o.venueId === venueId),
+    offer,
+    available,
+    bookedCount: (o) => o.booked || 0,
+    buyerPrice: (o) => o.price + CONFIG.buyerFee,
+    maxVenuePrice: (oldPrice) => Math.floor((oldPrice * (1 - CONFIG.minDiscount) - CONFIG.buyerFee) / 10) * 10,
+
+    async saveOffer(data) {
+      const row = {
+        category: data.category, description: data.description, qty: data.qty,
+        price: data.price, old_price: data.oldPrice, pickup_from: data.pickupFrom, pickup_to: data.pickupTo,
+      };
+      if (data.id) check(await sb.from('offers').update(row).eq('id', data.id));
+      else check(await sb.from('offers').insert({ ...row, venue_id: data.venueId }));
+      await refresh();
+    },
+    async removeOffer(id) {
+      const o = offer(id);
+      if (o && o.booked) throw new Error('has_bookings');
+      check(await sb.from('offers').delete().eq('id', id));
+      await refresh();
+    },
+
+    // Брони
+    booking: (id) => cache.bookings.find((b) => b.id === id),
+    bookingsOf: () => cache.bookings,
+    findByCode(venueId, input) {
+      const digits = String(input).replace(/\D/g, '');
+      if (digits.length < 3 || digits.length > 4) return null;
+      return cache.bookings.find((b) => b.code === 'Q-' + digits) || null;
+    },
+    async book(offerId, { name, phone }) {
+      const r = check(await sb.rpc('book_offer', { p_offer_id: offerId, p_name: name, p_phone: phone }));
+      saveTokens([...myTokens(), { id: r.id, token: r.token }]);
+      await refresh();
+      return { id: r.id, code: r.code, fee: r.fee, offerId: r.offer_id, venueId: r.venue_id };
+    },
+    async cancel(id) {
+      const t = myTokens().find((x) => x.id === id);
+      if (t) check(await sb.rpc('cancel_booking', { p_token: t.token }));
+      await refresh();
+    },
+    async pickUp(id) {
+      check(await sb.rpc('pick_up_booking', { p_id: id }));
+      await refresh();
+    },
+    myBookings: () => cache.my,
+
+    profile: demo.profile,
+    saveProfile: demo.saveProfile,
+    normalizePhone: demo.normalizePhone,
+
+    // ===== Вход заведения: почта + пароль =====
+    session: () => cache.session,
+    async login({ email, password }) {
+      check(await sb.auth.signInWithPassword({ email, password }));
+      await refresh();
+    },
+    async register({ email, password, name, type, district, address }) {
+      const emoji = (demo.TYPE_DEFAULTS[type] || demo.TYPE_DEFAULTS['Другое']).emoji;
+      const data = check(await sb.auth.signUp({
+        email, password,
+        options: {
+          data: { venue_name: name, venue_type: type, district, address, emoji },
+          emailRedirectTo: location.origin + location.pathname,
+        },
+      }));
+      if (!data.session) return { needsConfirm: true };
+      await refresh();
+      return { venueId: cache.session?.venueId };
+    },
+    async logout() {
+      await sb.auth.signOut();
+      await refresh();
+    },
+    reset() {},
+  };
+})();

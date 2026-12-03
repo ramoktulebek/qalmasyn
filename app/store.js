@@ -1,0 +1,295 @@
+// Хранилище данных: ДЕМО-режим.
+// Всё живёт в localStorage этого браузера (одно устройство), есть демо-заведения.
+// Рабочий режим с сервером — store-remote.js: он заменяет Store, если в config.js заданы ключи Supabase.
+// Экраны (buyer.js, partner.js) работают только через Store и не зависят от режима.
+(function () {
+  const KEY = 'qalmasyn_demo_v1';
+  const MY_KEY = 'qalmasyn_my_bookings';
+  const PROFILE_KEY = 'qalmasyn_profile';
+  const SESSION_KEY = 'qalmasyn_partner_venue';
+
+  const CONFIG = {
+    city: 'Актау',
+    // Модель: заведение ставит свою цену и получает её целиком на кассе (комиссия 0%).
+    // Покупатель видит цену заведения + сервисный сбор и платит сбор при брони.
+    buyerFee: 200,     // сервисный сбор с покупателя за бронь, ₸
+    minDiscount: 0.5,  // цена для покупателя (со сбором) — минимум на 50% ниже обычной стоимости
+    demoPin: '1234',   // PIN для входа заведений в демо
+  };
+
+  const CATEGORIES = {
+    bakery: { label: 'Выпечка', emoji: '🥐' },
+    meals: { label: 'Готовая еда', emoji: '🍱' },
+    sweets: { label: 'Десерты', emoji: '🍰' },
+    mixed: { label: 'Ассорти', emoji: '🛍️' },
+  };
+
+  const TYPES = ['Пекарня', 'Кофейня', 'Кондитерская', 'Кафе / столовая', 'Кулинария', 'Другое'];
+  const TYPE_DEFAULTS = {
+    'Пекарня': { emoji: '🥐', category: 'bakery' },
+    'Кофейня': { emoji: '☕', category: 'sweets' },
+    'Кондитерская': { emoji: '🍰', category: 'sweets' },
+    'Кафе / столовая': { emoji: '🍲', category: 'meals' },
+    'Кулинария': { emoji: '🍱', category: 'meals' },
+    'Другое': { emoji: '🛍️', category: 'mixed' },
+  };
+
+  // Условные заведения для демо
+  const SEED_VENUES = [
+    { id: 'v1', name: 'Пекарня в 14 мкр', type: 'Пекарня', district: '14 мкр', address: '14 мкр, дом 12', rating: 4.8 },
+    { id: 'v2', name: 'Кулинария в 5 мкр', type: 'Кулинария', district: '5 мкр', address: '5 мкр, дом 3', rating: 4.7 },
+    { id: 'v3', name: 'Кондитерская в 7 мкр', type: 'Кондитерская', district: '7 мкр', address: '7 мкр, дом 21', rating: 4.9 },
+    { id: 'v4', name: 'Пекарня в 3 мкр', type: 'Пекарня', district: '3 мкр', address: '3 мкр, дом 8', rating: 4.5 },
+    { id: 'v5', name: 'Кофейня у набережной', type: 'Кофейня', district: '1 мкр', address: '1 мкр, набережная', rating: 4.6 },
+    { id: 'v6', name: 'Кафе в 12 мкр', type: 'Кафе / столовая', district: '12 мкр', address: '12 мкр, дом 40', rating: 4.4 },
+  ];
+
+  const SEED_OFFERS = [
+    { venueId: 'v1', category: 'bakery', description: 'Круассаны, булочки, хлеб', price: 1200, oldPrice: 3500, qty: 5, pickupFrom: '20:30', pickupTo: '21:00' },
+    { venueId: 'v2', category: 'meals', description: 'Салаты, горячее, гарниры', price: 1900, oldPrice: 5000, qty: 4, pickupFrom: '20:00', pickupTo: '20:45' },
+    { venueId: 'v3', category: 'sweets', description: 'Пирожные и кусочки тортов', price: 2200, oldPrice: 6000, qty: 3, pickupFrom: '20:30', pickupTo: '21:00' },
+    { venueId: 'v4', category: 'bakery', description: 'Хлеб, лепёшки, самса', price: 800, oldPrice: 2400, qty: 3, pickupFrom: '19:30', pickupTo: '20:00' },
+    { venueId: 'v5', category: 'sweets', description: 'Десерты и сэндвичи', price: 1500, oldPrice: 4000, qty: 3, pickupFrom: '21:00', pickupTo: '21:30' },
+    { venueId: 'v6', category: 'meals', description: 'Обед из остатков меню', price: 1700, oldPrice: 4500, qty: 2, pickupFrom: '21:30', pickupTo: '22:00' },
+  ];
+
+  const listeners = new Set();
+  const today = () => {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  };
+  const uid = (prefix) => prefix + Math.random().toString(36).slice(2, 9);
+
+  function makeCode(bookings) {
+    let code;
+    do { code = 'Q-' + (100 + Math.floor(Math.random() * 900)); }
+    while (bookings.some((b) => b.code === code));
+    return code;
+  }
+
+  function newVenue(data) {
+    const def = TYPE_DEFAULTS[data.type] || TYPE_DEFAULTS['Другое'];
+    return { rating: null, pin: CONFIG.demoPin, emoji: def.emoji, ...data };
+  }
+
+  // Каждый новый день — свежая витрина (как в жизни: пакеты выставляются на один вечер)
+  function freshDay(venues) {
+    const offers = SEED_OFFERS
+      .filter((o) => venues.some((v) => v.id === o.venueId))
+      .map((o) => ({ id: uid('o'), ...o, createdAt: Date.now() }));
+    const bookings = [];
+    const add = (venueId, name, phone, count) => {
+      const offer = offers.find((o) => o.venueId === venueId);
+      if (!offer) return;
+      for (let i = 0; i < count; i++) {
+        bookings.push({ id: uid('b'), code: makeCode(bookings), offerId: offer.id, venueId,
+          name, phone, fee: CONFIG.buyerFee, status: 'booked', createdAt: Date.now() - (i + 1) * 600000 });
+      }
+    };
+    add('v1', 'Арман', '+77011112233', 2); // чтобы витрина выглядела живой
+    add('v6', 'Дана', '+77024445566', 2);
+    add('v3', 'Ерлан', '+77057778899', 1);
+    add('v5', 'Алия', '+77471234567', 2);
+    return { offers, bookings, day: today() };
+  }
+
+  function read() {
+    let s = null;
+    try { s = JSON.parse(localStorage.getItem(KEY)); } catch (e) { s = null; }
+    if (!s || !Array.isArray(s.venues)) s = { venues: SEED_VENUES.map(newVenue) };
+    if (s.day !== today()) {
+      Object.assign(s, freshDay(s.venues));
+      localStorage.setItem(KEY, JSON.stringify(s));
+    }
+    return s;
+  }
+
+  let state = read();
+
+  function commit() {
+    localStorage.setItem(KEY, JSON.stringify(state));
+    listeners.forEach((fn) => fn());
+  }
+
+  // Другая вкладка (например, панель заведения) что-то поменяла — обновляемся
+  window.addEventListener('storage', (e) => {
+    if (e.key === KEY || e.key === MY_KEY || e.key === null) {
+      state = read();
+      listeners.forEach((fn) => fn());
+    }
+  });
+
+  const myIds = () => { try { return JSON.parse(localStorage.getItem(MY_KEY)) || []; } catch (e) { return []; } };
+  const venue = (id) => state.venues.find((v) => v.id === id);
+  const offer = (id) => state.offers.find((o) => o.id === id);
+  const booking = (id) => state.bookings.find((b) => b.id === id);
+  const activeBookingsOf = (offerId) => state.bookings.filter((b) => b.offerId === offerId && b.status !== 'cancelled');
+  const available = (o) => Math.max(0, o.qty - activeBookingsOf(o.id).length);
+
+  function normalizePhone(value) {
+    let d = String(value).replace(/\D/g, '');
+    if (d.length === 11 && d.startsWith('8')) d = '7' + d.slice(1);
+    if (d.length === 10) d = '7' + d;
+    return d.length === 11 && d.startsWith('7') ? '+' + d : null;
+  }
+
+  window.Store = {
+    CONFIG, CATEGORIES, TYPES, TYPE_DEFAULTS,
+    mode: 'demo',
+    start: async () => {},
+
+    subscribe: (fn) => listeners.add(fn),
+    reset() {
+      localStorage.removeItem(KEY);
+      localStorage.removeItem(MY_KEY);
+      state = read();
+      commit();
+    },
+
+    // Заведения
+    venues: () => state.venues,
+    venue,
+    addVenue(data) {
+      const v = newVenue({ id: uid('v'), ...data });
+      state.venues.push(v);
+      commit();
+      return v;
+    },
+
+    // Пакеты
+    offers: () => state.offers,
+    offersOf: (venueId) => state.offers.filter((o) => o.venueId === venueId),
+    offer,
+    available,
+    // Цена для покупателя = цена заведения + сбор
+    buyerPrice: (o) => o.price + CONFIG.buyerFee,
+    // Максимальная цена заведения, при которой скидка для покупателя ≥ minDiscount
+    maxVenuePrice: (oldPrice) => Math.floor((oldPrice * (1 - CONFIG.minDiscount) - CONFIG.buyerFee) / 10) * 10,
+    bookedCount: (o) => activeBookingsOf(o.id).length,
+    async saveOffer(data) {
+      if (data.id) {
+        const existing = offer(data.id);
+        if (data.qty < activeBookingsOf(data.id).length) throw new Error('qty_below_booked');
+        Object.assign(existing, data);
+      } else {
+        data = { ...data, id: uid('o'), createdAt: Date.now() };
+        state.offers.push(data);
+      }
+      commit();
+      return data;
+    },
+    async removeOffer(id) {
+      if (activeBookingsOf(id).length) throw new Error('has_bookings');
+      state.offers = state.offers.filter((o) => o.id !== id);
+      commit();
+    },
+
+    // Брони
+    booking,
+    bookingsOf: (venueId) => state.bookings.filter((b) => b.venueId === venueId),
+    async book(offerId, { name, phone }) {
+      const o = offer(offerId);
+      if (!o || available(o) <= 0) throw new Error('sold_out');
+      const b = { id: uid('b'), code: makeCode(state.bookings), offerId, venueId: o.venueId,
+        name, phone, fee: CONFIG.buyerFee, status: 'booked', createdAt: Date.now() };
+      state.bookings.push(b);
+      localStorage.setItem(MY_KEY, JSON.stringify([...myIds(), b.id]));
+      commit();
+      return b;
+    },
+    async cancel(id) {
+      const b = booking(id);
+      if (b && b.status === 'booked') { b.status = 'cancelled'; commit(); }
+    },
+    async pickUp(id) {
+      const b = booking(id);
+      if (b && b.status === 'booked') { b.status = 'picked'; b.pickedAt = Date.now(); commit(); }
+    },
+    // Найти бронь по коду: подходит «Q-482», «q482» или просто «482»
+    findByCode(venueId, input) {
+      const digits = String(input).replace(/\D/g, '');
+      if (digits.length < 3 || digits.length > 4) return null;
+      return state.bookings.find((b) => b.venueId === venueId && b.code === 'Q-' + digits) || null;
+    },
+    myBookings: () => myIds().map(booking).filter(Boolean).reverse(),
+
+    // Имя и телефон покупателя, чтобы не вводить заново
+    profile() { try { return JSON.parse(localStorage.getItem(PROFILE_KEY)) || {}; } catch (e) { return {}; } },
+    saveProfile: (p) => localStorage.setItem(PROFILE_KEY, JSON.stringify(p)),
+
+    normalizePhone,
+
+    // ===== Вход заведения (демо: выбор заведения + PIN) =====
+    session() {
+      const id = localStorage.getItem(SESSION_KEY);
+      return id && venue(id) ? { venueId: id, active: true } : null;
+    },
+    async login({ venueId, pin }) {
+      const v = venue(venueId);
+      if (!v || pin !== v.pin) throw new Error('bad_login');
+      localStorage.setItem(SESSION_KEY, v.id);
+    },
+    async register(data) {
+      const v = Store.addVenue({ name: data.name, type: data.type, district: data.district, address: data.address });
+      localStorage.setItem(SESSION_KEY, v.id);
+      return { venueId: v.id };
+    },
+    async logout() { localStorage.removeItem(SESSION_KEY); },
+  };
+
+  // ===== Общие мелочи для экранов =====
+  const moneyFmt = new Intl.NumberFormat('ru-RU');
+  let toastTimer;
+
+  // Линейные иконки (24×24, цвет берётся из CSS color)
+  const ICONS = {
+    all: '<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>',
+    bakery: '<path d="M4 11c0-3 3.6-5 8-5s8 2 8 5c0 1-.6 1.6-1.5 1.8V18a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1v-5.2C4.6 12.6 4 12 4 11z"/><path d="M9 9l1 2M12 8.5V11M15 9l-1 2"/>',
+    meals: '<path d="M3 11h18a9 8 0 0 1-18 0z"/><path d="M8 7.5c0-1.5 1-1.5 1-3M12 7.5c0-1.5 1-1.5 1-3M16 7.5c0-1.5 1-1.5 1-3"/>',
+    sweets: '<path d="M4 20v-7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v7z"/><path d="M4 15c1.5 1 3 1 4 0s2.5-1 4 0 2.5 1 4 0 2.5-1 4 0"/><path d="M12 11V7.5"/><path d="M12 4c.9.9.9 1.9 0 2.8-.9-.9-.9-1.9 0-2.8z"/>',
+    mixed: '<path d="M5 8h14l-1 12H6z"/><path d="M9 8a3 3 0 0 1 6 0"/>',
+    search: '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>',
+    clock: '<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',
+    pin: '<path d="M12 21s-6-5.3-6-10a6 6 0 0 1 12 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2"/>',
+    tag: '<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/>',
+    fire: '<path d="M12 21c-4 0-6-2.7-6-6 0-4 4-6 4-10 3 2 4 4 4 6 1-1 1.5-2 1.5-3 2 1.5 2.5 4 2.5 7 0 3.3-2 6-6 6z"/>',
+    star: '<path d="M12 4l2.4 5 5.4.6-4 3.7 1.1 5.3L12 16l-4.9 2.6 1.1-5.3-4-3.7 5.4-.6z"/>',
+    bag: '<path d="M5 8h14l-1 12H6z"/><path d="M9 8a3 3 0 0 1 6 0"/>',
+    ticket: '<path d="M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4z"/><path d="M14 7v10" stroke-dasharray="2 2"/>',
+    arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+  };
+
+  window.UI = {
+    icon: (name, cls = '') => `<svg class="ico ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ''}</svg>`,
+    $: (sel, root = document) => root.querySelector(sel),
+    $$: (sel, root = document) => [...root.querySelectorAll(sel)],
+    fmt: (n) => moneyFmt.format(Math.round(n)) + ' ₸',
+    esc: (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])),
+    time: (ts) => new Date(ts).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }),
+    // Скидка, которую видит покупатель (с учётом сбора)
+    discount: (o) => Math.round((1 - (o.price + CONFIG.buyerFee) / o.oldPrice) * 100),
+    plural(n, [one, few, many]) {
+      const m10 = n % 10, m100 = n % 100;
+      if (m10 === 1 && m100 !== 11) return one;
+      if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return few;
+      return many;
+    },
+    toast(text) {
+      let el = document.querySelector('.toast');
+      if (!el) { el = document.createElement('div'); el.className = 'toast'; el.setAttribute('role', 'status'); document.body.append(el); }
+      el.textContent = text;
+      el.classList.add('is-on');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('is-on'), 2600);
+    },
+  };
+
+  // Кнопка «Сбросить демо» в верхней полосе
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('[data-reset]')) return;
+    if (confirm('Вернуть демо-данные к началу? Все брони и добавленные пакеты удалятся.')) {
+      Store.reset();
+      UI.toast('Демо сброшено');
+    }
+  });
+})();

@@ -1,0 +1,329 @@
+// Экран покупателя: витрина пакетов, бронь, мои брони
+(function () {
+  const { $, $$, fmt, esc, discount, plural, toast, icon } = UI;
+  const { CATEGORIES } = Store;
+
+  // Статичные иконки в разметке: <span data-icon="search">
+  $$('[data-icon]').forEach((el) => { el.outerHTML = icon(el.dataset.icon); });
+
+  const state = { category: 'all', search: '', pills: new Set() };
+  const sheet = $('#sheet');
+  const sheetBody = $('#sheet-body');
+  let lastStatuses = statusMap();
+
+  // ===== Категории и быстрые фильтры =====
+  const CAT_LIST = [['all', 'Все'], ...Object.entries(CATEGORIES).map(([k, c]) => [k, c.label])];
+  const PILLS = [
+    ['discount', 'tag', 'Скидка 60%+'],
+    ['soon', 'clock', 'Скоро выдача'],
+    ['last', 'fire', 'Последние'],
+  ];
+
+  $('#cats').innerHTML = CAT_LIST.map(([key, label]) => `
+    <button class="cat${key === 'all' ? ' is-active' : ''}" data-cat="${key}">
+      <span class="cat__icon cat__icon--${key}">${icon(key)}</span>
+      <span class="cat__label">${label}</span>
+    </button>`).join('');
+
+  $('#pills').innerHTML = PILLS.map(([key, ic, label]) =>
+    `<button class="chip" data-pill="${key}" aria-pressed="false">${icon(ic)}${label}</button>`).join('');
+
+  $('#cats').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-cat]');
+    if (!btn) return;
+    state.category = btn.dataset.cat;
+    $$('[data-cat]').forEach((b) => b.classList.toggle('is-active', b === btn));
+    renderList();
+  });
+
+  $('#pills').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-pill]');
+    if (!btn) return;
+    const key = btn.dataset.pill;
+    state.pills.has(key) ? state.pills.delete(key) : state.pills.add(key);
+    btn.classList.toggle('is-active', state.pills.has(key));
+    btn.setAttribute('aria-pressed', String(state.pills.has(key)));
+    renderList();
+  });
+
+  $('#search').addEventListener('input', (e) => {
+    state.search = e.target.value.trim().toLowerCase();
+    renderList();
+  });
+
+  // ===== Витрина =====
+  function matches(o) {
+    const v = Store.venue(o.venueId);
+    const left = Store.available(o);
+    if (state.category !== 'all' && o.category !== state.category) return false;
+    if (state.search && !`${v.name} ${v.district} ${v.address} ${o.description}`.toLowerCase().includes(state.search)) return false;
+    if (state.pills.has('discount') && discount(o) < 60) return false;
+    if (state.pills.has('last') && !(left > 0 && left <= 2)) return false;
+    return true;
+  }
+
+  function renderList() {
+    const all = Store.offers();
+    const total = all.reduce((sum, o) => sum + Store.available(o), 0);
+    $('#list-sub').textContent = total
+      ? `Сегодня вечером можно забрать ${total} ${plural(total, ['пакет', 'пакета', 'пакетов'])} в ${Store.venues().filter((v) => all.some((o) => o.venueId === v.id && Store.available(o))).length} заведениях.`
+      : 'На сегодня все пакеты разобрали. Загляни завтра!';
+
+    const list = all.filter(matches).sort((a, b) =>
+      (Store.available(b) > 0) - (Store.available(a) > 0)
+      || (state.pills.has('soon') ? a.pickupFrom.localeCompare(b.pickupFrom) : discount(b) - discount(a)));
+
+    $('#list-count').textContent = list.length ? `${list.length} ${plural(list.length, ['предложение', 'предложения', 'предложений'])}` : '';
+    $('#offers').innerHTML = list.length
+      ? list.map(offerHTML).join('')
+      : `<div class="empty">Ничего не нашлось.<br>Попробуй другую категорию или убери фильтры.</div>`;
+
+    renderPartners();
+  }
+
+  function offerHTML(o) {
+    const v = Store.venue(o.venueId);
+    const cat = CATEGORIES[o.category];
+    const left = Store.available(o);
+    const leftLabel = !left ? 'Разобрали' : left <= 2 ? `Осталось ${left}` : `${left} шт.`;
+    return `
+      <button class="ocard${left ? '' : ' is-soldout'}" data-offer="${o.id}">
+        <span class="ocard__img ocard__img--${o.category}">
+          <span class="ocard__emoji">${cat.emoji}</span>
+          <span class="ocard__badge">−${discount(o)}%</span>
+          <span class="ocard__left${left && left <= 2 ? ' is-hot' : ''}">${leftLabel}</span>
+        </span>
+        <span class="ocard__body">
+          <span class="ocard__venue">
+            <span class="ocard__logo">${v.emoji}</span>
+            <span class="ocard__vname">${esc(v.name)}</span>
+            ${v.rating ? `<span class="ocard__rating">${icon('star')}${v.rating}</span>` : ''}
+          </span>
+          <span class="ocard__title">Сюрприз-пакет · ${cat.label}</span>
+          <span class="ocard__meta">${icon('clock')}Сегодня ${o.pickupFrom}–${o.pickupTo} · ${esc(v.district)}</span>
+          <span class="ocard__price">${fmt(Store.buyerPrice(o))} <s>${fmt(o.oldPrice)}</s></span>
+        </span>
+      </button>`;
+  }
+
+  // Ряд заведений: нажатие — показать только их пакеты
+  function renderPartners() {
+    $('#partners').innerHTML = Store.venues().map((v) => {
+      const offers = Store.offersOf(v.id);
+      const left = offers.reduce((s, o) => s + Store.available(o), 0);
+      const slot = offers[0] ? `${offers[0].pickupFrom}–${offers[0].pickupTo}` : 'сегодня без пакетов';
+      return `
+        <button class="partner" data-venue="${esc(v.name)}">
+          <span class="partner__logo">${v.emoji}</span>
+          <span class="partner__name">${esc(v.name)}</span>
+          <span class="partner__meta">${icon('clock')}${slot}</span>
+          <span class="partner__meta">${left ? `${left} ${plural(left, ['пакет', 'пакета', 'пакетов'])}` : '—'}</span>
+        </button>`;
+    }).join('');
+  }
+
+  $('#partners').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-venue]');
+    if (!btn) return;
+    $('#search').value = btn.dataset.venue;
+    state.search = btn.dataset.venue.toLowerCase();
+    renderList();
+    $('#offers').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
+  $('#offers').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-offer]');
+    if (btn) openOffer(btn.dataset.offer);
+  });
+
+  // ===== Карточка пакета и бронь =====
+  function openOffer(id) {
+    const o = Store.offer(id);
+    const v = Store.venue(o.venueId);
+    const cat = CATEGORIES[o.category];
+    const left = Store.available(o);
+    const p = Store.profile();
+
+    sheetBody.innerHTML = `
+      <button class="sheet__close" type="button" data-close aria-label="Закрыть">×</button>
+      <div class="sheet__hero ocard__img--${o.category}">${cat.emoji}</div>
+      <div>
+        <h2>${esc(v.name)}</h2>
+        <p class="hint">${esc(v.type)} · ${esc(v.district)}${v.rating ? ` · ★ ${v.rating}` : ''}</p>
+      </div>
+      <div class="bigprice">${fmt(Store.buyerPrice(o))} <s>${fmt(o.oldPrice)}</s> <span class="pill pill--warn">−${discount(o)}%</span></div>
+      <div class="kv">
+        <div><span>Что внутри</span><b>${cat.label}${o.description ? ': ' + esc(o.description) : ''}</b></div>
+        <div><span>Забрать</span><b>сегодня ${o.pickupFrom}–${o.pickupTo}</b></div>
+        <div><span>Адрес</span><b>${esc(v.address)}</b></div>
+        <div><span>Осталось</span><b>${left} из ${o.qty}</b></div>
+      </div>
+      <div class="kv">
+        <div><span>${Store.mode === 'demo' ? 'Сейчас, при брони' : 'Сбор сервиса'}</span><b>${fmt(Store.CONFIG.buyerFee)}${Store.mode === 'demo' ? ' — сбор сервиса' : ''}</b></div>
+        <div><span>На кассе, Kaspi QR</span><b>${fmt(o.price)}</b></div>
+      </div>
+      <p class="hint">Точный состав — сюрприз: заведение соберёт то, что осталось к вечеру.</p>
+      ${left ? `
+        <form class="form" id="book-form" novalidate>
+          <div class="row">
+            <div class="field">
+              <label for="bk-name">Имя</label>
+              <input id="bk-name" name="name" required autocomplete="given-name" value="${esc(p.name)}">
+            </div>
+            <div class="field">
+              <label for="bk-phone">Телефон</label>
+              <input id="bk-phone" name="phone" type="tel" required autocomplete="tel" placeholder="+7 701 123 45 67" value="${esc(p.phone)}">
+            </div>
+          </div>
+          <label class="consent">
+            <input type="checkbox" id="bk-consent" ${p.consent ? 'checked' : ''}>
+            <span>Согласен, что имя и телефон передаются заведению для выдачи пакета</span>
+          </label>
+          <p class="error-text" id="bk-error"></p>
+          <button class="btn btn--block" type="submit">${bookLabel()}</button>
+          ${Store.mode === 'demo' ? '<p class="hint center">Демо: деньги не списываются</p>' : ''}
+        </form>` : '<button class="btn btn--block" disabled>Все пакеты разобрали</button>'}
+    `;
+
+    const form = $('#book-form', sheetBody);
+    if (form) form.addEventListener('submit', (e) => { e.preventDefault(); submitBooking(o.id, form); });
+    if (!sheet.open) sheet.showModal();
+  }
+
+  const BOOK_ERRORS = {
+    sold_out: 'Пока ты заполнял форму, пакеты закончились 😔',
+    limit: 'На один номер можно держать не больше 3 броней в день',
+    bad_phone: 'Проверь номер телефона',
+    bad_name: 'Проверь имя',
+    not_found: 'Этот пакет уже снят с продажи',
+    network: 'Нет связи с сервером. Проверь интернет и попробуй ещё раз',
+  };
+
+  // Пока онлайн-оплаты нет, в рабочем режиме не пишем «200 ₸ сейчас»
+  const bookLabel = () => Store.mode === 'demo' ? `Забронировать — ${fmt(Store.CONFIG.buyerFee)} сейчас` : 'Забронировать';
+
+  async function submitBooking(offerId, form) {
+    const nameInput = $('#bk-name', form);
+    const phoneInput = $('#bk-phone', form);
+    const name = nameInput.value.trim();
+    const phone = Store.normalizePhone(phoneInput.value);
+    const error = $('#bk-error', form);
+    if (!name) { error.textContent = 'Напиши имя — по нему тебя узнают на кассе'; nameInput.focus(); return; }
+    if (!phone) { error.textContent = 'Проверь номер телефона: нужно 11 цифр, например +7 701 123 45 67'; phoneInput.focus(); return; }
+    if (!$('#bk-consent', form).checked) { error.textContent = 'Отметь согласие — без телефона заведение не сможет выдать пакет'; return; }
+
+    const btn = $('[type=submit]', form);
+    btn.disabled = true;
+    btn.textContent = 'Бронируем…';
+    try {
+      const b = await Store.book(offerId, { name, phone });
+      Store.saveProfile({ name, phone, consent: true });
+      showBooked(b);
+    } catch (err) {
+      error.textContent = BOOK_ERRORS[err.message] || 'Не получилось забронировать. Попробуй ещё раз';
+      btn.disabled = false;
+      btn.textContent = bookLabel();
+      renderList();
+    }
+  }
+
+  function showBooked(b) {
+    const o = Store.offer(b.offerId);
+    const v = Store.venue(b.venueId);
+    sheetBody.innerHTML = `
+      <button class="sheet__close" type="button" data-close aria-label="Закрыть">×</button>
+      <div class="center">
+        <div class="big-emoji">✅</div>
+        <h2 style="padding:0">Пакет забронирован</h2>
+        <p class="hint">Покажи этот код на кассе</p>
+      </div>
+      <div class="code">${b.code}</div>
+      <div class="kv">
+        <div><span>Где</span><b>${esc(v.name)}, ${esc(v.address)}</b></div>
+        <div><span>Когда</span><b>сегодня ${o.pickupFrom}–${o.pickupTo}</b></div>
+        <div><span>Сбор сервиса</span><b>${fmt(b.fee)}${Store.mode === 'demo' ? ' — оплачен' : ''}</b></div>
+        <div><span>На кассе</span><b>${fmt(o.price)} по Kaspi QR</b></div>
+      </div>
+      <button class="btn btn--block" type="button" data-close>Готово</button>
+      <button class="btn btn--light btn--block" type="button" data-go-my>Мои брони</button>
+    `;
+  }
+
+  sheet.addEventListener('click', (e) => {
+    if (e.target === sheet || e.target.closest('[data-close]')) sheet.close();
+    if (e.target.closest('[data-go-my]')) { sheet.close(); switchTab('my'); }
+  });
+
+  // ===== Мои брони =====
+  const STATUS = {
+    booked: ['Ждёт выдачи', 'pill--warn'],
+    picked: ['Получен', 'pill--done'],
+    cancelled: ['Отменена', 'pill--muted'],
+  };
+
+  function renderMy() {
+    const mine = Store.myBookings();
+    const active = mine.filter((b) => b.status === 'booked').length;
+    const badge = $('#my-badge');
+    badge.hidden = !active;
+    badge.textContent = active;
+
+    $('#my-list').innerHTML = mine.length ? mine.map((b) => {
+      const o = b.offer || Store.offer(b.offerId);   // в рабочем режиме бронь несёт снимок пакета
+      const v = b.venue || Store.venue(b.venueId) || { name: 'Заведение', address: '' };
+      const [label, cls] = STATUS[b.status];
+      return `
+        <div class="ticket${b.status === 'booked' ? '' : ' is-past'}">
+          <div class="ticket__top">
+            <span class="ticket__code">${b.code}</span>
+            <span class="pill ${cls}">${label}</span>
+          </div>
+          <div class="rowitem__title">${esc(v.name)}</div>
+          <div class="rowitem__meta">${o ? `Сегодня ${o.pickupFrom}–${o.pickupTo} · ` : ''}${esc(v.address)}</div>
+          ${o ? `<div class="rowitem__meta">${CATEGORIES[o.category].label} · ${fmt(o.price)} — оплатить на кассе</div>` : ''}
+          ${b.status === 'booked' ? `<div><button class="btn btn--danger btn--tiny" data-cancel="${b.id}">Отменить бронь</button></div>` : ''}
+        </div>`;
+    }).join('') : '<div class="empty">Пока нет броней.<br>Выбери пакет на вкладке «Пакеты».</div>';
+  }
+
+  $('#my-list').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-cancel]');
+    if (btn && confirm('Отменить бронь? Пакет достанется другому человеку.')) {
+      btn.disabled = true;
+      Store.cancel(btn.dataset.cancel)
+        .then(() => toast('Бронь отменена'))
+        .catch(() => { btn.disabled = false; toast('Не получилось отменить. Проверь интернет'); });
+    }
+  });
+
+  // ===== Вкладки =====
+  function switchTab(tab) {
+    $$('[data-tab]').forEach((b) => b.classList.toggle('is-active', b.dataset.tab === tab));
+    $$('[data-view]').forEach((v) => { v.hidden = v.dataset.view !== tab; });
+    window.scrollTo(0, 0);
+  }
+  $$('[data-tab]').forEach((b) => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+  // ===== Обновления из панели заведения (в другой вкладке) =====
+  function statusMap() {
+    return Object.fromEntries(Store.myBookings().map((b) => [b.id, b.status]));
+  }
+
+  Store.subscribe(() => {
+    const now = statusMap();
+    const justPicked = Object.keys(now).some((id) => now[id] === 'picked' && lastStatuses[id] === 'booked');
+    if (justPicked) toast('Пакет выдан. Приятного аппетита! 🥐');
+    lastStatuses = now;
+    renderList();
+    renderMy();
+  });
+
+  // ===== Старт =====
+  if (Store.mode === 'live') document.body.classList.add('is-live');
+  $('#offers').innerHTML = '<div class="empty">Загружаем пакеты…</div>';
+  Store.start('buyer')
+    .then(() => { lastStatuses = statusMap(); renderList(); renderMy(); })
+    .catch(() => {
+      $('#offers').innerHTML = '<div class="empty">Не удалось загрузить пакеты.<br>Проверь интернет и обнови страницу.</div>';
+    });
+})();

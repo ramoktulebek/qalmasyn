@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Qalmasyn — пакеты рядом</title>
+  <meta name="theme-color" content="#1d2a24">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🥐</text></svg>">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body class="app">
+
+<div class="demobar">
+  <span class="demobar__tag">ДЕМО</span>
+  <a href="index.html" class="is-active">Покупатель</a>
+  <a href="partner.html">Заведение</a>
+  <a href="pitch.html">Условия</a>
+  <button type="button" data-reset>Сбросить</button>
+</div>
+
+<header class="topbar">
+  <div class="appwrap topbar__inner">
+    <a href="../index.html" class="logo"><span class="logo__mark">Q</span>Qalmasyn</a>
+    <label class="search">
+      <span data-icon="search"></span>
+      <input id="search" type="search" placeholder="Найти заведение" autocomplete="off">
+    </label>
+  </div>
+</header>
+
+<div class="appwrap">
+  <section data-view="list">
+    <div class="cats" id="cats"></div>
+    <div class="pills" id="pills"></div>
+
+    <div class="intro">
+      <p class="intro__label"><span data-icon="pin"></span>Qalmasyn в Актау</p>
+      <h1 class="intro__title">Свежая еда со скидкой,<br>а не в мусор.</h1>
+      <p class="appsub" id="list-sub"></p>
+    </div>
+
+    <div class="sechead">
+      <h2>Пакеты на сегодня</h2>
+      <span class="sechead__count" id="list-count"></span>
+    </div>
+    <div class="ocards" id="offers"></div>
+
+    <div class="sechead">
+      <h2>Заведения-партнёры</h2>
+    </div>
+    <div class="partners-row" id="partners"></div>
+
+    <div class="facts">
+      <div class="fact"><b>до −70%</b><span>от обычной цены, скидка видна в карточке</span></div>
+      <div class="fact"><b>2 клика</b><span>чтобы забронировать пакет</span></div>
+      <div class="fact"><b>Kaspi QR</b><span>оплата пакета на кассе заведения</span></div>
+      <div class="fact"><b>Вечером</b><span>самовывоз в указанное время</span></div>
+    </div>
+  </section>
+
+  <section data-view="my" hidden>
+    <h1 class="apptitle">Мои брони</h1>
+    <p class="appsub">Покажи код на кассе и оплати пакет по Kaspi QR заведения.</p>
+    <div id="my-list"></div>
+  </section>
+</div>
+
+<nav class="tabbar">
+  <button type="button" data-tab="list" class="is-active"><span data-icon="bag"></span><span>Пакеты</span></button>
+  <button type="button" data-tab="my"><span data-icon="ticket"></span><span>Мои брони</span><b class="tabbar__badge" id="my-badge" hidden></b></button>
+</nav>
+
+<dialog class="sheet" id="sheet"><div class="sheet__inner" id="sheet-body"></div></dialog>
+
+<script src="config.js"></script>
+<script src="store.js"></script>
+<script>
+  // Библиотека сервера нужна только в рабочем режиме (когда в config.js есть ключи)
+  if ((window.QALMASYN_CONFIG || {}).supabaseUrl) {
+    document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"><\/script>');
+  }
+</script>
+<script src="store-remote.js"></script>
+<script src="buyer.js"></script>
+</body>
+</html>
