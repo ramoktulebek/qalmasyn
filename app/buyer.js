@@ -281,7 +281,7 @@
           </div>
           <div class="rowitem__title">${esc(v.name)}</div>
           <div class="rowitem__meta">${o ? `Сегодня ${o.pickupFrom}–${o.pickupTo} · ` : ''}${esc(v.address)}</div>
-          ${o ? `<div class="rowitem__meta">${CATEGORIES[o.category].label} · ${fmt(o.price)} — оплатить на кассе</div>` : ''}
+          ${o ? `<div class="rowitem__meta">${CATEGORIES[o.category].label} · ${fmt(o.price)}${b.status === 'booked' ? ' — оплатить на кассе' : ''}</div>` : ''}
           ${b.status === 'booked' ? `<div><button class="btn btn--danger btn--tiny" data-cancel="${b.id}">Отменить бронь</button></div>` : ''}
         </div>`;
     }).join('') : '<div class="empty">Пока нет броней.<br>Выбери пакет на вкладке «Пакеты».</div>';
