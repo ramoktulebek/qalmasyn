@@ -8,5 +8,7 @@
 // Секретный ключ (service_role / secret) сюда НИКОГДА не вставлять.
 window.QALMASYN_CONFIG = {
   supabaseUrl: 'https://tuhbxdswcwhghmbnjmop.supabase.co',      // например: https://abcdefgh.supabase.co
-  supabaseAnonKey: 'sb_publishable_5T9NfqxfHflW55PWV66hBg_TmnCDQSq',  // длинная строка: eyJhbGciOi... или sb_publishable_...
+  supabaseAnonKey: 'sb_publishable_5T9NfqxfHflW55PWV66hBg_TmnCDQSq',
+  // WhatsApp Qalmasyn для связи с заведениями (кнопка «Написать нам»), формат +77011234567
+  adminWhatsapp: '',  // длинная строка: eyJhbGciOi... или sb_publishable_...
 };

@@ -249,7 +249,7 @@
       localStorage.setItem(SESSION_KEY, v.id);
     },
     async register(data) {
-      const v = Store.addVenue({ name: data.name, type: data.type, district: data.district, address: data.address });
+      const v = Store.addVenue({ name: data.name, type: data.type, district: data.district, address: data.address, phone: data.phone });
       localStorage.setItem(SESSION_KEY, v.id);
       return { venueId: v.id };
     },

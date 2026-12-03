@@ -352,3 +352,7 @@
 .photo-field__actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .photo-field__actions .hint { flex-basis: 100%; margin: 0; font-size: 12px; }
 .photo-field__actions label.btn { font-weight: 700; }
+
+/* Кнопка WhatsApp на плашке «ожидает подтверждения» */
+.btn--wa { justify-self: start; background: #25d366; color: #fff; }
+.btn--wa:hover { background: #1ebe5b; }

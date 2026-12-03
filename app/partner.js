@@ -70,8 +70,10 @@
       address: $('#rg-address').value.trim(),
       email: $('#rg-email').value.trim(),
       password: $('#rg-password').value,
+      phone: Store.normalizePhone($('#rg-phone').value),
     };
     if (!data.name || !data.district || !data.address) { error.textContent = 'Заполните название, микрорайон и адрес'; return; }
+    if (!data.phone) { error.textContent = 'Укажите телефон для связи: 11 цифр, например +7 701 123 45 67'; return; }
     if (LIVE) {
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) { error.textContent = 'Проверьте почту'; return; }
       if (data.password.length < 8) { error.textContent = 'Пароль — минимум 8 символов'; return; }
@@ -113,6 +115,12 @@
     const v = Store.venue(venueId);
     const isActive = Store.session()?.active !== false;
     $('#pending').hidden = isActive;
+    const wa = ((window.QALMASYN_CONFIG || {}).adminWhatsapp || '').replace(/\D/g, '');
+    $('#pending-wa').hidden = !wa;
+    if (wa) {
+      const text = `Здравствуйте! Зарегистрировал заведение «${v.name}» (${v.address}) в Qalmasyn. Прошу подключить.`;
+      $('#pending-wa').href = `https://wa.me/${wa}?text=${encodeURIComponent(text)}`;
+    }
     $('#add-offer').disabled = !isActive;
     const pic = Store.photoUrl(v.photo);
     $('#vb-pic').innerHTML = pic ? `<img src="${esc(pic)}" alt="">` : esc(v.emoji);

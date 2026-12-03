@@ -238,12 +238,12 @@
       check(await sb.auth.signInWithPassword({ email, password }));
       await refresh();
     },
-    async register({ email, password, name, type, district, address }) {
+    async register({ email, password, name, type, district, address, phone }) {
       const emoji = (demo.TYPE_DEFAULTS[type] || demo.TYPE_DEFAULTS['Другое']).emoji;
       const data = check(await sb.auth.signUp({
         email, password,
         options: {
-          data: { venue_name: name, venue_type: type, district, address, emoji },
+          data: { venue_name: name, venue_type: type, district, address, emoji, phone },
           emailRedirectTo: location.origin + location.pathname,
         },
       }));
