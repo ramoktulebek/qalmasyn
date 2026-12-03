@@ -18,6 +18,8 @@
     qty_below_booked: 'Уже есть брони — меньше этого количества поставить нельзя',
     has_bookings: 'На эти пакеты уже есть брони. Можно уменьшить количество через «Изменить».',
     not_allowed: 'Эту бронь нельзя выдать: она отменена или уже выдана',
+    bad_image: 'Не получилось открыть фото. Выберите снимок в формате JPG или PNG',
+    too_big: 'Фото не поместилось. Попробуйте другое',
   };
   const errText = (e, fallback) => ERRORS[e && e.message] || fallback || 'Что-то пошло не так. Попробуйте ещё раз';
 
@@ -112,7 +114,10 @@
     const isActive = Store.session()?.active !== false;
     $('#pending').hidden = isActive;
     $('#add-offer').disabled = !isActive;
-    $('#vb-emoji').textContent = v.emoji;
+    const pic = Store.photoUrl(v.photo);
+    $('#vb-pic').innerHTML = pic ? `<img src="${esc(pic)}" alt="">` : esc(v.emoji);
+    $('#vb-emoji').classList.toggle('has-photo', !!pic);
+    $('#photo-tip').hidden = !!pic;
     $('#vb-name').textContent = v.name;
     $('#vb-meta').textContent = `${v.type} · ${v.address}`;
 
@@ -247,8 +252,53 @@
     }
   });
 
+  // ===== Фото заведения =====
+  async function setVenuePhoto(input) {
+    const file = input.files[0];
+    input.value = '';
+    if (!file) return;
+    toast('Загружаем фото…');
+    try {
+      const photo = await Store.uploadPhoto(venueId, file);
+      await Store.saveVenue(venueId, { photo });
+      toast('Фото сохранено — покупатели его уже видят');
+      show();
+    } catch (ex) {
+      toast(errText(ex, 'Не получилось загрузить фото. Проверьте интернет'));
+    }
+  }
+  $('#vb-file').addEventListener('change', (e) => setVenuePhoto(e.target));
+  $('#tip-file').addEventListener('change', (e) => setVenuePhoto(e.target));
+
   // ===== Форма пакета =====
   const dialog = $('#offer-dialog');
+  let offerPhoto = null;   // путь к фото пакета (или null)
+
+  function renderOfferPhoto() {
+    const url = Store.photoUrl(offerPhoto);
+    $('#of-photo-pic').innerHTML = url ? `<img src="${esc(url)}" alt="">` : '<span>📷</span>';
+    $('#of-photo-btn').textContent = url ? 'Заменить' : 'Добавить фото';
+    $('#of-photo-remove').hidden = !url;
+  }
+
+  $('#of-file').addEventListener('change', async (e) => {
+    const file = e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    const btn = $('#of-photo-btn');
+    btn.textContent = 'Загружаем…';
+    $('#of-submit').disabled = true;
+    try {
+      offerPhoto = await Store.uploadPhoto(venueId, file);
+      $('#of-error').textContent = '';
+    } catch (ex) {
+      $('#of-error').textContent = errText(ex, 'Не получилось загрузить фото. Проверьте интернет');
+    } finally {
+      $('#of-submit').disabled = false;
+      renderOfferPhoto();
+    }
+  });
+  $('#of-photo-remove').addEventListener('click', () => { offerPhoto = null; renderOfferPhoto(); });
   $('#of-category').innerHTML = Object.entries(CATEGORIES)
     .map(([key, c]) => `<option value="${key}">${c.emoji} ${c.label}</option>`).join('');
 
@@ -271,6 +321,8 @@
     $('#of-old').value = src.oldPrice;
     $('#of-from').value = src.pickupFrom;
     $('#of-to').value = src.pickupTo;
+    offerPhoto = src.photo || null;
+    renderOfferPhoto();
     $('#of-error').textContent = '';
     updateSummary();
     dialog.showModal();
@@ -325,7 +377,7 @@
     err.textContent = '';
     try {
       await busy($('#of-submit'), 'Сохраняем…',
-        () => Store.saveOffer({ ...f, venueId, ...(editingId ? { id: editingId } : {}) }));
+        () => Store.saveOffer({ ...f, photo: offerPhoto, venueId, ...(editingId ? { id: editingId } : {}) }));
     } catch (ex) {
       err.textContent = ex.message === 'qty_below_booked'
         ? `Уже забронировано ${Store.bookedCount(Store.offer(editingId))} — меньше поставить нельзя`

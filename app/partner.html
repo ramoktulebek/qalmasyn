@@ -102,7 +102,11 @@
 <!-- Кабинет -->
 <div class="panel" id="dash" hidden>
   <div class="venuebar">
-    <div class="venuebar__emoji" id="vb-emoji"></div>
+    <label class="venuebar__emoji venuebar__photo" id="vb-emoji" title="Фото заведения">
+      <input type="file" id="vb-file" accept="image/*" hidden>
+      <span id="vb-pic"></span>
+      <span class="venuebar__cam" aria-hidden="true">📷</span>
+    </label>
     <div>
       <h1 id="vb-name"></h1>
       <p id="vb-meta"></p>
@@ -113,6 +117,12 @@
   <div class="result result--warn" id="pending" hidden>
     <b>⏳ Заведение ожидает подтверждения</b>
     <span class="hint">Мы проверим данные и включим заведение — обычно в тот же день. После этого можно выставлять пакеты, и покупатели увидят вас в приложении.</span>
+  </div>
+
+  <div class="result result--tip" id="photo-tip" hidden>
+    <b>📷 Добавьте фото заведения</b>
+    <span class="hint">С фото бронируют охотнее. Снимите витрину или выпечку крупным планом при дневном свете, без людей в кадре.</span>
+    <label class="btn btn--small photo-tip__btn">Выбрать фото<input type="file" id="tip-file" accept="image/*" hidden></label>
   </div>
 
   <div class="stats" id="stats"></div>
@@ -154,6 +164,20 @@
       <div class="field">
         <label for="of-desc">Примерный состав (необязательно)</label>
         <input id="of-desc" maxlength="60" placeholder="Например: круассаны, булочки, хлеб">
+      </div>
+      <div class="field">
+        <span class="field__label">Фото пакета (необязательно)</span>
+        <div class="photo-field">
+          <div class="photo-field__pic" id="of-photo-pic"></div>
+          <div class="photo-field__actions">
+            <label class="btn btn--light btn--small">
+              <span id="of-photo-btn">Добавить фото</span>
+              <input type="file" id="of-file" accept="image/*" hidden>
+            </label>
+            <button class="btn btn--light btn--small" type="button" id="of-photo-remove" hidden>Убрать</button>
+            <span class="hint">Пример того, что обычно бывает в пакете. Без фото покажем фото заведения.</span>
+          </div>
+        </div>
       </div>
       <div class="field">
         <label for="of-qty">Сколько пакетов</label>

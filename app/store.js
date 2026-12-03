@@ -155,6 +155,25 @@
       commit();
       return v;
     },
+    // Изменить своё заведение (сейчас — только фото)
+    async saveVenue(id, { photo }) {
+      const v = venue(id);
+      const old = v.photo;
+      v.photo = photo || null;
+      try { commit(); } catch (e) { v.photo = old; throw new Error('too_big'); }
+    },
+
+    // Фото: в демо хранится прямо в браузере (уменьшенное), на сервере — в хранилище Supabase
+    async uploadPhoto(venueId, file) {
+      const blob = await UI.compressImage(file, 640, 0.72);
+      return new Promise((resolve, reject) => {
+        const r = new FileReader();
+        r.onload = () => resolve(r.result);
+        r.onerror = () => reject(new Error('bad_image'));
+        r.readAsDataURL(blob);
+      });
+    },
+    photoUrl: (photo) => (photo && photo.startsWith('data:') ? photo : null),
 
     // Пакеты
     offers: () => state.offers,
@@ -175,7 +194,7 @@
         data = { ...data, id: uid('o'), createdAt: Date.now() };
         state.offers.push(data);
       }
-      commit();
+      try { commit(); } catch (e) { throw new Error('too_big'); } // в демо место в браузере ограничено
       return data;
     },
     async removeOffer(id) {
@@ -274,6 +293,32 @@
       if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return few;
       return many;
     },
+    // Сжать фото на телефоне перед отправкой: длинная сторона до max px, JPEG.
+    // Фото 5 МБ с камеры превращается примерно в 150–250 КБ.
+    compressImage(file, max = 1280, quality = 0.8) {
+      return new Promise((resolve, reject) => {
+        if (!file || (file.type && !/^image\//.test(file.type))) return reject(new Error('bad_image'));
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+          const k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.round(img.naturalWidth * k);
+          canvas.height = Math.round(img.naturalHeight * k);
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#fff'; // прозрачный PNG → белый фон
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          URL.revokeObjectURL(url);
+          canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('bad_image'))), 'image/jpeg', quality);
+        };
+        img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('bad_image')); };
+        img.src = url;
+      });
+    },
+    // Фото пакета, иначе фото заведения, иначе ничего (тогда показываем эмодзи)
+    photoOf: (o, v) => Store.photoUrl((o && o.photo) || (v && v.photo)),
+
     toast(text) {
       let el = document.querySelector('.toast');
       if (!el) { el = document.createElement('div'); el.className = 'toast'; el.setAttribute('role', 'status'); document.body.append(el); }

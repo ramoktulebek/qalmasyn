@@ -32,11 +32,13 @@
   const mapVenue = (r) => ({
     id: r.id, name: r.name, type: r.type, district: r.district, address: r.address,
     emoji: r.emoji, rating: r.rating == null ? null : Number(r.rating), active: r.is_active ?? true,
+    photo: r.photo || null,
   });
   const mapOffer = (r) => ({
     id: r.id, venueId: r.venue_id, category: r.category, description: r.description || '',
     qty: r.qty, price: r.price, oldPrice: r.old_price,
     pickupFrom: hhmm(r.pickup_from), pickupTo: hhmm(r.pickup_to), booked: r.booked || 0,
+    photo: r.photo || null,
   });
   const mapBooking = (r) => ({
     id: r.id, code: r.code, offerId: r.offer_id, venueId: r.venue_id, name: r.name, phone: r.phone,
@@ -46,7 +48,7 @@
 
   // Понятные коды ошибок из сообщений базы
   const KNOWN = ['sold_out', 'limit', 'bad_name', 'bad_phone', 'not_found', 'discount_too_small',
-    'qty_below_booked', 'not_allowed', 'has_bookings'];
+    'qty_below_booked', 'not_allowed', 'has_bookings', 'photo_path'];
   function toError(e) {
     const msg = (e && (e.message || e.error_description || e.msg)) || String(e);
     if (/invalid login credentials/i.test(msg)) return new Error('bad_login');
@@ -55,6 +57,7 @@
     if (/password should be/i.test(msg)) return new Error('weak_password');
     if (/foreign key/i.test(msg)) return new Error('has_bookings');
     if (/failed to fetch|network/i.test(msg)) return new Error('network');
+    if (/exceeded the maximum allowed size|payload too large/i.test(msg)) return new Error('too_big');
     const code = KNOWN.find((k) => msg.includes(k));
     const err = new Error(code || 'server');
     err.details = msg;
@@ -98,7 +101,7 @@
     if (!user) { cache.session = null; cache.venues = []; cache.offers = []; cache.bookings = []; return; }
 
     const venues = check(await sb.from('venues')
-      .select('id,name,type,district,address,emoji,rating,is_active').eq('owner_id', user.id).limit(1));
+      .select('id,name,type,district,address,emoji,rating,is_active,photo').eq('owner_id', user.id).limit(1));
     if (!venues.length) { cache.session = { venueId: null, email: user.email }; return; }
 
     const v = mapVenue(venues[0]);
@@ -132,6 +135,7 @@
   }
 
   const offer = (id) => cache.offers.find((o) => o.id === id);
+  const PHOTO_BASE = cfg.supabaseUrl.replace(/\/+$/, '') + '/storage/v1/object/public/photos/';
   const available = (o) => Math.max(0, o.qty - (o.booked || 0));
 
   window.Store = {
@@ -168,6 +172,7 @@
       const row = {
         category: data.category, description: data.description, qty: data.qty,
         price: data.price, old_price: data.oldPrice, pickup_from: data.pickupFrom, pickup_to: data.pickupTo,
+        photo: data.photo || null,
       };
       if (data.id) check(await sb.from('offers').update(row).eq('id', data.id));
       else check(await sb.from('offers').insert({ ...row, venue_id: data.venueId }));
@@ -177,6 +182,24 @@
       const o = offer(id);
       if (o && o.booked) throw new Error('has_bookings');
       check(await sb.from('offers').delete().eq('id', id));
+      await refresh();
+    },
+
+    // ===== Фото =====
+    async uploadPhoto(venueId, file) {
+      const blob = await UI.compressImage(file);
+      const path = `${venueId}/${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}.jpg`;
+      check(await sb.storage.from('photos').upload(path, blob, { contentType: 'image/jpeg', cacheControl: '31536000' }));
+      return path;
+    },
+    photoUrl: (photo) => (!photo ? null : photo.startsWith('data:') ? photo : PHOTO_BASE + photo),
+    async saveVenue(id, { photo }) {
+      const old = cache.venues.find((v) => v.id === id)?.photo;
+      check(await sb.from('venues').update({ photo: photo || null }).eq('id', id));
+      // старое фото больше не нужно (если его не использует пакет)
+      if (old && old !== photo && !cache.offers.some((o) => o.photo === old)) {
+        sb.storage.from('photos').remove([old]).catch(() => {});
+      }
       await refresh();
     },
 

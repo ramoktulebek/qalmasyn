@@ -1,6 +1,12 @@
 // Экран покупателя: витрина пакетов, бронь, мои брони
 (function () {
-  const { $, $$, fmt, esc, discount, plural, toast, icon } = UI;
+  const { $, $$, fmt, esc, discount, plural, toast, icon, photoOf } = UI;
+
+  // Логотип заведения: фото, если есть, иначе эмодзи
+  const logo = (v) => {
+    const url = Store.photoUrl(v.photo);
+    return url ? `<img src="${esc(url)}" alt="" loading="lazy">` : esc(v.emoji);
+  };
   const { CATEGORIES } = Store;
 
   // Статичные иконки в разметке: <span data-icon="search">
@@ -90,13 +96,15 @@
     return `
       <button class="ocard${left ? '' : ' is-soldout'}" data-offer="${o.id}">
         <span class="ocard__img ocard__img--${o.category}">
-          <span class="ocard__emoji">${cat.emoji}</span>
+          ${photoOf(o, v)
+            ? `<img class="ocard__photo" src="${esc(photoOf(o, v))}" alt="" loading="lazy">`
+            : `<span class="ocard__emoji">${cat.emoji}</span>`}
           <span class="ocard__badge">−${discount(o)}%</span>
           <span class="ocard__left${left && left <= 2 ? ' is-hot' : ''}">${leftLabel}</span>
         </span>
         <span class="ocard__body">
           <span class="ocard__venue">
-            <span class="ocard__logo">${v.emoji}</span>
+            <span class="ocard__logo">${logo(v)}</span>
             <span class="ocard__vname">${esc(v.name)}</span>
             ${v.rating ? `<span class="ocard__rating">${icon('star')}${v.rating}</span>` : ''}
           </span>
@@ -115,7 +123,7 @@
       const slot = offers[0] ? `${offers[0].pickupFrom}–${offers[0].pickupTo}` : 'сегодня без пакетов';
       return `
         <button class="partner" data-venue="${esc(v.name)}">
-          <span class="partner__logo">${v.emoji}</span>
+          <span class="partner__logo">${logo(v)}</span>
           <span class="partner__name">${esc(v.name)}</span>
           <span class="partner__meta">${icon('clock')}${slot}</span>
           <span class="partner__meta">${left ? `${left} ${plural(left, ['пакет', 'пакета', 'пакетов'])}` : '—'}</span>
@@ -147,7 +155,8 @@
 
     sheetBody.innerHTML = `
       <button class="sheet__close" type="button" data-close aria-label="Закрыть">×</button>
-      <div class="sheet__hero ocard__img--${o.category}">${cat.emoji}</div>
+      <div class="sheet__hero ocard__img--${o.category}">${photoOf(o, v)
+        ? `<img src="${esc(photoOf(o, v))}" alt="">` : cat.emoji}</div>
       <div>
         <h2>${esc(v.name)}</h2>
         <p class="hint">${esc(v.type)} · ${esc(v.district)}${v.rating ? ` · ★ ${v.rating}` : ''}</p>
