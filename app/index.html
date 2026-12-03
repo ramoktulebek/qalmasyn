@@ -9,8 +9,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🥐</text></svg>">
-  <link rel="stylesheet" href="../styles.css">
-  <link rel="stylesheet" href="app.css">
+  <link rel="stylesheet" href="../styles.css?v=2612040411">
+  <link rel="stylesheet" href="app.css?v=2612040411">
 </head>
 <body class="app">
 
@@ -76,15 +76,15 @@
 
 <dialog class="sheet" id="sheet"><div class="sheet__inner" id="sheet-body"></div></dialog>
 
-<script src="config.js"></script>
-<script src="store.js"></script>
+<script src="config.js?v=2612040411"></script>
+<script src="store.js?v=2612040411"></script>
 <script>
   // Библиотека сервера нужна только в рабочем режиме (когда в config.js есть ключи)
   if ((window.QALMASYN_CONFIG || {}).supabaseUrl) {
     document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"><\/script>');
   }
 </script>
-<script src="store-remote.js"></script>
-<script src="buyer.js"></script>
+<script src="store-remote.js?v=2612040411"></script>
+<script src="buyer.js?v=2612040411"></script>
 </body>
 </html>
