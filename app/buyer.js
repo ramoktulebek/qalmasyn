@@ -65,8 +65,9 @@
   function renderList() {
     const all = Store.offers();
     const total = all.reduce((sum, o) => sum + Store.available(o), 0);
+    const venuesOpen = new Set(all.filter((o) => Store.available(o)).map((o) => o.venueId)).size;
     $('#list-sub').textContent = total
-      ? `Сегодня вечером можно забрать ${total} ${plural(total, ['пакет', 'пакета', 'пакетов'])} в ${Store.venues().filter((v) => all.some((o) => o.venueId === v.id && Store.available(o))).length} заведениях.`
+      ? `Сегодня вечером можно забрать ${total} ${plural(total, ['пакет', 'пакета', 'пакетов'])} в ${venuesOpen} ${plural(venuesOpen, ['заведении', 'заведениях', 'заведениях'])}.`
       : 'На сегодня все пакеты разобрали. Загляни завтра!';
 
     const list = all.filter(matches).sort((a, b) =>
