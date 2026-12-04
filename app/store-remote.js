@@ -49,7 +49,7 @@
 
   // Понятные коды ошибок из сообщений базы
   const KNOWN = ['sold_out', 'limit', 'bad_name', 'bad_phone', 'not_found', 'discount_too_small',
-    'qty_below_booked', 'not_allowed', 'has_bookings', 'photo_path', 'blocked', 'too_early'];
+    'qty_below_booked', 'not_allowed', 'has_bookings', 'photo_path', 'blocked', 'too_early', 'too_many'];
   function toError(e) {
     const msg = (e && (e.message || e.error_description || e.msg)) || String(e);
     if (/invalid login credentials/i.test(msg)) return new Error('bad_login');
