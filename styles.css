@@ -63,10 +63,8 @@ h3 { font-size: 19px; font-weight: 700; line-height: 1.3; margin-bottom: 6px; }
 }
 .header__inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 64px; }
 .logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 20px; text-decoration: none; }
-.logo__mark {
-  display: grid; place-items: center; width: 34px; height: 34px;
-  border-radius: 10px; background: var(--green); color: #fff;
-}
+.logo__mark { display: block; width: 34px; height: 34px; flex-shrink: 0; }
+.logo__accent { color: var(--green); }
 .nav { display: flex; gap: 28px; }
 .header__right { display: flex; align-items: center; gap: 10px; }
 .lang { display: flex; padding: 3px; border-radius: 999px; background: var(--line); }

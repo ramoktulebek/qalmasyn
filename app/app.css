@@ -31,7 +31,7 @@
 .topbar { position: sticky; top: 44px; z-index: 25; background: rgba(255, 255, 255, .94); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
 .topbar .appwrap.topbar__inner { display: flex; align-items: center; gap: 12px; padding: 10px 16px; }
 .topbar .logo { font-size: 18px; gap: 8px; flex-shrink: 0; }
-.topbar .logo__mark { width: 30px; height: 30px; border-radius: 9px; }
+.topbar .logo__mark { width: 30px; height: 30px; }
 .search {
   flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px;
   padding: 0 14px; height: 42px; border-radius: 999px; background: var(--bg); color: var(--muted);
