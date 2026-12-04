@@ -449,6 +449,15 @@
 .topnav { display: none; }
 .sea__art--wide { display: none; }
 .sea__how, .ocard-more, .vitem-more { display: none; }
+/* Телефон: все категории и фильтры видны сразу, без прокрутки вбок */
+@media (max-width: 959px) {
+  .cats { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 2px; overflow: visible; }
+  .cat { width: auto; min-width: 0; }
+  .cat__icon { width: clamp(46px, 14vw, 58px); height: clamp(46px, 14vw, 58px); }
+  .cat__label { font-size: 11.5px; line-height: 1.2; white-space: normal; text-align: center; }
+  .pills { flex-wrap: wrap; overflow: visible; }
+}
+
 @media (min-width: 960px) {
   .buyer .appwrap { width: min(1200px, 100%); padding: 0 28px 64px; }
   .buyer .topbar .appwrap.topbar__inner { padding: 12px 28px; gap: 20px; }
