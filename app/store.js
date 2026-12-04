@@ -36,12 +36,12 @@
 
   // Условные заведения для демо
   const SEED_VENUES = [
-    { id: 'v1', name: 'Пекарня в 14 мкр', type: 'Пекарня', district: '14 мкр', address: '14 мкр, дом 12', rating: 4.8 },
-    { id: 'v2', name: 'Кулинария в 5 мкр', type: 'Кулинария', district: '5 мкр', address: '5 мкр, дом 3', rating: 4.7 },
-    { id: 'v3', name: 'Кондитерская в 7 мкр', type: 'Кондитерская', district: '7 мкр', address: '7 мкр, дом 21', rating: 4.9 },
-    { id: 'v4', name: 'Пекарня в 3 мкр', type: 'Пекарня', district: '3 мкр', address: '3 мкр, дом 8', rating: 4.5 },
-    { id: 'v5', name: 'Кофейня у набережной', type: 'Кофейня', district: '1 мкр', address: '1 мкр, набережная', rating: 4.6 },
-    { id: 'v6', name: 'Кафе в 12 мкр', type: 'Кафе / столовая', district: '12 мкр', address: '12 мкр, дом 40', rating: 4.4 },
+    { id: 'v1', name: 'Пекарня в 14 мкр', type: 'Пекарня', district: '14 мкр', address: '14 мкр, дом 12', rating: 4.8, lat: 43.6515, lng: 51.1468 },
+    { id: 'v2', name: 'Кулинария в 5 мкр', type: 'Кулинария', district: '5 мкр', address: '5 мкр, дом 3', rating: 4.7, lat: 43.6405, lng: 51.1612 },
+    { id: 'v3', name: 'Кондитерская в 7 мкр', type: 'Кондитерская', district: '7 мкр', address: '7 мкр, дом 21', rating: 4.9, lat: 43.6448, lng: 51.1652 },
+    { id: 'v4', name: 'Пекарня в 3 мкр', type: 'Пекарня', district: '3 мкр', address: '3 мкр, дом 8', rating: 4.5, lat: 43.638, lng: 51.1795 },
+    { id: 'v5', name: 'Кофейня у набережной', type: 'Кофейня', district: '1 мкр', address: '1 мкр, набережная', rating: 4.6, lat: 43.6318, lng: 51.181 },
+    { id: 'v6', name: 'Кафе в 12 мкр', type: 'Кафе / столовая', district: '12 мкр', address: '12 мкр, дом 40', rating: 4.4, lat: 43.6608, lng: 51.1508 },
   ];
 
   const SEED_OFFERS = [
@@ -97,6 +97,11 @@
     let s = null;
     try { s = JSON.parse(localStorage.getItem(KEY)); } catch (e) { s = null; }
     if (!s || !Array.isArray(s.venues)) s = { venues: SEED_VENUES.map(newVenue) };
+    // старые демо-данные без точек на карте: берём точки из образца
+    s.venues.forEach((v) => {
+      const seed = SEED_VENUES.find((x) => x.id === v.id);
+      if (seed && v.lat == null) { v.lat = seed.lat; v.lng = seed.lng; }
+    });
     if (s.day !== today()) {
       Object.assign(s, freshDay(s.venues));
       localStorage.setItem(KEY, JSON.stringify(s));
@@ -142,6 +147,7 @@
     reset() {
       localStorage.removeItem(KEY);
       localStorage.removeItem(MY_KEY);
+      localStorage.removeItem('qalmasyn_impact_demo');
       state = read();
       commit();
     },
@@ -156,11 +162,13 @@
       return v;
     },
     // Изменить своё заведение (сейчас — только фото)
-    async saveVenue(id, { photo }) {
+    // patch: { photo } и/или { lat, lng } — меняются только переданные поля
+    async saveVenue(id, patch) {
       const v = venue(id);
-      const old = v.photo;
-      v.photo = photo || null;
-      try { commit(); } catch (e) { v.photo = old; throw new Error('too_big'); }
+      const before = { ...v };
+      if ('photo' in patch) v.photo = patch.photo || null;
+      if ('lat' in patch) { v.lat = patch.lat; v.lng = patch.lng; }
+      try { commit(); } catch (e) { Object.assign(v, before); throw new Error('too_big'); }
     },
 
     // Фото: в демо хранится прямо в браузере (уменьшенное), на сервере — в хранилище Supabase
@@ -276,6 +284,9 @@
     bag: '<path d="M5 8h14l-1 12H6z"/><path d="M9 8a3 3 0 0 1 6 0"/>',
     ticket: '<path d="M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4z"/><path d="M14 7v10" stroke-dasharray="2 2"/>',
     arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+    map: '<path d="M9 5l-5 2v12l5-2 6 2 5-2V5l-5 2z"/><path d="M9 5v12M15 7v12"/>',
+    leaf: '<path d="M5 19c0-8 5-13 14-14 0 9-5 14-13 14z"/><path d="M5 19c3-4 6-7 10-9"/>',
+    locate: '<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><circle cx="12" cy="12" r="7"/>',
   };
 
   window.UI = {

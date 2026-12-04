@@ -4,13 +4,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Bereke Box — пакеты рядом</title>
-  <meta name="theme-color" content="#1d2a24">
+  <meta name="theme-color" content="#12303a">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
   <link rel="icon" type="image/svg+xml" href="../img/logo.svg">
-  <link rel="stylesheet" href="../styles.css?v=2612040511">
-  <link rel="stylesheet" href="app.css?v=2612040511">
+  <link rel="stylesheet" href="../styles.css?v=2612040524">
+  <link rel="stylesheet" href="app.css?v=2612040524">
 </head>
 <body class="app">
 
@@ -34,14 +34,24 @@
 
 <div class="appwrap">
   <section data-view="list">
+    <div class="sea">
+      <div class="sea__text">
+        <p class="sea__label"><span data-icon="pin"></span>Актау · вечерние пакеты</p>
+        <h1 class="sea__title">Свежая еда со скидкой,<br>а не в мусор.</h1>
+        <p class="sea__sub" id="list-sub"></p>
+      </div>
+      <svg class="sea__art" viewBox="0 0 400 120" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+        <circle cx="318" cy="74" r="54" fill="#f7b08f" opacity=".35"/>
+        <circle cx="318" cy="74" r="36" fill="#f2784b"/>
+        <path d="M52 34q6-6 12 0q6-6 12 0M92 22q4-4 8 0q4-4 8 0" fill="none" stroke="#12303a" stroke-width="2" stroke-linecap="round" opacity=".55"/>
+        <path d="M0 74q25-12 50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0V120H0z" fill="#3fb0b3"/>
+        <path d="M0 92q25-12 50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0V120H0z" fill="#0a7d86"/>
+        <path d="M0 108q25-9 50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0V120H0z" fill="#075f66"/>
+      </svg>
+    </div>
+
     <div class="cats" id="cats"></div>
     <div class="pills" id="pills"></div>
-
-    <div class="intro">
-      <p class="intro__label"><span data-icon="pin"></span>Bereke Box в Актау</p>
-      <h1 class="intro__title">Свежая еда со скидкой,<br>а не в мусор.</h1>
-      <p class="appsub" id="list-sub"></p>
-    </div>
 
     <div class="sechead">
       <h2>Пакеты на сегодня</h2>
@@ -50,9 +60,10 @@
     <div class="ocards" id="offers"></div>
 
     <div class="sechead">
-      <h2>Заведения-партнёры</h2>
+      <h2>Заведения</h2>
+      <span class="sechead__count" id="venues-count"></span>
     </div>
-    <div class="partners-row" id="partners"></div>
+    <div class="vlist" id="partners"></div>
 
     <div class="facts">
       <div class="fact"><b>до −70%</b><span>от обычной цены, скидка видна в карточке</span></div>
@@ -60,6 +71,23 @@
       <div class="fact"><b>Kaspi QR</b><span>оплата пакета на кассе заведения</span></div>
       <div class="fact"><b>Вечером</b><span>самовывоз в указанное время</span></div>
     </div>
+  </section>
+
+  <section data-view="map" hidden>
+    <h1 class="apptitle">Карта</h1>
+    <p class="appsub">Заведения Актау с пакетами на сегодня. Нажми на точку.</p>
+    <div class="mapbox">
+      <div class="map" id="map"></div>
+      <button type="button" class="map__me" id="map-me"><span data-icon="locate"></span>Где я</button>
+    </div>
+    <p class="hint" id="map-note"></p>
+    <div id="map-card"></div>
+  </section>
+
+  <section data-view="impact" hidden>
+    <h1 class="apptitle">Мой вклад</h1>
+    <p class="appsub">Каждый забранный пакет — еда, которая не попала в мусор.</p>
+    <div id="impact"></div>
   </section>
 
   <section data-view="my" hidden>
@@ -71,20 +99,23 @@
 
 <nav class="tabbar">
   <button type="button" data-tab="list" class="is-active"><span data-icon="bag"></span><span>Пакеты</span></button>
-  <button type="button" data-tab="my"><span data-icon="ticket"></span><span>Мои брони</span><b class="tabbar__badge" id="my-badge" hidden></b></button>
+  <button type="button" data-tab="map"><span data-icon="map"></span><span>Карта</span></button>
+  <button type="button" data-tab="my"><span data-icon="ticket"></span><span>Брони</span><b class="tabbar__badge" id="my-badge" hidden></b></button>
+  <button type="button" data-tab="impact"><span data-icon="leaf"></span><span>Вклад</span></button>
 </nav>
 
 <dialog class="sheet" id="sheet"><div class="sheet__inner" id="sheet-body"></div></dialog>
 
-<script src="config.js?v=2612040511"></script>
-<script src="store.js?v=2612040511"></script>
+<script src="config.js?v=2612040524"></script>
+<script src="store.js?v=2612040524"></script>
 <script>
   // Библиотека сервера нужна только в рабочем режиме (когда в config.js есть ключи)
   if ((window.QALMASYN_CONFIG || {}).supabaseUrl) {
     document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"><\/script>');
   }
 </script>
-<script src="store-remote.js?v=2612040511"></script>
-<script src="buyer.js?v=2612040511"></script>
+<script src="store-remote.js?v=2612040524"></script>
+<script src="map.js?v=2612040524"></script>
+<script src="buyer.js?v=2612040524"></script>
 </body>
 </html>

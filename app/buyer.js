@@ -115,20 +115,37 @@
       </button>`;
   }
 
-  // Ряд заведений: нажатие — показать только их пакеты
+  // ===== Заведения списком: нажатие — показать только их пакеты =====
+  function venueStats(v) {
+    const offers = Store.offersOf(v.id);
+    const left = offers.reduce((s, o) => s + Store.available(o), 0);
+    const slot = offers[0] ? `${offers[0].pickupFrom}–${offers[0].pickupTo}` : '';
+    return { offers, left, slot };
+  }
+
+  function venueItemHTML(v, clickable = true) {
+    const { left, slot } = venueStats(v);
+    const tag = clickable ? 'button' : 'div';
+    const meta = [v.type, v.address].filter(Boolean).map(esc).join(' · ');
+    return `
+      <${tag} class="vitem${left ? '' : ' is-empty'}"${clickable ? ` type="button" data-venue="${esc(v.name)}"` : ''}>
+        <span class="vitem__logo">${logo(v)}</span>
+        <span class="vitem__body">
+          <span class="vitem__name">${esc(v.name)}</span>
+          <span class="vitem__meta">${meta}</span>
+          <span class="vitem__meta">${slot ? `${icon('clock')}сегодня ${slot}` : 'сегодня без пакетов'}</span>
+        </span>
+        <span class="vitem__side"><b>${left}</b><small>${plural(left, ['пакет', 'пакета', 'пакетов'])}</small></span>
+      </${tag}>`;
+  }
+
   function renderPartners() {
-    $('#partners').innerHTML = Store.venues().map((v) => {
-      const offers = Store.offersOf(v.id);
-      const left = offers.reduce((s, o) => s + Store.available(o), 0);
-      const slot = offers[0] ? `${offers[0].pickupFrom}–${offers[0].pickupTo}` : 'сегодня без пакетов';
-      return `
-        <button class="partner" data-venue="${esc(v.name)}">
-          <span class="partner__logo">${logo(v)}</span>
-          <span class="partner__name">${esc(v.name)}</span>
-          <span class="partner__meta">${icon('clock')}${slot}</span>
-          <span class="partner__meta">${left ? `${left} ${plural(left, ['пакет', 'пакета', 'пакетов'])}` : '—'}</span>
-        </button>`;
-    }).join('');
+    const venues = Store.venues().map((v) => [v, venueStats(v).left]).sort((a, b) => b[1] - a[1]).map(([v]) => v);
+    $('#venues-count').textContent = venues.length
+      ? `${venues.length} ${plural(venues.length, ['заведение', 'заведения', 'заведений'])}` : '';
+    $('#partners').innerHTML = venues.length
+      ? venues.map((v) => venueItemHTML(v)).join('')
+      : '<div class="empty">Скоро здесь появятся заведения.</div>';
   }
 
   $('#partners').addEventListener('click', (e) => {
@@ -306,11 +323,181 @@
     }
   });
 
+  // ===== Карта =====
+  let map = null;
+  let markers = [];
+  let meMarker = null;
+  let selectedVenue = null;
+
+  async function openMap() {
+    if (!map) {
+      $('#map-note').textContent = 'Загружаем карту…';
+      try {
+        await Maps.load();
+      } catch (e) {
+        $('#map-note').textContent = 'Не удалось загрузить карту. Проверь интернет и открой вкладку ещё раз.';
+        return;
+      }
+      map = Maps.create($('#map'));
+      renderMap(true);
+    }
+    setTimeout(() => map.invalidateSize(), 0);
+  }
+
+  function renderMap(fit) {
+    if (!map) return;
+    const L = window.L;
+    markers.forEach((m) => m.remove());
+    markers = [];
+    const pts = [];
+    let noPoint = 0;
+    let approx = 0;
+    Store.venues().forEach((v) => {
+      const p = Maps.pointOf(v);
+      if (!p) { noPoint += 1; return; }
+      if (p.approx) approx += 1;
+      const { left } = venueStats(v);
+      const cls = `pin${left ? '' : ' is-empty'}${p.approx ? ' is-approx' : ''}${selectedVenue === v.id ? ' is-active' : ''}`;
+      const m = L.marker([p.lat, p.lng], {
+        title: v.name,
+        icon: L.divIcon({ className: '', html: `<div class="${cls}"><span>${left}</span></div>`, iconSize: [40, 40], iconAnchor: [20, 48] }),
+      }).addTo(map).on('click', () => selectVenue(v.id));
+      markers.push(m);
+      pts.push([p.lat, p.lng]);
+    });
+    if (fit && pts.length) map.fitBounds(pts, { padding: [50, 50], maxZoom: 15 });
+
+    const notes = [];
+    if (approx) notes.push('Точки с пунктиром — примерное место (центр микрорайона), точный адрес в карточке.');
+    if (noPoint) notes.push(`${noPoint} ${plural(noPoint, ['заведение', 'заведения', 'заведений'])} пока без точки на карте — смотри список на вкладке «Пакеты».`);
+    if (!Store.venues().length) notes.push('Скоро здесь появятся заведения.');
+    $('#map-note').textContent = notes.join(' ');
+    renderMapCard();
+  }
+
+  function selectVenue(id) {
+    selectedVenue = id;
+    renderMap(false);
+    $('#map-card').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  function renderMapCard() {
+    const v = selectedVenue && Store.venue(selectedVenue);
+    if (!v) { $('#map-card').innerHTML = ''; return; }
+    const { offers } = venueStats(v);
+    const p = Maps.pointOf(v);
+    const route = p && !p.approx
+      ? `<a class="btn btn--light btn--block" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}">${icon('arrow')}Как добраться</a>` : '';
+    $('#map-card').innerHTML = venueItemHTML(v, false)
+      + (offers.length ? offers.map(offerHTML).join('') : '<div class="empty">Сегодня пакетов нет. Загляни завтра!</div>')
+      + route;
+  }
+
+  $('#map-card').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-offer]');
+    if (btn) openOffer(btn.dataset.offer);
+  });
+
+  $('#map-me').addEventListener('click', () => {
+    if (!map) return;
+    if (!navigator.geolocation) { toast('Телефон не даёт определить место'); return; }
+    toast('Ищем тебя на карте…');
+    navigator.geolocation.getCurrentPosition((pos) => {
+      const ll = [pos.coords.latitude, pos.coords.longitude];
+      if (meMarker) meMarker.remove();
+      meMarker = window.L.marker(ll, {
+        icon: window.L.divIcon({ className: '', html: '<div class="me-dot"></div>', iconSize: [16, 16], iconAnchor: [8, 8] }),
+        interactive: false,
+      }).addTo(map);
+      map.setView(ll, 15);
+    }, () => toast('Не получилось определить место. Разреши доступ к геолокации'), { enableHighAccuracy: true, timeout: 10000 });
+  });
+
+  // ===== Мой вклад =====
+  // Забранные пакеты копятся на телефоне (сервер хранит брони только неделю).
+  const IMPACT_KEY = `qalmasyn_impact_${Store.mode}`;
+  const KG_PER_BOX = 1;      // в среднем ≈1 кг еды в пакете
+  const CO2_PER_KG = 2.5;    // ≈2,5 кг CO₂ на 1 кг выброшенной еды
+  const LEVELS = [
+    [1, 'Первый пакет', '🌱'],
+    [5, 'Друг пекарен', '🥐'],
+    [10, 'Хранитель береке', '🌾'],
+    [25, 'Герой Каспия', '🌊'],
+    [50, 'Легенда Актау', '🏆'],
+  ];
+
+  function readImpact() {
+    try { return JSON.parse(localStorage.getItem(IMPACT_KEY)) || {}; } catch (e) { return {}; }
+  }
+
+  function trackImpact() {
+    const t = readImpact();
+    let changed = false;
+    Store.myBookings().forEach((b) => {
+      if (b.status !== 'picked' || t[b.id]) return;
+      const o = b.offer || Store.offer(b.offerId) || {};
+      const paid = (o.price || 0) + (b.fee || 0);
+      t[b.id] = { at: b.pickedAt || Date.now(), saved: o.oldPrice ? Math.max(0, o.oldPrice - paid) : 0 };
+      changed = true;
+    });
+    if (changed) {
+      try { localStorage.setItem(IMPACT_KEY, JSON.stringify(t)); } catch (e) { /* нет места — не страшно */ }
+    }
+    return t;
+  }
+
+  function renderImpact() {
+    const list = Object.values(trackImpact());
+    const n = list.length;
+    const saved = list.reduce((s, x) => s + (x.saved || 0), 0);
+    const kg = n * KG_PER_BOX;
+    const num = (x) => new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 1 }).format(x);
+    const cur = [...LEVELS].reverse().find(([k]) => n >= k);
+    const next = LEVELS.find(([k]) => n < k);
+    const pct = next ? Math.round((n / next[0]) * 100) : 100;
+    const toNext = next ? next[0] - n : 0;
+
+    $('#impact').innerHTML = `
+      <div class="impact-hero">
+        <div class="impact-hero__num">${n}</div>
+        <div class="impact-hero__label">${n
+          ? `${plural(n, ['пакет', 'пакета', 'пакетов'])} еды ты спас от мусора`
+          : 'Забери первый пакет — и здесь появится твой вклад'}</div>
+        <svg class="impact-hero__wave" viewBox="0 0 180 60" aria-hidden="true">
+          <circle cx="120" cy="30" r="20" fill="#f2784b"/>
+          <path d="M0 36q15-8 30 0t30 0t30 0t30 0t30 0t30 0V60H0z" fill="#3fb0b3"/>
+          <path d="M0 46q15-8 30 0t30 0t30 0t30 0t30 0t30 0V60H0z" fill="#0a7d86"/>
+        </svg>
+      </div>
+      <div class="impact-stats">
+        <div class="impact-stat"><b>≈${num(kg)} кг</b><span>еды не выброшено</span></div>
+        <div class="impact-stat"><b>${fmt(saved)}</b><span>сэкономлено</span></div>
+        <div class="impact-stat"><b>≈${num(kg * CO2_PER_KG)} кг</b><span>CO₂ не попало в воздух</span></div>
+      </div>
+      <div class="level">
+        <div class="level__top">
+          <span class="level__name">${cur ? `${cur[2]} ${cur[1]}` : '🌱 Новичок'}</span>
+          <span class="level__next">${next ? `ещё ${toNext} ${plural(toNext, ['пакет', 'пакета', 'пакетов'])} до «${next[1]}»` : 'высший уровень'}</span>
+        </div>
+        <div class="level__bar"><i style="width:${pct}%"></i></div>
+      </div>
+      <div class="badges">${LEVELS.map(([k, name, e]) =>
+        `<span class="badge-item${n >= k ? '' : ' is-locked'}">${e} ${name}</span>`).join('')}</div>
+      ${n ? '' : '<button class="btn btn--block" type="button" data-go-list style="margin-top:16px">Выбрать пакет</button>'}
+      <p class="impact-note">Оценка: в пакете в среднем ≈1 кг еды, а 1 кг выброшенной еды — это ≈2,5 кг CO₂. Считаются пакеты, которые ты забрал. Данные хранятся только на этом телефоне.</p>`;
+  }
+
+  $('#impact').addEventListener('click', (e) => {
+    if (e.target.closest('[data-go-list]')) switchTab('list');
+  });
+
   // ===== Вкладки =====
   function switchTab(tab) {
     $$('[data-tab]').forEach((b) => b.classList.toggle('is-active', b.dataset.tab === tab));
     $$('[data-view]').forEach((v) => { v.hidden = v.dataset.view !== tab; });
     window.scrollTo(0, 0);
+    if (tab === 'map') openMap();
+    if (tab === 'impact') renderImpact();
   }
   $$('[data-tab]').forEach((b) => b.addEventListener('click', () => switchTab(b.dataset.tab)));
 
@@ -326,13 +513,15 @@
     lastStatuses = now;
     renderList();
     renderMy();
+    renderImpact();
+    renderMap(false);
   });
 
   // ===== Старт =====
   if (Store.mode === 'live') document.body.classList.add('is-live');
   $('#offers').innerHTML = '<div class="empty">Загружаем пакеты…</div>';
   Store.start('buyer')
-    .then(() => { lastStatuses = statusMap(); renderList(); renderMy(); })
+    .then(() => { lastStatuses = statusMap(); renderList(); renderMy(); renderImpact(); })
     .catch(() => {
       $('#offers').innerHTML = '<div class="empty">Не удалось загрузить пакеты.<br>Проверь интернет и обнови страницу.</div>';
     });

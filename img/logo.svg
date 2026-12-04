@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <title>Bereke Box</title>
-  <rect width="64" height="64" rx="16" fill="#1f6f4a"/>
-  <path d="M32 30V12" stroke="#ee8a3a" stroke-width="2.4" stroke-linecap="round"/>
-  <g fill="#ee8a3a">
+  <rect width="64" height="64" rx="16" fill="#0a7d86"/>
+  <path d="M32 30V12" stroke="#f2784b" stroke-width="2.4" stroke-linecap="round"/>
+  <g fill="#f2784b">
     <ellipse cx="32" cy="9.5" rx="3" ry="4.8"/>
     <ellipse cx="27.6" cy="15.5" rx="2.7" ry="4.6" transform="rotate(-38 27.6 15.5)"/>
     <ellipse cx="36.4" cy="15.5" rx="2.7" ry="4.6" transform="rotate(38 36.4 15.5)"/>
@@ -11,6 +11,6 @@
   </g>
   <path d="M14.5 35h35v13.5a4.5 4.5 0 0 1-4.5 4.5H19a4.5 4.5 0 0 1-4.5-4.5z" fill="#fff"/>
   <rect x="11" y="27.5" width="42" height="8.5" rx="3" fill="#fff"/>
-  <path d="M14.5 37.2h35" stroke="#1f6f4a" stroke-width="1.6" opacity=".35"/>
-  <path d="M26 43.5q6 4.5 12 0" fill="none" stroke="#1f6f4a" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M14.5 37.2h35" stroke="#0a7d86" stroke-width="1.6" opacity=".35"/>
+  <path d="M26 43.5q6 4.5 12 0" fill="none" stroke="#0a7d86" stroke-width="2.6" stroke-linecap="round"/>
 </svg>

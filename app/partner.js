@@ -104,6 +104,75 @@
     rememberBookings();
   }
 
+  // ===== Точка заведения на карте =====
+  const pointSheet = $('#point-sheet');
+  let pointMap = null;
+  let pointMarker = null;
+
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('[data-pick-point]')) openPointPicker();
+  });
+
+  async function openPointPicker() {
+    const v = Store.venue(venueId);
+    if (!v) return;
+    $('#point-error').textContent = '';
+    if (!pointSheet.open) pointSheet.showModal();
+    try {
+      await Maps.load();
+    } catch (e) {
+      $('#point-error').textContent = 'Не удалось загрузить карту. Проверьте интернет';
+      return;
+    }
+    const p = Maps.pointOf(v);
+    const start = p ? [p.lat, p.lng] : Maps.AKTAU;
+    const zoom = p && !p.approx ? 17 : p ? 15 : 13;
+    if (!pointMap) {
+      pointMap = Maps.create($('#point-map'), start, zoom);
+      pointMap.on('click', (e) => setPoint(e.latlng));
+    } else {
+      pointMap.setView(start, zoom);
+    }
+    if (pointMarker) { pointMarker.remove(); pointMarker = null; }
+    if (p && !p.approx) setPoint({ lat: p.lat, lng: p.lng });
+    setTimeout(() => pointMap.invalidateSize(), 50);
+  }
+
+  function setPoint(ll) {
+    const L = window.L;
+    if (pointMarker) { pointMarker.setLatLng(ll); return; }
+    pointMarker = L.marker(ll, {
+      draggable: true,
+      icon: L.divIcon({ className: '', html: '<div class="pin is-active"><span>✓</span></div>', iconSize: [40, 40], iconAnchor: [20, 48] }),
+    }).addTo(pointMap);
+  }
+
+  $('#point-save').addEventListener('click', async () => {
+    const error = $('#point-error');
+    if (!pointMarker) { error.textContent = 'Нажмите на карте, где находится заведение'; return; }
+    const { lat, lng } = pointMarker.getLatLng();
+    if (!Maps.valid(lat, lng)) { error.textContent = 'Точка должна быть в Мангистауской области'; return; }
+    const btn = $('#point-save');
+    btn.disabled = true;
+    error.textContent = '';
+    try {
+      await Store.saveVenue(venueId, { lat: Number(lat.toFixed(6)), lng: Number(lng.toFixed(6)) });
+      pointSheet.close();
+      toast('Точка сохранена — покупатели увидят вас на карте');
+      renderDash();
+    } catch (err) {
+      error.textContent = err.message === 'network'
+        ? 'Нет связи с сервером. Проверьте интернет'
+        : 'Не получилось сохранить точку. Обновите страницу и попробуйте ещё раз';
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  pointSheet.addEventListener('click', (e) => {
+    if (e.target === pointSheet || e.target.closest('[data-close-point]')) pointSheet.close();
+  });
+
   $('#logout').addEventListener('click', async () => {
     lookupId = null;
     await Store.logout();
@@ -128,6 +197,8 @@
     $('#photo-tip').hidden = !!pic;
     $('#vb-name').textContent = v.name;
     $('#vb-meta').textContent = `${v.type} · ${v.address}`;
+    const pt = Maps.pointOf(v);
+    $('#map-tip').hidden = !!(pt && !pt.approx);
 
     const offers = Store.offersOf(venueId);
     const bookings = Store.bookingsOf(venueId);

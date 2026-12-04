@@ -4,13 +4,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Bereke Box — панель заведения</title>
-  <meta name="theme-color" content="#1d2a24">
+  <meta name="theme-color" content="#12303a">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
   <link rel="icon" type="image/svg+xml" href="../img/logo.svg">
-  <link rel="stylesheet" href="../styles.css?v=2612040511">
-  <link rel="stylesheet" href="app.css?v=2612040511">
+  <link rel="stylesheet" href="../styles.css?v=2612040524">
+  <link rel="stylesheet" href="app.css?v=2612040524">
 </head>
 <body class="app">
 
@@ -114,6 +114,7 @@
     <div>
       <h1 id="vb-name"></h1>
       <p id="vb-meta"></p>
+      <button type="button" class="vb-maplink" data-pick-point>📍 Точка на карте</button>
     </div>
     <button class="btn btn--light btn--small" type="button" id="logout">Выйти</button>
   </div>
@@ -128,6 +129,12 @@
     <b>📷 Добавьте фото заведения</b>
     <span class="hint">С фото бронируют охотнее. Снимите витрину или выпечку крупным планом при дневном свете, без людей в кадре.</span>
     <label class="btn btn--small photo-tip__btn">Выбрать фото<input type="file" id="tip-file" accept="image/*" hidden></label>
+  </div>
+
+  <div class="result result--tip" id="map-tip" hidden>
+    <b>📍 Отметьте заведение на карте</b>
+    <span class="hint">Покупатели увидят вас на вкладке «Карта» и смогут построить маршрут. Займёт 10 секунд.</span>
+    <button class="btn btn--small map-tip__btn" type="button" data-pick-point>Отметить на карте</button>
   </div>
 
   <div class="stats" id="stats"></div>
@@ -157,6 +164,17 @@
 </div>
 
 <!-- Форма пакета -->
+<dialog class="sheet sheet--center" id="point-sheet">
+  <div class="sheet__inner">
+    <button class="sheet__close" type="button" data-close-point aria-label="Закрыть">×</button>
+    <h2>Где ваше заведение?</h2>
+    <p class="hint">Нажмите на карте на вход в заведение. Точку можно перетащить пальцем.</p>
+    <div class="map map--pick" id="point-map"></div>
+    <p class="error-text" id="point-error"></p>
+    <button class="btn btn--block" type="button" id="point-save">Сохранить точку</button>
+  </div>
+</dialog>
+
 <dialog class="sheet sheet--center" id="offer-dialog">
   <div class="sheet__inner">
     <button class="sheet__close" type="button" data-close aria-label="Закрыть">×</button>
@@ -220,15 +238,16 @@
   </div>
 </dialog>
 
-<script src="config.js?v=2612040511"></script>
-<script src="store.js?v=2612040511"></script>
+<script src="config.js?v=2612040524"></script>
+<script src="store.js?v=2612040524"></script>
 <script>
   // Библиотека сервера нужна только в рабочем режиме (когда в config.js есть ключи)
   if ((window.QALMASYN_CONFIG || {}).supabaseUrl) {
     document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"><\/script>');
   }
 </script>
-<script src="store-remote.js?v=2612040511"></script>
-<script src="partner.js?v=2612040511"></script>
+<script src="store-remote.js?v=2612040524"></script>
+<script src="map.js?v=2612040524"></script>
+<script src="partner.js?v=2612040524"></script>
 </body>
 </html>

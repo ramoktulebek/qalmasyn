@@ -33,6 +33,7 @@
     id: r.id, name: r.name, type: r.type, district: r.district, address: r.address,
     emoji: r.emoji, rating: r.rating == null ? null : Number(r.rating), active: r.is_active ?? true,
     photo: r.photo || null,
+    lat: r.lat == null ? null : Number(r.lat), lng: r.lng == null ? null : Number(r.lng),
   });
   const mapOffer = (r) => ({
     id: r.id, venueId: r.venue_id, category: r.category, description: r.description || '',
@@ -87,7 +88,7 @@
       cache.my = rows.map((r) => ({
         ...mapBooking(r), token: r.token,
         // снимок пакета и заведения: бронь видна, даже если пакет уже снят с витрины
-        offer: { category: r.category, price: r.price, pickupFrom: r.pickup_from, pickupTo: r.pickup_to },
+        offer: { category: r.category, price: r.price, oldPrice: r.old_price, pickupFrom: r.pickup_from, pickupTo: r.pickup_to },
         venue: { name: r.venue_name, address: r.venue_address },
       }));
     } else {
@@ -100,8 +101,13 @@
     const user = data.session?.user;
     if (!user) { cache.session = null; cache.venues = []; cache.offers = []; cache.bookings = []; return; }
 
-    const venues = check(await sb.from('venues')
-      .select('id,name,type,district,address,emoji,rating,is_active,photo').eq('owner_id', user.id).limit(1));
+    const cols = 'id,name,type,district,address,emoji,rating,is_active,photo';
+    let res = await sb.from('venues').select(cols + ',lat,lng').eq('owner_id', user.id).limit(1);
+    // база ещё без колонок карты (schema.sql не перезапущен) — работаем без точки
+    if (res.error && /lat|lng/.test(res.error.message || '')) {
+      res = await sb.from('venues').select(cols).eq('owner_id', user.id).limit(1);
+    }
+    const venues = check(res);
     if (!venues.length) { cache.session = { venueId: null, email: user.email }; return; }
 
     const v = mapVenue(venues[0]);
@@ -193,11 +199,15 @@
       return path;
     },
     photoUrl: (photo) => (!photo ? null : photo.startsWith('data:') ? photo : PHOTO_BASE + photo),
-    async saveVenue(id, { photo }) {
+    // patch: { photo } и/или { lat, lng } — меняются только переданные поля
+    async saveVenue(id, patch) {
       const old = cache.venues.find((v) => v.id === id)?.photo;
-      check(await sb.from('venues').update({ photo: photo || null }).eq('id', id));
+      const row = {};
+      if ('photo' in patch) row.photo = patch.photo || null;
+      if ('lat' in patch) { row.lat = patch.lat; row.lng = patch.lng; }
+      check(await sb.from('venues').update(row).eq('id', id));
       // старое фото больше не нужно (если его не использует пакет)
-      if (old && old !== photo && !cache.offers.some((o) => o.photo === old)) {
+      if ('photo' in patch && old && old !== patch.photo && !cache.offers.some((o) => o.photo === old)) {
         sb.storage.from('photos').remove([old]).catch(() => {});
       }
       await refresh();
