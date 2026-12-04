@@ -613,6 +613,8 @@
   sheet.addEventListener('click', (e) => {
     if (e.target === sheet || e.target.closest('[data-close]')) sheet.close();
     if (e.target.closest('[data-go-my]')) { sheet.close(); switchTab('my'); }
+    const cancel = e.target.closest('[data-cancel]');
+    if (cancel) cancelBooking(cancel);
   });
 
   // ===== Мои брони =====
@@ -636,7 +638,7 @@
       const v = b.venue || Store.venue(b.venueId) || { name: 'Заведение', address: '' };
       const [label, cls] = STATUS[b.status] || [b.status, 'pill--muted'];
       return `
-        <div class="ticket${b.status === 'booked' ? '' : ' is-past'}">
+        <div class="ticket${b.status === 'booked' ? '' : ' is-past'}" data-my="${b.id}" role="button" tabindex="0" aria-label="Подробнее о брони ${b.code}">
           <div class="ticket__top">
             <span class="ticket__code">${b.code}</span>
             <span class="pill ${cls}">${label}</span>
@@ -644,20 +646,104 @@
           <div class="rowitem__title">${esc(v.name)}</div>
           <div class="rowitem__meta">${o ? `Сегодня ${o.pickupFrom}–${o.pickupTo} · ` : ''}${esc(v.address)}</div>
           ${o ? `<div class="rowitem__meta">${CATEGORIES[o.category].label} · ${fmt(o.price)}${b.status === 'booked' ? ' — оплатить на кассе' : ''}</div>` : ''}
-          ${b.status === 'booked' ? `<div><button class="btn btn--danger btn--tiny" data-cancel="${b.id}">Отменить бронь</button></div>` : ''}
+          <div class="ticket__foot">
+            ${b.status === 'booked' ? `<button class="btn btn--danger btn--tiny" data-cancel="${b.id}">Отменить бронь</button>` : '<span></span>'}
+            <span class="ticket__more">Подробнее ${icon('arrow')}</span>
+          </div>
         </div>`;
     }).join('') : '<div class="empty">Пока нет броней.<br>Выбери пакет на вкладке «Пакеты».</div>';
   }
 
+  function cancelBooking(btn) {
+    if (!confirm('Отменить бронь? Пакет достанется другому человеку.')) return;
+    btn.disabled = true;
+    Store.cancel(btn.dataset.cancel)
+      .then(() => { toast('Бронь отменена'); if (sheet.open && myOpen === btn.dataset.cancel) openMyBooking(myOpen); })
+      .catch(() => { btn.disabled = false; toast('Не получилось отменить. Проверь интернет'); });
+  }
+
   $('#my-list').addEventListener('click', (e) => {
     const btn = e.target.closest('[data-cancel]');
-    if (btn && confirm('Отменить бронь? Пакет достанется другому человеку.')) {
-      btn.disabled = true;
-      Store.cancel(btn.dataset.cancel)
-        .then(() => toast('Бронь отменена'))
-        .catch(() => { btn.disabled = false; toast('Не получилось отменить. Проверь интернет'); });
-    }
+    if (btn) { cancelBooking(btn); return; }
+    const card = e.target.closest('[data-my]');
+    if (card) openMyBooking(card.dataset.my);
   });
+  $('#my-list').addEventListener('keydown', (e) => {
+    const card = e.target.closest('[data-my]');
+    if (card && e.target === card && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openMyBooking(card.dataset.my); }
+  });
+
+  // ===== Подробно о брони =====
+  let myOpen = null;
+  const clock = (ts) => {
+    try { return new Intl.DateTimeFormat('ru-RU', { timeZone: 'Asia/Aqtau', hour: '2-digit', minute: '2-digit' }).format(ts); }
+    catch (e) { return new Date(ts).toTimeString().slice(0, 5); }
+  };
+
+  // Что сейчас с бронью — одной фразой
+  function myStatusNote(b, o) {
+    if (b.status === 'picked') return ['done', `Пакет получен${b.pickedAt ? ` в ${clock(b.pickedAt)}` : ''}. Приятного аппетита!`];
+    if (b.status === 'cancelled') return ['muted', 'Ты отменил эту бронь. Пакет достался другому человеку.'];
+    if (b.status === 'no_show') return ['bad', 'Заведение отметило, что ты не пришёл за пакетом. После 2 таких отметок за 60 дней бронировать с этого номера будет нельзя.'];
+    if (!o) return ['warn', 'Покажи код на кассе заведения.'];
+    const sl = slotOf(o);
+    if (sl.kind === 'now') return ['ok', `Можно забирать прямо сейчас — до ${o.pickupTo} (осталось ${dur(sl.left)}).`];
+    if (sl.kind === 'soon') return ['warn', `Выдача начнётся в ${o.pickupFrom}${sl.wait <= 180 ? ` — через ${dur(sl.wait)}` : ''}. Приходи к этому времени.`];
+    return ['bad', `Время выдачи закончилось в ${o.pickupTo}. Если не успел — сразу зайди в заведение, но пакет могут уже не сохранить.`];
+  }
+
+  function openMyBooking(id) {
+    const b = Store.myBookings().find((x) => x.id === id);
+    if (!b) return;
+    myOpen = id;
+    const live = Store.offer(b.offerId);
+    const o = b.offer || live;                       // снимок пакета на момент брони
+    const v = Store.venue(b.venueId) || b.venue || { name: 'Заведение', address: '' };
+    const cat = o && CATEGORIES[o.category];
+    const desc = (live && live.description) || (o && o.description) || '';
+    const [label, cls] = STATUS[b.status] || [b.status, 'pill--muted'];
+    const [tone, note] = myStatusNote(b, o);
+    const p = v.id ? Maps.pointOf(v) : null;
+    const route = p && !p.approx
+      ? `<a class="btn btn--light btn--block" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}">${icon('arrow')}Как добраться</a>` : '';
+    const saved = o && o.oldPrice ? Math.max(0, o.oldPrice - o.price - (b.fee || 0)) : 0;
+    const active = b.status === 'booked';
+
+    sheetBody.innerHTML = `
+      <button class="sheet__close" type="button" data-close aria-label="Закрыть">×</button>
+      <div class="mybk__head">
+        <div>
+          <p class="hint">Бронь от ${clock(b.createdAt)}</p>
+          <h2 style="padding:0">${esc(v.name)}</h2>
+        </div>
+        <span class="pill ${cls}">${label}</span>
+      </div>
+      <div class="code${active ? '' : ' code--past'}">${b.code}</div>
+      <p class="mybk__note mybk__note--${tone}">${note}</p>
+      <div class="kv">
+        <div><span>Когда</span><b>сегодня ${o ? `${o.pickupFrom}–${o.pickupTo}` : '—'}</b></div>
+        <div><span>Адрес</span><b>${esc(v.address || '—')}</b></div>
+        ${cat ? `<div><span>Что внутри</span><b>${cat.emoji} ${cat.label}${desc ? ': ' + esc(desc) : ''}</b></div>` : ''}
+        ${b.name ? `<div><span>На имя</span><b>${esc(b.name)}${b.phone ? `, ${esc(b.phone)}` : ''}</b></div>` : ''}
+      </div>
+      ${o ? `<div class="kv">
+        <div><span>${active ? 'Оплатить на кассе' : 'Цена пакета'}</span><b>${fmt(o.price)}${active ? ' по Kaspi QR' : ''}</b></div>
+        <div><span>Сбор сервиса</span><b>${fmt(b.fee || 0)}${Store.mode === 'demo' ? ' — оплачен' : ''}</b></div>
+        ${o.oldPrice ? `<div><span>Обычная цена</span><b><s>${fmt(o.oldPrice)}</s></b></div>` : ''}
+        ${saved ? `<div><span>Твоя экономия</span><b class="mybk__save">${fmt(saved)}</b></div>` : ''}
+      </div>` : ''}
+      ${active ? `<ol class="mybk__steps">
+        <li>Приходи в заведение ${o ? `с ${o.pickupFrom} до ${o.pickupTo}` : 'в указанное время'}.</li>
+        <li>Покажи на кассе код <b>${b.code}</b> или назови его.</li>
+        <li>Оплати пакет по Kaspi QR заведения и забирай.</li>
+      </ol>
+      <p class="hint">Состав — сюрприз: при аллергии спроси на кассе до оплаты. Не успеваешь — отмени бронь, отмена неявкой не считается.</p>` : ''}
+      ${route}
+      ${active ? `<button class="btn btn--danger btn--block" type="button" data-cancel="${b.id}">Отменить бронь</button>` : ''}
+      <button class="btn btn--block" type="button" data-close>Закрыть</button>
+    `;
+    if (!sheet.open) sheet.showModal();
+  }
 
   // ===== Карта =====
   let map = null;

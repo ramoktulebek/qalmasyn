@@ -364,6 +364,21 @@
 .ticket__top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .ticket__code { font-size: 20px; font-weight: 800; letter-spacing: .05em; }
 .ticket.is-past { opacity: .6; }
+.ticket[data-my] { cursor: pointer; transition: border-color .15s, box-shadow .15s; }
+@media (hover: hover) { .ticket[data-my]:hover { border-color: var(--green); box-shadow: var(--shadow); } }
+.ticket[data-my]:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.ticket__foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 2px; }
+.ticket__more { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 600; color: var(--green); }
+.ticket__more svg { width: 14px; height: 14px; }
+.code--past { opacity: .5; text-decoration: line-through; }
+.mybk__head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding-right: 36px; }
+.mybk__note { margin: 0; padding: 12px 14px; border-radius: 14px; font-size: 14px; line-height: 1.45; background: var(--bg); }
+.mybk__note--ok { background: var(--olive-soft); color: var(--olive); font-weight: 600; }
+.mybk__note--warn { background: var(--orange-soft); color: var(--green-dark); }
+.mybk__note--bad { background: #fde8e4; color: #a3361f; }
+.mybk__note--done { background: var(--olive-soft); color: var(--olive); }
+.mybk__save { color: var(--olive); }
+.mybk__steps { margin: 0; padding: 14px 14px 14px 34px; border-radius: 14px; background: var(--bg); display: grid; gap: 6px; font-size: 14px; line-height: 1.4; }
 
 .btn--block { width: 100%; }
 .btn--tiny { padding: 7px 12px; font-size: 13px; }
