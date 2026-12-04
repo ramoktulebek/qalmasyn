@@ -443,3 +443,92 @@
 .result--tip .map-tip__btn { justify-self: start; }
 .vb-maplink { margin-top: 2px; padding: 0; border: 0; background: none; color: var(--green); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
 .vitem__meta .ico { width: 13px; height: 13px; vertical-align: -2px; margin-right: 3px; }
+
+/* ===== Покупатель на компьютере (широкий экран) ===== */
+.topnav { display: none; }
+.sea__art--wide { display: none; }
+@media (min-width: 960px) {
+  .buyer .appwrap { width: min(1200px, 100%); padding: 0 28px 64px; }
+  .buyer .topbar .appwrap.topbar__inner { padding: 12px 28px; gap: 20px; }
+  .buyer .topbar .logo { font-size: 20px; }
+  .buyer .topbar .logo__mark { width: 36px; height: 36px; }
+  .buyer .search { flex: 0 1 400px; }
+
+  /* Разделы — в шапке, нижняя панель не нужна */
+  .topnav { display: flex; gap: 4px; margin-left: auto; }
+  .topnav button {
+    display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px;
+    border: 0; border-radius: 999px; background: none; color: var(--muted);
+    font-size: 15px; font-weight: 700; cursor: pointer; white-space: nowrap;
+  }
+  .topnav button .ico { width: 20px; height: 20px; }
+  .topnav button:hover { background: var(--bg); color: var(--ink); }
+  .topnav button.is-active { background: var(--green-soft); color: var(--green-dark); }
+  .topnav .tabbar__badge { position: static; margin-left: 2px; }
+  .buyer .tabbar { display: none; }
+  .buyer .toast { bottom: 32px; }
+
+  /* Баннер: текст сверху, широкое море с закатом снизу */
+  .sea { margin-top: 24px; }
+  .sea__text { padding: 40px 48px 128px; }
+  .sea__label { font-size: 14px; }
+  .sea__title { font-size: 52px; }
+  .sea__sub { max-width: 460px; font-size: 16px; }
+  .sea__art { display: none; }
+  .sea__art--wide { display: block; position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 140px; margin: 0; }
+
+  .buyer .cats { margin: 22px 0 0; padding: 0 0 4px; }
+  .buyer .pills { margin: 12px 0 0; padding: 0 0 4px; }
+  .buyer .cat { width: 92px; }
+  .buyer .cat__icon { width: 64px; height: 64px; }
+
+  .buyer .sechead { margin-top: 36px; }
+  .buyer .sechead h2 { font-size: 26px; }
+
+  /* Пакеты — в три колонки, заведения — в три колонки */
+  .buyer .ocards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+  .buyer .ocard__img { height: 150px; }
+  .buyer .ocards > .empty { grid-column: 1 / -1; }
+  .buyer .vlist { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .buyer .vlist > .empty { grid-column: 1 / -1; }
+  .buyer .facts { grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 36px; }
+
+  .buyer .apptitle { font-size: 34px; margin-top: 28px; }
+
+  /* Карта слева, карточка заведения справа */
+  .buyer [data-view="map"]:not([hidden]) {
+    display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(320px, 1fr);
+    column-gap: 24px; align-items: start;
+  }
+  .buyer [data-view="map"] > .apptitle,
+  .buyer [data-view="map"] > .appsub { grid-column: 1 / -1; }
+  .buyer [data-view="map"] .mapbox { grid-column: 1; grid-row: 3; }
+  .buyer [data-view="map"] #map-note { grid-column: 1; grid-row: 4; }
+  .buyer [data-view="map"] .map { height: calc(100vh - 260px); min-height: 460px; max-height: 760px; }
+  .buyer #map-card {
+    grid-column: 2; grid-row: 3 / span 2; margin-top: 0;
+    max-height: calc(100vh - 230px); overflow-y: auto; padding-right: 4px;
+  }
+  .buyer #map-card:empty {
+    display: grid; place-items: center; min-height: 240px; padding: 24px;
+    border: 1px dashed var(--line); border-radius: 22px; color: var(--muted); text-align: center;
+  }
+  .buyer #map-card:empty::before { content: "Выберите заведение на карте — здесь появятся его пакеты"; }
+
+  /* Брони — в две колонки */
+  .buyer #my-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .buyer #my-list .ticket { margin: 0; }
+  .buyer #my-list > .empty { grid-column: 1 / -1; }
+
+  /* Вклад: большая цифра слева, цифры и значки справа */
+  .buyer #impact { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 0 20px; align-items: start; }
+  .buyer .impact-hero { grid-row: span 3; min-height: 260px; padding: 32px; }
+  .buyer .impact-hero__num { font-size: 96px; }
+  .buyer .impact-hero__wave { width: 260px; }
+  .buyer .impact-stats { margin-top: 0; }
+  .buyer #impact > .btn, .buyer .impact-note { grid-column: 1 / -1; }
+}
+@media (min-width: 960px) and (max-width: 1100px) {
+  .topnav button { padding: 10px 12px; }
+  .sea__title { font-size: 44px; }
+}

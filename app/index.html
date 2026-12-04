@@ -8,11 +8,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
-  <link rel="icon" type="image/svg+xml" href="../img/logo.svg?v=2612040540">
-  <link rel="stylesheet" href="../styles.css?v=2612040540">
-  <link rel="stylesheet" href="app.css?v=2612040540">
+  <link rel="icon" type="image/svg+xml" href="../img/logo.svg?v=2612040544">
+  <link rel="stylesheet" href="../styles.css?v=2612040544">
+  <link rel="stylesheet" href="app.css?v=2612040544">
 </head>
-<body class="app">
+<body class="app buyer">
 
 <div class="demobar">
   <span class="demobar__tag">ДЕМО</span>
@@ -24,11 +24,17 @@
 
 <header class="topbar">
   <div class="appwrap topbar__inner">
-    <a href="../index.html" class="logo"><img class="logo__mark" src="../img/logo.svg?v=2612040540" alt="" width="34" height="34"><span>Bereke <span class="logo__accent">Box</span></span></a>
+    <a href="../index.html" class="logo"><img class="logo__mark" src="../img/logo.svg?v=2612040544" alt="" width="34" height="34"><span>Bereke <span class="logo__accent">Box</span></span></a>
     <label class="search">
       <span data-icon="search"></span>
       <input id="search" type="search" placeholder="Найти заведение" autocomplete="off">
     </label>
+    <nav class="topnav" aria-label="Разделы">
+      <button type="button" data-tab="list" class="is-active"><span data-icon="bag"></span>Пакеты</button>
+      <button type="button" data-tab="map"><span data-icon="map"></span>Карта</button>
+      <button type="button" data-tab="my"><span data-icon="ticket"></span>Мои брони<b class="tabbar__badge js-my-badge" hidden></b></button>
+      <button type="button" data-tab="impact"><span data-icon="leaf"></span>Мой вклад</button>
+    </nav>
   </div>
 </header>
 
@@ -47,6 +53,14 @@
         <path d="M0 74q25-12 50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0V120H0z" fill="#7ea7ee"/>
         <path d="M0 92q25-12 50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0V120H0z" fill="#2f66d0"/>
         <path d="M0 108q25-9 50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0V120H0z" fill="#2452ad"/>
+      </svg>
+      <svg class="sea__art sea__art--wide" viewBox="0 0 1200 140" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+        <circle cx="1010" cy="80" r="66" fill="#f7b08f" opacity=".35"/>
+        <circle cx="1010" cy="80" r="44" fill="#f2784b"/>
+        <path d="M820 34q7-7 14 0q7-7 14 0M866 20q5-5 10 0q5-5 10 0" fill="none" stroke="#1c2a4a" stroke-width="2.2" stroke-linecap="round" opacity=".55"/>
+        <path d="M0 84q25-12 50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0V140H0z" fill="#7ea7ee"/>
+        <path d="M0 104q25-12 50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0V140H0z" fill="#2f66d0"/>
+        <path d="M0 124q25-12 50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0V140H0z" fill="#2452ad"/>
       </svg>
     </div>
 
@@ -100,22 +114,22 @@
 <nav class="tabbar">
   <button type="button" data-tab="list" class="is-active"><span data-icon="bag"></span><span>Пакеты</span></button>
   <button type="button" data-tab="map"><span data-icon="map"></span><span>Карта</span></button>
-  <button type="button" data-tab="my"><span data-icon="ticket"></span><span>Брони</span><b class="tabbar__badge" id="my-badge" hidden></b></button>
+  <button type="button" data-tab="my"><span data-icon="ticket"></span><span>Брони</span><b class="tabbar__badge js-my-badge" hidden></b></button>
   <button type="button" data-tab="impact"><span data-icon="leaf"></span><span>Вклад</span></button>
 </nav>
 
 <dialog class="sheet" id="sheet"><div class="sheet__inner" id="sheet-body"></div></dialog>
 
-<script src="config.js?v=2612040540"></script>
-<script src="store.js?v=2612040540"></script>
+<script src="config.js?v=2612040544"></script>
+<script src="store.js?v=2612040544"></script>
 <script>
   // Библиотека сервера нужна только в рабочем режиме (когда в config.js есть ключи)
   if ((window.QALMASYN_CONFIG || {}).supabaseUrl) {
     document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"><\/script>');
   }
 </script>
-<script src="store-remote.js?v=2612040540"></script>
-<script src="map.js?v=2612040540"></script>
-<script src="buyer.js?v=2612040540"></script>
+<script src="store-remote.js?v=2612040544"></script>
+<script src="map.js?v=2612040544"></script>
+<script src="buyer.js?v=2612040544"></script>
 </body>
 </html>

@@ -291,9 +291,10 @@
   function renderMy() {
     const mine = Store.myBookings();
     const active = mine.filter((b) => b.status === 'booked').length;
-    const badge = $('#my-badge');
-    badge.hidden = !active;
-    badge.textContent = active;
+    $$('.js-my-badge').forEach((badge) => {
+      badge.hidden = !active;
+      badge.textContent = active;
+    });
 
     $('#my-list').innerHTML = mine.length ? mine.map((b) => {
       const o = b.offer || Store.offer(b.offerId);   // в рабочем режиме бронь несёт снимок пакета
