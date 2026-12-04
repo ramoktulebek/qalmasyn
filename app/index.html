@@ -8,9 +8,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
-  <link rel="icon" type="image/svg+xml" href="../img/logo.svg?v=2612040750">
-  <link rel="stylesheet" href="../styles.css?v=2612040750">
-  <link rel="stylesheet" href="app.css?v=2612040750">
+  <link rel="icon" type="image/svg+xml" href="../img/logo.svg?v=2612041047">
+  <link rel="stylesheet" href="../styles.css?v=2612041047">
+  <link rel="stylesheet" href="app.css?v=2612041047">
 </head>
 <body class="app buyer">
 
@@ -24,13 +24,14 @@
 
 <header class="topbar">
   <div class="appwrap topbar__inner">
-    <a href="../index.html" class="logo"><img class="logo__mark" src="../img/logo.svg?v=2612040750" alt="" width="34" height="34"><span>Bereke <span class="logo__accent">Box</span></span></a>
+    <a href="../index.html" class="logo"><img class="logo__mark" src="../img/logo.svg?v=2612041047" alt="" width="34" height="34"><span>Bereke <span class="logo__accent">Box</span></span></a>
     <label class="search">
       <span data-icon="search"></span>
       <input id="search" type="search" placeholder="Найти заведение" autocomplete="off">
     </label>
     <nav class="topnav" aria-label="Разделы">
       <button type="button" data-tab="list" class="is-active"><span data-icon="bag"></span>Пакеты</button>
+      <button type="button" data-tab="venues"><span data-icon="store"></span>Заведения</button>
       <button type="button" data-tab="map"><span data-icon="map"></span>Карта</button>
       <button type="button" data-tab="my"><span data-icon="ticket"></span>Мои брони<b class="tabbar__badge js-my-badge" hidden></b></button>
       <button type="button" data-tab="impact"><span data-icon="leaf"></span>Мой вклад</button>
@@ -80,11 +81,12 @@
     </div>
     <div class="ocards" id="offers"></div>
 
-    <div class="sechead">
-      <h2>Заведения</h2>
-      <span class="sechead__count" id="venues-count"></span>
+    <!-- Видно, когда выбрана категория: заведения только этого типа -->
+    <div class="sechead" id="cat-venues-head" hidden>
+      <h2 id="cat-venues-title">Заведения</h2>
+      <button type="button" class="sechead__link" data-tab="venues">Все заведения →</button>
     </div>
-    <div class="vlist" id="partners"></div>
+    <div class="vlist" id="cat-venues" hidden></div>
 
     <div class="facts">
       <div class="fact"><b>до −70%</b><span>от обычной цены, скидка видна в карточке</span></div>
@@ -92,6 +94,13 @@
       <div class="fact"><b>Kaspi QR</b><span>оплата пакета на кассе заведения</span></div>
       <div class="fact"><b>Вечером</b><span>самовывоз в указанное время</span></div>
     </div>
+  </section>
+
+  <section data-view="venues" hidden>
+    <h1 class="apptitle">Заведения</h1>
+    <p class="appsub">Пекарни, кофейни и кафе Актау, которые вечером отдают остатки дня со скидкой. <span id="venues-count"></span></p>
+    <div class="chips vchips" id="vcats"></div>
+    <div class="vlist" id="partners"></div>
   </section>
 
   <section data-view="map" hidden>
@@ -120,6 +129,7 @@
 
 <nav class="tabbar">
   <button type="button" data-tab="list" class="is-active"><span data-icon="bag"></span><span>Пакеты</span></button>
+  <button type="button" data-tab="venues"><span data-icon="store"></span><span>Заведения</span></button>
   <button type="button" data-tab="map"><span data-icon="map"></span><span>Карта</span></button>
   <button type="button" data-tab="my"><span data-icon="ticket"></span><span>Брони</span><b class="tabbar__badge js-my-badge" hidden></b></button>
   <button type="button" data-tab="impact"><span data-icon="leaf"></span><span>Вклад</span></button>
@@ -127,16 +137,16 @@
 
 <dialog class="sheet" id="sheet"><div class="sheet__inner" id="sheet-body"></div></dialog>
 
-<script src="config.js?v=2612040750"></script>
-<script src="store.js?v=2612040750"></script>
+<script src="config.js?v=2612041047"></script>
+<script src="store.js?v=2612041047"></script>
 <script>
   // Библиотека сервера нужна только в рабочем режиме (когда в config.js есть ключи)
   if ((window.QALMASYN_CONFIG || {}).supabaseUrl) {
     document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"><\/script>');
   }
 </script>
-<script src="store-remote.js?v=2612040750"></script>
-<script src="map.js?v=2612040750"></script>
-<script src="buyer.js?v=2612040750"></script>
+<script src="store-remote.js?v=2612041047"></script>
+<script src="map.js?v=2612041047"></script>
+<script src="buyer.js?v=2612041047"></script>
 </body>
 </html>

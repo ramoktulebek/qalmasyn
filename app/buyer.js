@@ -42,28 +42,44 @@
   let lastStatuses = statusMap();
 
   // ===== Категории и быстрые фильтры =====
-  const CAT_LIST = [['all', 'Все'], ...Object.entries(CATEGORIES).map(([k, c]) => [k, c.label])];
+  // Категории витрины — по типу заведения (типы те же, что в анкете заведения: Store.TYPES).
+  // «Другое» видно только во «Все».
+  const VCATS = {
+    bakery: { label: 'Пекарни', icon: 'bakery', types: ['Пекарня'], of: 'пекарни' },
+    coffee: { label: 'Кофейни', icon: 'coffee', types: ['Кофейня'], of: 'кофейни' },
+    meals: { label: 'Готовая еда', icon: 'meals', types: ['Кафе / столовая', 'Кулинария'], of: 'кафе и кулинарии' },
+    sweets: { label: 'Десерты', icon: 'sweets', types: ['Кондитерская'], of: 'кондитерские' },
+  };
+  const inCat = (v, key) => key === 'all' || Boolean(v && VCATS[key]?.types.includes(v.type));
+  const CAT_LIST = [['all', 'Все', 'all'], ...Object.entries(VCATS).map(([k, c]) => [k, c.label, c.icon])];
   const PILLS = [
     ['discount', 'tag', 'Скидка 60%+'],
     ['soon', 'clock', 'Скоро выдача'],
     ['last', 'fire', 'Последние'],
   ];
 
-  $('#cats').innerHTML = CAT_LIST.map(([key, label]) => `
+  $('#cats').innerHTML = CAT_LIST.map(([key, label, ic]) => `
     <button class="cat${key === 'all' ? ' is-active' : ''}" data-cat="${key}">
-      <span class="cat__icon cat__icon--${key}">${icon(key)}</span>
+      <span class="cat__icon cat__icon--${key}">${icon(ic)}</span>
       <span class="cat__text"><span class="cat__label">${label}</span><span class="cat__count" data-count="${key}"></span></span>
     </button>`).join('');
 
   $('#pills').innerHTML = PILLS.map(([key, ic, label]) =>
     `<button class="chip" data-pill="${key}" aria-pressed="false">${icon(ic)}${label}</button>`).join('');
 
+  // Одна категория на витрине и во вкладке «Заведения»
+  function setCategory(key) {
+    state.category = key;
+    $$('[data-cat]').forEach((b) => b.classList.toggle('is-active', b.dataset.cat === key));
+    renderList();
+  }
   $('#cats').addEventListener('click', (e) => {
     const btn = e.target.closest('[data-cat]');
-    if (!btn) return;
-    state.category = btn.dataset.cat;
-    $$('[data-cat]').forEach((b) => b.classList.toggle('is-active', b === btn));
-    renderList();
+    if (btn) setCategory(btn.dataset.cat);
+  });
+  $('#vcats').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-cat]');
+    if (btn) setCategory(btn.dataset.cat);
   });
 
   $('#pills').addEventListener('click', (e) => {
@@ -87,9 +103,10 @@
   $('#search').addEventListener('input', (e) => {
     const was = state.search;
     state.search = norm(e.target.value);
-    if ($('[data-view="list"]').hidden) switchTab('list');
+    const onVenues = !$('[data-view="venues"]').hidden;
+    if (!onVenues && $('[data-view="list"]').hidden) switchTab('list');
     renderList();
-    if (state.search && !was) showResults();
+    if (state.search && !was && !onVenues) showResults();
   });
   $('#search').addEventListener('keydown', (e) => {
     if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); if (state.search) showResults(); }
@@ -99,7 +116,7 @@
   function matches(o) {
     const v = Store.venue(o.venueId);
     const left = Store.available(o);
-    if (state.category !== 'all' && o.category !== state.category) return false;
+    if (!inCat(v, state.category)) return false;
     if (!findIn(`${venueText(v)} ${offerText(o)}`)) return false;
     if (state.pills.has('discount') && discount(o) < 60) return false;
     if (state.pills.has('last') && !(left > 0 && left <= 2)) return false;
@@ -117,7 +134,7 @@
     // Счётчики в плитках категорий (видны только на компьютере)
     $$('[data-count]').forEach((el) => {
       const key = el.dataset.count;
-      const n = all.filter((o) => key === 'all' || o.category === key).reduce((s, o) => s + Store.available(o), 0);
+      const n = all.filter((o) => inCat(Store.venue(o.venueId), key)).reduce((s, o) => s + Store.available(o), 0);
       el.textContent = n ? `${n} ${plural(n, ['пакет', 'пакета', 'пакетов'])}` : 'пока нет';
     });
 
@@ -195,12 +212,33 @@
       </${tag}>`;
   }
 
+  const venuesOf = (key) => Store.venues().filter((v) => inCat(v, key) && venueFound(v))
+    .map((v) => [v, venueStats(v).left]).sort((a, b) => b[1] - a[1]).map(([v]) => v);
+
   function renderPartners() {
-    const venues = Store.venues().filter(venueFound)
-      .map((v) => [v, venueStats(v).left]).sort((a, b) => b[1] - a[1]).map(([v]) => v);
+    // Чипы категорий во вкладке «Заведения» — с числом заведений
+    $('#vcats').innerHTML = CAT_LIST.map(([key, label]) => {
+      const n = Store.venues().filter((v) => inCat(v, key)).length;
+      return `<button type="button" class="chip${key === state.category ? ' is-active' : ''}" data-cat="${key}">${label}<small>${n}</small></button>`;
+    }).join('');
+
+    const venues = venuesOf(state.category);
     $('#venues-count').textContent = venues.length
-      ? `${venues.length} ${plural(venues.length, ['заведение', 'заведения', 'заведений'])}` : '';
-    // На компьютере заведения идут в 3 колонки: пустое место занимает приглашение для заведений
+      ? `Сейчас: ${venues.length} ${plural(venues.length, ['заведение', 'заведения', 'заведений'])}.` : '';
+    $('#partners').innerHTML = venueListHTML(venues);
+
+    // Под пакетами — заведения выбранной категории («Заведения: кофейни»)
+    const picked = state.category !== 'all';
+    $('#cat-venues-head').hidden = !picked;
+    $('#cat-venues').hidden = !picked;
+    if (picked) {
+      $('#cat-venues-title').textContent = `Заведения: ${VCATS[state.category].of}`;
+      $('#cat-venues').innerHTML = venueListHTML(venuesOf(state.category));
+    }
+  }
+
+  function venueListHTML(venues) {
+    // На компьютере пустое место в последнем ряду занимает приглашение для заведений
     const gap = fillGap(venues.length);
     const join = gap ? `
       <a class="vitem-more" href="partner.html" style="--span:${gap}">
@@ -208,20 +246,25 @@
         <span><b>Здесь может быть ваше заведение</b>Продавайте остатки дня вместо того, чтобы выбрасывать. Подключение бесплатно.</span>
         <span class="vitem-more__go">Подключиться →</span>
       </a>` : '';
-    $('#partners').innerHTML = venues.length
+    return venues.length
       ? venues.map((v) => venueItemHTML(v)).join('') + join
       : state.search ? '<div class="empty">Такого заведения пока нет.<br>Проверь название или очисти поиск.</div>'
+      : state.category !== 'all' ? '<div class="empty">Заведений этого типа пока нет.</div>'
       : '<div class="empty">Скоро здесь появятся заведения.</div>';
   }
 
-  $('#partners').addEventListener('click', (e) => {
+  // Нажали на заведение — показываем его пакеты на витрине
+  function openVenueOffers(e) {
     const btn = e.target.closest('[data-venue]');
     if (!btn) return;
     $('#search').value = btn.dataset.venue;
     state.search = norm(btn.dataset.venue);
+    switchTab('list');
     renderList();
-    $('#offers').scrollIntoView({ behavior: 'smooth', block: 'start' });
-  });
+    $('#offers').previousElementSibling.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  $('#partners').addEventListener('click', openVenueOffers);
+  $('#cat-venues').addEventListener('click', openVenueOffers);
 
   $('#offers').addEventListener('click', (e) => {
     if (e.target.closest('[data-go-map]')) { switchTab('map'); return; }
