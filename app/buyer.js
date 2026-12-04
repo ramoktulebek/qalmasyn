@@ -52,7 +52,7 @@
   $('#cats').innerHTML = CAT_LIST.map(([key, label]) => `
     <button class="cat${key === 'all' ? ' is-active' : ''}" data-cat="${key}">
       <span class="cat__icon cat__icon--${key}">${icon(key)}</span>
-      <span class="cat__label">${label}</span>
+      <span class="cat__text"><span class="cat__label">${label}</span><span class="cat__count" data-count="${key}"></span></span>
     </button>`).join('');
 
   $('#pills').innerHTML = PILLS.map(([key, ic, label]) =>
@@ -113,6 +113,13 @@
     $('#list-sub').textContent = total
       ? `Сегодня вечером можно забрать ${total} ${plural(total, ['пакет', 'пакета', 'пакетов'])} в ${venuesOpen} ${plural(venuesOpen, ['заведении', 'заведениях', 'заведениях'])}.`
       : 'На сегодня все пакеты разобрали. Загляни завтра!';
+
+    // Счётчики в плитках категорий (видны только на компьютере)
+    $$('[data-count]').forEach((el) => {
+      const key = el.dataset.count;
+      const n = all.filter((o) => key === 'all' || o.category === key).reduce((s, o) => s + Store.available(o), 0);
+      el.textContent = n ? `${n} ${plural(n, ['пакет', 'пакета', 'пакетов'])}` : 'пока нет';
+    });
 
     const list = all.filter(matches).sort((a, b) =>
       (Store.available(b) > 0) - (Store.available(a) > 0)
