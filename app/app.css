@@ -28,7 +28,7 @@
 .appwrap { width: min(560px, 100%); margin-inline: auto; padding: 0 16px 110px; }
 .ico { width: 20px; height: 20px; flex-shrink: 0; }
 
-.topbar { position: sticky; top: 44px; z-index: 25; background: rgba(255, 255, 255, .94); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+.topbar { position: sticky; top: 44px; z-index: 25; background: rgba(255, 251, 245, .94); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
 .topbar .appwrap.topbar__inner { display: flex; align-items: center; gap: 12px; padding: 10px 16px; }
 .topbar .logo { font-size: 18px; gap: 8px; flex-shrink: 0; }
 .topbar .logo__mark { width: 30px; height: 30px; }
@@ -161,7 +161,7 @@
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
   display: flex; justify-content: center; gap: 8px;
   padding: 8px 16px calc(8px + env(safe-area-inset-bottom));
-  background: rgba(255, 255, 255, .96); backdrop-filter: blur(10px);
+  background: rgba(255, 251, 245, .96); backdrop-filter: blur(10px);
   border-top: 1px solid var(--line);
 }
 .tabbar button {

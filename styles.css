@@ -5,12 +5,12 @@
   --green-soft: #e2f3f2;
   --orange: #f2784b;    /* закат над морем */
   --orange-soft: #fdeee6;
-  --sand: #f5ecdc;
+  --sand: #fdf0dc;     /* тёплый сливочный */
   --ink: #12303a;       /* глубокое море */
   --muted: #587079;
-  --line: #e3e9ea;
-  --bg: #f4f1ea;        /* мягкая заливка: поля, плашки (песок) */
-  --page: #ffffff;      /* фон страницы */
+  --line: #efe8dc;
+  --bg: #f9f3e8;        /* мягкая заливка: поля, плашки (молочный) */
+  --page: #fffbf5;      /* фон страницы: молочный */
   --radius: 18px;
   --shadow: 0 10px 30px rgba(18, 48, 58, .09);
 }
@@ -59,7 +59,7 @@ h3 { font-size: 19px; font-weight: 700; line-height: 1.3; margin-bottom: 6px; }
 /* Header */
 .header {
   position: sticky; top: 0; z-index: 20;
-  background: rgba(255, 255, 255, .92);
+  background: rgba(255, 251, 245, .92);
   backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--line);
 }
