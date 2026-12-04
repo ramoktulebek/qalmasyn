@@ -234,6 +234,26 @@
 .appfoot__links a:hover { color: var(--green-dark); text-decoration: underline; }
 .appfoot__copy { color: var(--muted); font-size: 12px; }
 
+/* Юридические страницы */
+.legal { max-width: 760px; padding: 28px 0 56px; }
+.legal__nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 22px 0 8px; }
+.legal__nav a { padding: 8px 14px; border-radius: 999px; background: var(--bg); color: var(--ink); font-size: 14px; font-weight: 600; text-decoration: none; }
+.legal__nav a.is-active { background: var(--green-dark); color: #fff; }
+.legal__doc { margin-top: 18px; padding: 28px; background: #fff; border: 1px solid var(--line); border-radius: 22px; line-height: 1.6; overflow-wrap: anywhere; }
+.legal__doc h1 { margin: 0 0 4px; font-size: clamp(26px, 5vw, 36px); line-height: 1.15; }
+.legal__doc h2 { margin: 28px 0 8px; font-size: 19px; }
+.legal__doc p, .legal__doc li { font-size: 15px; color: var(--ink); }
+.legal__doc p { margin: 0 0 10px; }
+.legal__doc ul { margin: 0 0 10px; padding-left: 22px; }
+.legal__doc a { color: var(--green-dark); font-weight: 600; }
+.legal__date { color: var(--muted); font-size: 14px !important; }
+.legal__lead { padding: 14px 16px; border-radius: 14px; background: var(--bg); font-weight: 600; }
+.legal__back { margin-top: 18px; }
+.legal__back a { color: var(--green-dark); font-weight: 700; text-decoration: none; }
+@media (max-width: 640px) { .legal__doc { padding: 20px 16px; border-radius: 18px; } }
+.consent a, .doclinks a { color: var(--green-dark); font-weight: 700; }
+.doclinks { margin-top: 32px; color: var(--muted); font-size: 14px; }
+
 /* Кнопка «Сообщить в Telegram» */
 .tgbtn {
   display: flex; align-items: center; gap: 12px; padding: 12px 14px;

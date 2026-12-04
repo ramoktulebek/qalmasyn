@@ -539,7 +539,7 @@
           </div>
           <label class="consent">
             <input type="checkbox" id="bk-consent" ${p.consent ? 'checked' : ''}>
-            <span>Согласен, что имя и телефон передаются заведению для выдачи пакета</span>
+            <span>Согласен с <a href="terms.html" target="_blank">правилами</a> и <a href="privacy.html" target="_blank">обработкой данных</a>: имя и телефон передаются заведению для выдачи пакета</span>
           </label>
           <p class="error-text" id="bk-error"></p>
           <button class="btn btn--block" type="submit">${bookLabel()}</button>
