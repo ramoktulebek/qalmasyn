@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Qalmasyn для заведений — продавайте остатки дня</title>
+  <title>Bereke Box для заведений — продавайте остатки дня</title>
   <meta name="theme-color" content="#1d2a24">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🥐</text></svg>">
-  <link rel="stylesheet" href="../styles.css?v=2612040419">
-  <link rel="stylesheet" href="app.css?v=2612040419">
+  <link rel="stylesheet" href="../styles.css?v=2612040506">
+  <link rel="stylesheet" href="app.css?v=2612040506">
   <style>
     .pitch-hero { padding: 48px 0 24px; }
     .pitch section { padding: 56px 0; }
@@ -29,7 +29,7 @@
 <main>
   <section class="pitch-hero">
     <div class="container">
-      <a href="../index.html" class="logo" style="margin-bottom:28px"><span class="logo__mark">Q</span>Qalmasyn</a>
+      <a href="../index.html" class="logo" style="margin-bottom:28px"><span class="logo__mark">B</span>Bereke Box</a>
       <p class="badge">Для пекарен, кофеен и кафе Актау</p>
       <h1>Продавайте остатки дня, а&nbsp;не&nbsp;выбрасывайте их</h1>
       <p class="lead">Вечером вы собираете из того, что не продалось, пакеты-сюрпризы и ставите свою цену. Люди рядом бронируют их в нашем приложении, приходят в ваше время и платят вам на кассе. <b>Комиссия для заведения — 0%.</b></p>
@@ -86,7 +86,7 @@
         </div>
         <div class="calc__result">
           <div class="calc__line"><span>Пакетов в месяц</span><b id="r-count"></b></div>
-          <div class="calc__line"><span>Комиссия Qalmasyn</span><b>0 ₸</b></div>
+          <div class="calc__line"><span>Комиссия Bereke Box</span><b>0 ₸</b></div>
           <div class="calc__line calc__total"><span>Вам в месяц</span><b id="r-net"></b></div>
           <p class="hint">Это деньги за еду, которая иначе ушла бы в списание. Плюс новые гости, которые потом приходят за полную цену.</p>
           <p class="hint" id="r-buyer"></p>
@@ -119,7 +119,7 @@
         <p>Покупатель заранее платит сервисный сбор, поэтому неявок меньше. А если всё же не пришёл — вы ничего не теряете: пакет остаётся у вас, и его можно продать как обычно.</p>
       </details>
       <details>
-        <summary>На чём тогда зарабатывает Qalmasyn?</summary>
+        <summary>На чём тогда зарабатывает Bereke Box?</summary>
         <p id="faq-fee"></p>
       </details>
       <details>
@@ -146,8 +146,8 @@
   </section>
 </main>
 
-<script src="config.js?v=2612040419"></script>
-<script src="store.js?v=2612040419"></script>
+<script src="config.js?v=2612040506"></script>
+<script src="store.js?v=2612040506"></script>
 <script>
   // В рабочем режиме прячем полоску «ДЕМО»
   if ((window.QALMASYN_CONFIG || {}).supabaseUrl && sessionStorage.getItem("qalmasyn_force_demo") !== "1") document.body.classList.add("is-live");

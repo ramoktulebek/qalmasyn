@@ -10,7 +10,7 @@
 
   const ERRORS = {
     bad_login: LIVE ? 'Неверная почта или пароль' : 'Неверный PIN',
-    email_not_confirmed: 'Почта не подтверждена. Откройте письмо от Qalmasyn и нажмите ссылку',
+    email_not_confirmed: 'Почта не подтверждена. Откройте письмо от Bereke Box и нажмите ссылку',
     email_taken: 'Эта почта уже зарегистрирована. Войдите в форме выше',
     weak_password: 'Пароль слишком простой: минимум 8 символов',
     network: 'Нет связи с сервером. Проверьте интернет',
@@ -118,7 +118,7 @@
     const wa = ((window.QALMASYN_CONFIG || {}).adminWhatsapp || '').replace(/\D/g, '');
     $('#pending-wa').hidden = !wa;
     if (wa) {
-      const text = `Здравствуйте! Зарегистрировал заведение «${v.name}» (${v.address}) в Qalmasyn. Прошу подключить.`;
+      const text = `Здравствуйте! Зарегистрировал заведение «${v.name}» (${v.address}) в Bereke Box. Прошу подключить.`;
       $('#pending-wa').href = `https://wa.me/${wa}?text=${encodeURIComponent(text)}`;
     }
     $('#add-offer').disabled = !isActive;

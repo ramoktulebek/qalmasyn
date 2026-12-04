@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Qalmasyn — пакеты рядом</title>
+  <title>Bereke Box — пакеты рядом</title>
   <meta name="theme-color" content="#1d2a24">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🥐</text></svg>">
-  <link rel="stylesheet" href="../styles.css?v=2612040419">
-  <link rel="stylesheet" href="app.css?v=2612040419">
+  <link rel="stylesheet" href="../styles.css?v=2612040506">
+  <link rel="stylesheet" href="app.css?v=2612040506">
 </head>
 <body class="app">
 
@@ -24,7 +24,7 @@
 
 <header class="topbar">
   <div class="appwrap topbar__inner">
-    <a href="../index.html" class="logo"><span class="logo__mark">Q</span>Qalmasyn</a>
+    <a href="../index.html" class="logo"><span class="logo__mark">B</span>Bereke Box</a>
     <label class="search">
       <span data-icon="search"></span>
       <input id="search" type="search" placeholder="Найти заведение" autocomplete="off">
@@ -38,7 +38,7 @@
     <div class="pills" id="pills"></div>
 
     <div class="intro">
-      <p class="intro__label"><span data-icon="pin"></span>Qalmasyn в Актау</p>
+      <p class="intro__label"><span data-icon="pin"></span>Bereke Box в Актау</p>
       <h1 class="intro__title">Свежая еда со скидкой,<br>а не в мусор.</h1>
       <p class="appsub" id="list-sub"></p>
     </div>
@@ -76,15 +76,15 @@
 
 <dialog class="sheet" id="sheet"><div class="sheet__inner" id="sheet-body"></div></dialog>
 
-<script src="config.js?v=2612040419"></script>
-<script src="store.js?v=2612040419"></script>
+<script src="config.js?v=2612040506"></script>
+<script src="store.js?v=2612040506"></script>
 <script>
   // Библиотека сервера нужна только в рабочем режиме (когда в config.js есть ключи)
   if ((window.QALMASYN_CONFIG || {}).supabaseUrl) {
     document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"><\/script>');
   }
 </script>
-<script src="store-remote.js?v=2612040419"></script>
-<script src="buyer.js?v=2612040419"></script>
+<script src="store-remote.js?v=2612040506"></script>
+<script src="buyer.js?v=2612040506"></script>
 </body>
 </html>

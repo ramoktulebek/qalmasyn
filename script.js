@@ -29,9 +29,9 @@ const BOXES = [
 
 // Заголовки заявок — всегда на русском, чтобы вам было удобно читать
 const LEAD_TITLES = {
-  waitlist: 'Qalmasyn: хочу пакет',
-  partner: 'Qalmasyn: заявка от заведения',
-  booking: 'Qalmasyn: бронь (демо)',
+  waitlist: 'Bereke Box: хочу пакет',
+  partner: 'Bereke Box: заявка от заведения',
+  booking: 'Bereke Box: бронь (демо)',
 };
 
 // ===== Язык =====

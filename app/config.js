@@ -9,6 +9,6 @@
 window.QALMASYN_CONFIG = {
   supabaseUrl: 'https://tuhbxdswcwhghmbnjmop.supabase.co',      // например: https://abcdefgh.supabase.co
   supabaseAnonKey: 'sb_publishable_5T9NfqxfHflW55PWV66hBg_TmnCDQSq',
-  // WhatsApp Qalmasyn для связи с заведениями (кнопка «Написать нам»), формат +77011234567
+  // WhatsApp Bereke Box для связи с заведениями (кнопка «Написать нам»), формат +77011234567
   adminWhatsapp: '',  // длинная строка: eyJhbGciOi... или sb_publishable_...
 };
