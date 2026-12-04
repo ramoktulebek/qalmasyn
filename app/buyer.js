@@ -84,6 +84,9 @@
     if (now >= from) return { kind: 'now', left: to - now };
     return { kind: 'soon', wait: from - now, hour: Math.floor(from / 60) };
   }
+  // Маршрут в 2ГИС: «откуда» пусто — 2ГИС сам возьмёт место, где сейчас человек.
+  // На телефоне с установленным 2ГИС ссылка откроется сразу в приложении.
+  const routeUrl = (p) => `https://2gis.kz/aktau/directions/points/%7C${p.lng}%2C${p.lat}`;
   const dur = (m) => (m < 60 ? `${m} мин` : `${Math.floor(m / 60)} ч${m % 60 ? ` ${m % 60} мин` : ''}`);
   function whenChip(o, s) {
     if (s.kind === 'now') return `<span class="ocard__when is-now"><i></i>Сейчас · до ${o.pickupTo}</span>`;
@@ -705,7 +708,7 @@
     const [tone, note] = myStatusNote(b, o);
     const p = v.id ? Maps.pointOf(v) : null;
     const route = p && !p.approx
-      ? `<a class="btn btn--light btn--block" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}">${icon('arrow')}Как добраться</a>` : '';
+      ? `<a class="btn btn--light btn--block" target="_blank" rel="noopener" href="${routeUrl(p)}">${icon('arrow')}Как добраться в 2ГИС</a>` : '';
     const saved = o && o.oldPrice ? Math.max(0, o.oldPrice - o.price - (b.fee || 0)) : 0;
     const active = b.status === 'booked';
 
@@ -809,7 +812,7 @@
     const { offers } = venueStats(v);
     const p = Maps.pointOf(v);
     const route = p && !p.approx
-      ? `<a class="btn btn--light btn--block" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}">${icon('arrow')}Как добраться</a>` : '';
+      ? `<a class="btn btn--light btn--block" target="_blank" rel="noopener" href="${routeUrl(p)}">${icon('arrow')}Как добраться в 2ГИС</a>` : '';
     $('#map-card').innerHTML = venueItemHTML(v, false)
       + (offers.length ? offers.map((o) => offerHTML(o)).join('') : '<div class="empty">Сегодня пакетов нет. Загляни завтра!</div>')
       + route + tgHTML(v);
