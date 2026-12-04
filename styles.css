@@ -1,21 +1,21 @@
 :root {
-  /* Палитра «Тёплая пекарня и крафт»: --green = корочка круассана (основной цвет бренда),
-     --orange = золотистый, --ink = эспрессо, --olive = эко-бейджи и наличие */
-  --green: #d96b27;
-  --green-dark: #b5541a;
-  --green-soft: #fbe8da;
-  --orange: #f0a24a;    /* золотистый, как корочка хлеба */
-  --orange-soft: #fdf0de;
-  --sand: #f1e6d6;     /* светлый крафт: баннер, плашки */
-  --ink: #2c1e16;       /* тёмный эспрессо */
+  /* Палитра «Современный фудтех»: --green = коралл (основной цвет бренда),
+     --orange = жёлтый для скидок, --ink = графит, --olive = наличие */
+  --green: #ff5a36;
+  --green-dark: #c93a1a;
+  --green-soft: #ffe9e3;
+  --orange: #fde047;    /* сливочно-жёлтый: скидки, всегда с тёмным текстом */
+  --orange-soft: #fef9c3;
+  --sand: #efefec;     /* нейтральная плашка: баннер, демо-полоса */
+  --ink: #1c1c1e;       /* мягкий графит */
   --olive: #5b7a59;     /* эко-бейдж / наличие */
   --olive-soft: #e7eee4;
-  --muted: #6e5a4e;
-  --line: #e8dccb;
-  --bg: #f1e6d6;        /* мягкая заливка: поля, плашки (светлый крафт) */
-  --page: #faf7f2;      /* фон страницы: тёплое овсяное молоко */
+  --muted: #66666b;
+  --line: #e5e5e1;
+  --bg: #efefec;        /* мягкая заливка: поля, плашки */
+  --page: #f7f7f5;      /* фон страницы: нейтральный светло-серый */
   --radius: 18px;
-  --shadow: 0 10px 30px rgba(44, 30, 22, .09);
+  --shadow: 0 10px 30px rgba(28, 28, 30, .09);
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -89,7 +89,7 @@ h3 { font-size: 19px; font-weight: 700; line-height: 1.3; margin-bottom: 6px; }
 .hero__inner { display: grid; grid-template-columns: 1.25fr .75fr; gap: 48px; align-items: center; }
 .badge {
   display: inline-block; padding: 6px 12px; border-radius: 999px;
-  background: var(--orange-soft); color: #b05a17; font-weight: 600; font-size: 14px;
+  background: var(--orange-soft); color: #854d0e; font-weight: 600; font-size: 14px;
   margin-bottom: 18px;
 }
 .hero__actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 28px 0 36px; }
@@ -100,7 +100,7 @@ h3 { font-size: 19px; font-weight: 700; line-height: 1.3; margin-bottom: 6px; }
 .phone {
   justify-self: center; width: 300px; padding: 12px;
   border-radius: 42px; background: var(--ink);
-  box-shadow: 0 30px 60px rgba(44, 30, 22, .25);
+  box-shadow: 0 30px 60px rgba(28, 28, 30, .25);
   transform: rotate(2deg);
 }
 .phone__screen { background: var(--bg); border-radius: 32px; padding: 20px 14px; min-height: 520px; }
@@ -108,7 +108,7 @@ h3 { font-size: 19px; font-weight: 700; line-height: 1.3; margin-bottom: 6px; }
 .mini {
   display: flex; gap: 12px; align-items: center;
   background: #fff; border-radius: 14px; padding: 12px; margin-bottom: 10px;
-  box-shadow: 0 2px 8px rgba(44, 30, 22, .06);
+  box-shadow: 0 2px 8px rgba(28, 28, 30, .06);
 }
 .mini__emoji {
   flex-shrink: 0; display: grid; place-items: center; width: 48px; height: 48px;
@@ -199,7 +199,7 @@ h3 { font-size: 19px; font-weight: 700; line-height: 1.3; margin-bottom: 6px; }
 .form__success .big { font-size: 44px; margin-bottom: 8px; }
 .form__success p { color: var(--muted); }
 .row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-.demo-banner { font-size: 14px; background: var(--orange-soft); color: #8a4612; padding: 10px 12px; border-radius: 10px; }
+.demo-banner { font-size: 14px; background: var(--orange-soft); color: #854d0e; padding: 10px 12px; border-radius: 10px; }
 
 /* Join */
 .join__inner { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; }
@@ -226,7 +226,7 @@ h3 { font-size: 19px; font-weight: 700; line-height: 1.3; margin-bottom: 6px; }
   margin: auto; width: min(440px, calc(100% - 32px)); padding: 0;
   border: 0; border-radius: var(--radius); background: transparent; overflow: visible;
 }
-.dialog::backdrop { background: rgba(44, 30, 22, .5); }
+.dialog::backdrop { background: rgba(28, 28, 30, .5); }
 .dialog .form { box-shadow: 0 30px 60px rgba(0, 0, 0, .25); }
 .dialog__close {
   position: absolute; top: 10px; right: 14px; z-index: 1;
