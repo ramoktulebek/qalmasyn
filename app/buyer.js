@@ -81,8 +81,19 @@
       || (state.pills.has('soon') ? a.pickupFrom.localeCompare(b.pickupFrom) : discount(b) - discount(a)));
 
     $('#list-count').textContent = list.length ? `${list.length} ${plural(list.length, ['предложение', 'предложения', 'предложений'])}` : '';
+    // На компьютере пакеты идут в 3 колонки: пустое место в последнем ряду занимает подсказка
+    const gap = list.length % 3 ? 3 - (list.length % 3) : 0;
+    const more = gap ? `
+      <div class="ocard-more" style="--span:${gap}">
+        <span class="ocard-more__ico">${icon('clock')}</span>
+        <div>
+          <b>Новые пакеты появляются к вечеру</b>
+          <p>Заведения выкладывают остатки за 1–2 часа до закрытия. Загляни позже или посмотри, кто рядом.</p>
+        </div>
+        <button type="button" class="btn btn--small" data-go-map>${icon('map')}Открыть карту</button>
+      </div>` : '';
     $('#offers').innerHTML = list.length
-      ? list.map(offerHTML).join('')
+      ? list.map(offerHTML).join('') + more
       : `<div class="empty">Ничего не нашлось.<br>Попробуй другую категорию или убери фильтры.</div>`;
 
     renderPartners();
@@ -143,8 +154,16 @@
     const venues = Store.venues().map((v) => [v, venueStats(v).left]).sort((a, b) => b[1] - a[1]).map(([v]) => v);
     $('#venues-count').textContent = venues.length
       ? `${venues.length} ${plural(venues.length, ['заведение', 'заведения', 'заведений'])}` : '';
+    // На компьютере заведения идут в 3 колонки: пустое место занимает приглашение для заведений
+    const gap = venues.length % 3 ? 3 - (venues.length % 3) : 0;
+    const join = gap ? `
+      <a class="vitem-more" href="partner.html" style="--span:${gap}">
+        <span class="vitem-more__ico">${icon('bag')}</span>
+        <span><b>Здесь может быть ваше заведение</b>Продавайте остатки дня вместо того, чтобы выбрасывать. Подключение бесплатно.</span>
+        <span class="vitem-more__go">Подключиться →</span>
+      </a>` : '';
     $('#partners').innerHTML = venues.length
-      ? venues.map((v) => venueItemHTML(v)).join('')
+      ? venues.map((v) => venueItemHTML(v)).join('') + join
       : '<div class="empty">Скоро здесь появятся заведения.</div>';
   }
 
@@ -158,6 +177,7 @@
   });
 
   $('#offers').addEventListener('click', (e) => {
+    if (e.target.closest('[data-go-map]')) { switchTab('map'); return; }
     const btn = e.target.closest('[data-offer]');
     if (btn) openOffer(btn.dataset.offer);
   });

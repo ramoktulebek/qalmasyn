@@ -448,6 +448,7 @@
 /* ===== Покупатель на компьютере (широкий экран) ===== */
 .topnav { display: none; }
 .sea__art--wide { display: none; }
+.sea__how, .ocard-more, .vitem-more { display: none; }
 @media (min-width: 960px) {
   .buyer .appwrap { width: min(1200px, 100%); padding: 0 28px 64px; }
   .buyer .topbar .appwrap.topbar__inner { padding: 12px 28px; gap: 20px; }
@@ -471,15 +472,34 @@
 
   /* Баннер: текст сверху, широкое море с закатом снизу */
   .sea { margin-top: 24px; }
-  .sea__text { padding: 40px 48px 128px; }
+  .sea__text { padding: 40px 48px 156px; }
   .sea__label { font-size: 14px; }
   .sea__title { font-size: 52px; }
   .sea__sub { max-width: 460px; font-size: 16px; }
   .sea__art { display: none; }
   .sea__art--wide { display: block; position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 140px; margin: 0; }
 
-  .buyer .cats { margin: 22px 0 0; padding: 0 0 4px; }
-  .buyer .pills { margin: 12px 0 0; padding: 0 0 4px; }
+  /* Справа в баннере — «Как это работает» */
+  .sea__text { max-width: 60%; }
+  .sea__how {
+    display: grid; gap: 10px; position: absolute; z-index: 1; top: 36px; right: 40px;
+    width: min(340px, 34%); margin: 0; padding: 0; list-style: none;
+  }
+  .sea__how li {
+    display: flex; gap: 12px; align-items: center; padding: 12px 14px; border-radius: 16px;
+    background: rgba(255, 255, 255, .72); backdrop-filter: blur(4px);
+  }
+  .sea__how b {
+    display: grid; place-items: center; width: 32px; height: 32px; flex-shrink: 0;
+    border-radius: 50%; background: var(--ink); color: #fff; font-size: 15px;
+  }
+  .sea__how span { display: grid; font-size: 13px; color: var(--muted); line-height: 1.35; }
+  .sea__how strong { font-size: 15px; color: var(--ink); }
+
+  /* Категории и фильтры — одной строкой */
+  .buyer .filters { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-top: 22px; }
+  .buyer .cats { margin: 0; padding: 0 0 4px; }
+  .buyer .pills { margin: 0; padding: 0; flex-wrap: wrap; justify-content: flex-end; }
   .buyer .cat { width: 92px; }
   .buyer .cat__icon { width: 64px; height: 64px; }
 
@@ -490,8 +510,35 @@
   .buyer .ocards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
   .buyer .ocard__img { height: 150px; }
   .buyer .ocards > .empty { grid-column: 1 / -1; }
+  .buyer .ocard-more {
+    display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 14px;
+    grid-column: span var(--span, 1); min-height: 260px; padding: 28px 32px;
+    border: 1.5px dashed var(--pista-dark); border-radius: 20px; background: var(--sand);
+  }
+  .buyer .ocard-more b { display: block; font-size: 20px; margin-bottom: 6px; }
+  .buyer .ocard-more p { max-width: 420px; color: var(--muted); font-size: 15px; }
+  .buyer .ocard-more__ico {
+    display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%;
+    background: var(--pista); color: var(--ink);
+  }
+  .buyer .ocard-more__ico .ico { width: 24px; height: 24px; }
+  .buyer .ocard-more .btn .ico { width: 18px; height: 18px; }
   .buyer .vlist { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
   .buyer .vlist > .empty { grid-column: 1 / -1; }
+  .buyer .vitem-more {
+    display: flex; align-items: center; gap: 14px; grid-column: span var(--span, 1);
+    padding: 14px 18px; border: 1.5px dashed var(--pista-dark); border-radius: 18px;
+    background: var(--sand); color: var(--muted); font-size: 13px; text-decoration: none;
+    transition: border-color .15s ease;
+  }
+  .buyer .vitem-more:hover { border-color: var(--ink); }
+  .buyer .vitem-more b { display: block; color: var(--ink); font-size: 15px; margin-bottom: 2px; }
+  .buyer .vitem-more__ico {
+    display: grid; place-items: center; width: 48px; height: 48px; flex-shrink: 0;
+    border-radius: 14px; background: var(--pista); color: var(--ink);
+  }
+  .buyer .vitem-more__ico .ico { width: 24px; height: 24px; }
+  .buyer .vitem-more__go { margin-left: auto; color: var(--green-dark); font-weight: 700; font-size: 14px; white-space: nowrap; }
   .buyer .facts { grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 36px; }
 
   .buyer .apptitle { font-size: 34px; margin-top: 28px; }
@@ -532,4 +579,8 @@
 @media (min-width: 960px) and (max-width: 1100px) {
   .topnav button { padding: 10px 12px; }
   .sea__title { font-size: 44px; }
+  .sea__how { right: 28px; }
+  .sea__how span { font-size: 12px; }
+  .buyer .filters { flex-direction: column; align-items: flex-start; gap: 12px; }
+  .buyer .pills { justify-content: flex-start; }
 }
