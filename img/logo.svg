@@ -1,14 +1,25 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <title>Bereke Box</title>
-  <circle cx="32" cy="32" r="32" fill="#d8e6b8"/>
-  <path d="M25 22v-3.5a7 7 0 0 1 14 0V22" fill="none" stroke="#e65c3a" stroke-width="3" stroke-linecap="round"/>
-  <path d="M16 22h32l-2.6 28.5a3 3 0 0 1-3 2.7H21.6a3 3 0 0 1-3-2.7z" fill="#1b3b2b"/>
-  <path d="M32 44V30" stroke="#d8e6b8" stroke-width="1.8" stroke-linecap="round"/>
-  <g fill="#d8e6b8">
-    <ellipse cx="32" cy="28" rx="2.2" ry="3.4"/>
-    <ellipse cx="28.8" cy="32.6" rx="1.9" ry="3.2" transform="rotate(-38 28.8 32.6)"/>
-    <ellipse cx="35.2" cy="32.6" rx="1.9" ry="3.2" transform="rotate(38 35.2 32.6)"/>
-    <ellipse cx="28.8" cy="37.8" rx="1.9" ry="3.2" transform="rotate(-38 28.8 37.8)"/>
-    <ellipse cx="35.2" cy="37.8" rx="1.9" ry="3.2" transform="rotate(38 35.2 37.8)"/>
+  <defs>
+    <clipPath id="bb-body"><path d="M16 17h32l3 39H13z"/></clipPath>
+  </defs>
+  <!-- корпус крафт-пакета -->
+  <path d="M16 17h32l3 39H13z" fill="#f4cf9e"/>
+  <g clip-path="url(#bb-body)">
+    <!-- оранжевый угол -->
+    <circle cx="55" cy="59" r="21" fill="#e65c3a"/>
+    <!-- боковая складка -->
+    <path d="M13 56l8.5-9.5L21 17" fill="#e9b97f" opacity=".55"/>
   </g>
+  <!-- петля свежести -->
+  <path d="M14.5 27c4.5 12 11 20.5 19.5 18.5 3.2-.8 4.6-3.6 4-6.4" fill="none" stroke="#3f8f4a" stroke-width="2.6" stroke-linecap="round"/>
+  <!-- лист -->
+  <path d="M33 43c-.6-9.6 5.6-16.4 15.5-16.6.6 9.8-5.6 16.4-15.5 16.6z" fill="#4c9a52"/>
+  <path d="M34.5 41.5l11-12" stroke="#2f6b3a" stroke-width="1.6" stroke-linecap="round"/>
+  <!-- контур пакета и складка -->
+  <path d="M16 17h32l3 39H13z" fill="none" stroke="#1b3b2b" stroke-width="2.8" stroke-linejoin="round"/>
+  <path d="M21 17.5l.5 29L13.6 55" fill="none" stroke="#1b3b2b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- свёрнутый верх -->
+  <path d="M15 10.5h30.5a4 4 0 0 1 0 8H15z" fill="#e9b97f" stroke="#1b3b2b" stroke-width="2.8" stroke-linejoin="round"/>
+  <path d="M45.5 10.5a4 4 0 0 0 0 8" fill="none" stroke="#1b3b2b" stroke-width="2" stroke-linecap="round"/>
 </svg>
