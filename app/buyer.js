@@ -13,6 +13,24 @@
   $$('[data-icon]').forEach((el) => { el.outerHTML = icon(el.dataset.icon); });
 
   const state = { category: 'all', search: '', pills: new Set() };
+
+  // ===== Поиск: «арабика» находит «Arabica», «кофейня» — все кофейни =====
+  // Кириллицу (вместе с казахскими буквами) переводим в латиницу и упрощаем похожие звуки
+  const TRANSLIT = {
+    а: 'a', б: 'b', в: 'v', г: 'g', д: 'd', е: 'e', ё: 'e', ж: 'zh', з: 'z', и: 'i', й: 'i', к: 'k',
+    л: 'l', м: 'm', н: 'n', о: 'o', п: 'p', р: 'r', с: 's', т: 't', у: 'u', ф: 'f', х: 'h', ц: 'ts',
+    ч: 'ch', ш: 'sh', щ: 'sh', ъ: '', ы: 'y', ь: '', э: 'e', ю: 'yu', я: 'ya',
+    ә: 'a', ғ: 'g', қ: 'k', ң: 'n', ө: 'o', ұ: 'u', ү: 'u', һ: 'h', і: 'i',
+  };
+  const norm = (s) => String(s || '').toLowerCase()
+    .replace(/[а-яёәғқңөұүһі]/g, (ch) => TRANSLIT[ch] ?? ch)
+    .replace(/ck|c|q/g, 'k').replace(/x/g, 'ks').replace(/w/g, 'v').replace(/ph/g, 'f').replace(/kh/g, 'h')
+    .replace(/[^a-z0-9]+/g, ' ').trim();
+  const venueText = (v) => norm(`${v.name} ${v.type || ''} ${v.district || ''} ${v.address || ''}`);
+  const findIn = (text) => !state.search || text.includes(state.search);
+  const offerText = (o) => `${norm(o.description)} ${norm(CATEGORIES[o.category]?.label)}`;
+  // Заведение находится по названию, типу, адресу — или по своим пакетам («десерт» → кондитерская)
+  const venueFound = (v) => findIn(venueText(v)) || Store.offersOf(v.id).some((o) => findIn(offerText(o)));
   const sheet = $('#sheet');
   const sheetBody = $('#sheet-body');
   let lastStatuses = statusMap();
@@ -52,9 +70,23 @@
     renderList();
   });
 
+  // Результаты ниже баннера: при начале поиска прокручиваем к ним, чтобы было видно, что поиск сработал
+  const showResults = () => {
+    const head = $('#offers').previousElementSibling;
+    if (head.getBoundingClientRect().top > window.innerHeight * 0.6) {
+      const top = head.getBoundingClientRect().top + window.scrollY - $('.topbar').getBoundingClientRect().bottom - 12;
+      window.scrollTo({ top, behavior: 'smooth' });
+    }
+  };
   $('#search').addEventListener('input', (e) => {
-    state.search = e.target.value.trim().toLowerCase();
+    const was = state.search;
+    state.search = norm(e.target.value);
+    if ($('[data-view="list"]').hidden) switchTab('list');
     renderList();
+    if (state.search && !was) showResults();
+  });
+  $('#search').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); if (state.search) showResults(); }
   });
 
   // ===== Витрина =====
@@ -62,7 +94,7 @@
     const v = Store.venue(o.venueId);
     const left = Store.available(o);
     if (state.category !== 'all' && o.category !== state.category) return false;
-    if (state.search && !`${v.name} ${v.district} ${v.address} ${o.description}`.toLowerCase().includes(state.search)) return false;
+    if (!findIn(`${venueText(v)} ${offerText(o)}`)) return false;
     if (state.pills.has('discount') && discount(o) < 60) return false;
     if (state.pills.has('last') && !(left > 0 && left <= 2)) return false;
     return true;
@@ -82,7 +114,7 @@
 
     $('#list-count').textContent = list.length ? `${list.length} ${plural(list.length, ['предложение', 'предложения', 'предложений'])}` : '';
     // На компьютере пакеты идут в 3 колонки: пустое место в последнем ряду занимает подсказка
-    const gap = list.length % 3 ? 3 - (list.length % 3) : 0;
+    const gap = !state.search && list.length % 3 ? 3 - (list.length % 3) : 0;
     const more = gap ? `
       <div class="ocard-more" style="--span:${gap}">
         <span class="ocard-more__ico">${icon('clock')}</span>
@@ -151,11 +183,12 @@
   }
 
   function renderPartners() {
-    const venues = Store.venues().map((v) => [v, venueStats(v).left]).sort((a, b) => b[1] - a[1]).map(([v]) => v);
+    const venues = Store.venues().filter(venueFound)
+      .map((v) => [v, venueStats(v).left]).sort((a, b) => b[1] - a[1]).map(([v]) => v);
     $('#venues-count').textContent = venues.length
       ? `${venues.length} ${plural(venues.length, ['заведение', 'заведения', 'заведений'])}` : '';
     // На компьютере заведения идут в 3 колонки: пустое место занимает приглашение для заведений
-    const gap = venues.length % 3 ? 3 - (venues.length % 3) : 0;
+    const gap = !state.search && venues.length % 3 ? 3 - (venues.length % 3) : 0;
     const join = gap ? `
       <a class="vitem-more" href="partner.html" style="--span:${gap}">
         <span class="vitem-more__ico">${icon('bag')}</span>
@@ -164,6 +197,7 @@
       </a>` : '';
     $('#partners').innerHTML = venues.length
       ? venues.map((v) => venueItemHTML(v)).join('') + join
+      : state.search ? '<div class="empty">Такого заведения пока нет.<br>Проверь название или очисти поиск.</div>'
       : '<div class="empty">Скоро здесь появятся заведения.</div>';
   }
 
@@ -171,7 +205,7 @@
     const btn = e.target.closest('[data-venue]');
     if (!btn) return;
     $('#search').value = btn.dataset.venue;
-    state.search = btn.dataset.venue.toLowerCase();
+    state.search = norm(btn.dataset.venue);
     renderList();
     $('#offers').scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
