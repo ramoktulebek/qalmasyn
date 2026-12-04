@@ -704,7 +704,7 @@
   .buyer .vlist { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
   .buyer .vlist > .empty { grid-column: 1 / -1; }
   .buyer .vitem-more {
-    display: flex; align-items: center; gap: 14px; grid-column: span var(--span, 1);
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; grid-column: span var(--span, 1);
     padding: 14px 18px; border: 1.5px dashed var(--pista-dark); border-radius: 18px;
     background: var(--sand); color: var(--muted); font-size: 13px; text-decoration: none;
     transition: border-color .15s ease;
@@ -716,6 +716,7 @@
     border-radius: 14px; background: var(--pista); color: var(--ink);
   }
   .buyer .vitem-more__ico .ico { width: 24px; height: 24px; }
+  .buyer .vitem-more > span:nth-child(2) { flex: 1 1 180px; min-width: 0; }
   .buyer .vitem-more__go { margin-left: auto; color: var(--green-dark); font-weight: 700; font-size: 14px; white-space: nowrap; }
   .buyer .facts { grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 36px; }
 
