@@ -7,6 +7,7 @@
   const MY_KEY = 'qalmasyn_my_bookings';
   const PROFILE_KEY = 'qalmasyn_profile';
   const SESSION_KEY = 'qalmasyn_partner_venue';
+  const NOSHOW_KEY = 'qalmasyn_demo_noshows'; // неявки по номерам: живут дольше одного демо-дня
 
   const CONFIG = {
     city: 'Актау',
@@ -15,6 +16,9 @@
     buyerFee: 200,     // сервисный сбор с покупателя за бронь, ₸
     minDiscount: 0.5,  // цена для покупателя (со сбором) — минимум на 50% ниже обычной стоимости
     demoPin: '1234',   // PIN для входа заведений в демо
+    maxBookingsPerPhone: 3, // активных броней в день на один номер
+    maxNoShows: 2,     // после стольких «Не пришёл» за noShowDays номер не может бронировать
+    noShowDays: 60,
   };
 
   const CATEGORIES = {
@@ -130,6 +134,12 @@
   const booking = (id) => state.bookings.find((b) => b.id === id);
   const activeBookingsOf = (offerId) => state.bookings.filter((b) => b.offerId === offerId && b.status !== 'cancelled');
   const available = (o) => Math.max(0, o.qty - activeBookingsOf(o.id).length);
+  const nowMin = () => { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); };
+  const toMin = (hm) => { const [h, m] = String(hm || '0:0').split(':').map(Number); return h * 60 + m; };
+  // Выдача по пакету уже закончилась — можно отметить «Не пришёл»
+  const pickupEnded = (o) => !!o && nowMin() >= toMin(o.pickupTo);
+  const noShows = () => { try { return JSON.parse(localStorage.getItem(NOSHOW_KEY)) || []; } catch (e) { return []; } };
+  const saveNoShows = (list) => localStorage.setItem(NOSHOW_KEY, JSON.stringify(list));
 
   function normalizePhone(value) {
     let d = String(value).replace(/\D/g, '');
@@ -148,6 +158,7 @@
       localStorage.removeItem(KEY);
       localStorage.removeItem(MY_KEY);
       localStorage.removeItem('qalmasyn_impact_demo');
+      localStorage.removeItem(NOSHOW_KEY);
       state = read();
       commit();
     },
@@ -216,7 +227,10 @@
     bookingsOf: (venueId) => state.bookings.filter((b) => b.venueId === venueId),
     async book(offerId, { name, phone }) {
       const o = offer(offerId);
+      const since = Date.now() - CONFIG.noShowDays * 864e5;
+      if (noShows().filter((x) => x.phone === phone && x.at >= since).length >= CONFIG.maxNoShows) throw new Error('blocked');
       if (!o || available(o) <= 0) throw new Error('sold_out');
+      if (state.bookings.filter((x) => x.phone === phone && x.status === 'booked').length >= CONFIG.maxBookingsPerPhone) throw new Error('limit');
       const b = { id: uid('b'), code: makeCode(state.bookings), offerId, venueId: o.venueId,
         name, phone, fee: CONFIG.buyerFee, status: 'booked', createdAt: Date.now() };
       state.bookings.push(b);
@@ -230,7 +244,18 @@
     },
     async pickUp(id) {
       const b = booking(id);
-      if (b && b.status === 'booked') { b.status = 'picked'; b.pickedAt = Date.now(); commit(); }
+      if (!b || (b.status !== 'booked' && b.status !== 'no_show')) return;
+      if (b.status === 'no_show') saveNoShows(noShows().filter((x) => x.id !== b.id)); // пришёл позже — неявку снимаем
+      b.status = 'picked'; b.pickedAt = Date.now(); commit();
+    },
+    pickupEnded,
+    async markNoShow(id) {
+      const b = booking(id);
+      if (!b || b.status !== 'booked') throw new Error('not_allowed');
+      if (!pickupEnded(offer(b.offerId))) throw new Error('too_early');
+      b.status = 'no_show';
+      saveNoShows([...noShows(), { id: b.id, phone: b.phone, at: Date.now() }]);
+      commit();
     },
     // Найти бронь по коду: подходит «Q-482», «q482» или просто «482»
     findByCode(venueId, input) {

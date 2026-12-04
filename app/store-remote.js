@@ -49,7 +49,7 @@
 
   // Понятные коды ошибок из сообщений базы
   const KNOWN = ['sold_out', 'limit', 'bad_name', 'bad_phone', 'not_found', 'discount_too_small',
-    'qty_below_booked', 'not_allowed', 'has_bookings', 'photo_path'];
+    'qty_below_booked', 'not_allowed', 'has_bookings', 'photo_path', 'blocked', 'too_early'];
   function toError(e) {
     const msg = (e && (e.message || e.error_description || e.msg)) || String(e);
     if (/invalid login credentials/i.test(msg)) return new Error('bad_login');
@@ -235,6 +235,11 @@
     },
     async pickUp(id) {
       check(await sb.rpc('pick_up_booking', { p_id: id }));
+      await refresh();
+    },
+    pickupEnded: demo.pickupEnded,
+    async markNoShow(id) {
+      check(await sb.rpc('mark_no_show', { p_id: id }));
       await refresh();
     },
     myBookings: () => cache.my,

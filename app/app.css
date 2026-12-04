@@ -435,6 +435,7 @@
 @media (max-width: 640px) {
   .stats { grid-template-columns: 1fr 1fr; }
   .rowitem { flex-wrap: wrap; }
+  .rowitem__actions { flex-wrap: wrap; flex-shrink: 1; }
 }
 
 /* Страница для заведений */

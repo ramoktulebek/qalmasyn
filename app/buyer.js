@@ -553,6 +553,7 @@
   const BOOK_ERRORS = {
     sold_out: 'Пока ты заполнял форму, пакеты закончились 😔',
     limit: 'На один номер можно держать не больше 3 броней в день',
+    blocked: 'С этого номера бронь закрыта: 2 раза пакет забронировали, но не забрали. Если это ошибка — напиши нам',
     bad_phone: 'Проверь номер телефона',
     bad_name: 'Проверь имя',
     not_found: 'Этот пакет уже снят с продажи',
@@ -618,6 +619,7 @@
   const STATUS = {
     booked: ['Ждёт выдачи', 'pill--warn'],
     picked: ['Получен', 'pill--done'],
+    no_show: ['Не забран', 'pill--muted'],
     cancelled: ['Отменена', 'pill--muted'],
   };
 
@@ -632,7 +634,7 @@
     $('#my-list').innerHTML = mine.length ? mine.map((b) => {
       const o = b.offer || Store.offer(b.offerId);   // в рабочем режиме бронь несёт снимок пакета
       const v = b.venue || Store.venue(b.venueId) || { name: 'Заведение', address: '' };
-      const [label, cls] = STATUS[b.status];
+      const [label, cls] = STATUS[b.status] || [b.status, 'pill--muted'];
       return `
         <div class="ticket${b.status === 'booked' ? '' : ' is-past'}">
           <div class="ticket__top">

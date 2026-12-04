@@ -17,7 +17,8 @@
     discount_too_small: `Для покупателя пакет должен быть дешевле минимум на ${Math.round(CONFIG.minDiscount * 100)}%`,
     qty_below_booked: 'Уже есть брони — меньше этого количества поставить нельзя',
     has_bookings: 'На эти пакеты уже есть брони. Можно уменьшить количество через «Изменить».',
-    not_allowed: 'Эту бронь нельзя выдать: она отменена или уже выдана',
+    not_allowed: 'С этой бронью так нельзя: она уже отменена или выдана',
+    too_early: 'Время выдачи ещё не закончилось — клиент может успеть прийти',
     bad_image: 'Не получилось открыть фото. Выберите снимок в формате JPG или PNG',
     too_big: 'Фото не поместилось. Попробуйте другое',
   };
@@ -241,15 +242,17 @@
   const STATUS = {
     booked: ['Ждёт выдачи', 'pill--warn'],
     picked: ['Выдан', 'pill--done'],
+    no_show: ['Не пришёл', 'pill--muted'],
     cancelled: ['Отменена', 'pill--muted'],
   };
-  const ORDER = { booked: 0, picked: 1, cancelled: 2 };
+  const ORDER = { booked: 0, picked: 1, no_show: 2, cancelled: 3 };
 
   function renderBookings(bookings) {
     const sorted = [...bookings].sort((a, b) => ORDER[a.status] - ORDER[b.status] || b.createdAt - a.createdAt);
     $('#booking-list').innerHTML = sorted.length ? sorted.map((b) => {
       const o = Store.offer(b.offerId);
-      const [label, cls] = STATUS[b.status];
+      const [label, cls] = STATUS[b.status] || [b.status, 'pill--muted'];
+      const late = b.status === 'booked' && Store.pickupEnded(o);
       return `
         <div class="rowitem">
           <div class="rowitem__main">
@@ -259,6 +262,7 @@
           <div class="rowitem__actions">
             <span class="pill ${cls}">${label}</span>
             ${b.status === 'booked' ? `<button class="btn btn--tiny" data-pick="${b.id}">Выдать</button>` : ''}
+            ${late ? `<button class="btn btn--light btn--tiny" data-noshow="${b.id}">Не пришёл</button>` : ''}
           </div>
         </div>`;
     }).join('') : '<div class="empty">Пока никто не забронировал. Брони появятся здесь сразу.</div>';
@@ -292,6 +296,9 @@
     if (b.status === 'booked') {
       el.innerHTML = `<div class="result result--ok"><b>✅ ${b.code} — бронь действительна</b>${info}
         <button class="btn btn--block" data-pick="${b.id}">Оплачено, выдать пакет</button></div>`;
+    } else if (b.status === 'no_show') {
+      el.innerHTML = `<div class="result result--ok"><b>⏰ ${b.code} — отмечен «Не пришёл», но бронь можно выдать</b>${info}
+        <button class="btn btn--block" data-pick="${b.id}">Оплачено, выдать пакет</button></div>`;
     } else if (b.status === 'picked') {
       el.innerHTML = `<div class="result result--bad"><b>⚠️ ${b.code} — уже выдан в ${time(b.pickedAt)}</b>${info}</div>`;
     } else {
@@ -304,6 +311,23 @@
     const pick = e.target.closest('[data-pick]');
     const edit = e.target.closest('[data-edit]');
     const remove = e.target.closest('[data-remove]');
+    const noshow = e.target.closest('[data-noshow]');
+
+    if (noshow) {
+      const b = Store.booking(noshow.dataset.noshow);
+      if (!confirm(`${b.code}, ${b.name}: клиент не пришёл за пакетом?
+
+После ${CONFIG.maxNoShows || 2} неявок номер ${b.phone} больше не сможет бронировать.`)) return;
+      noshow.disabled = true;
+      try {
+        await Store.markNoShow(b.id);
+        toast(`${b.code}: отмечено «Не пришёл». Пакет можно продать как обычно`);
+        show();
+      } catch (ex) {
+        noshow.disabled = false;
+        toast(errText(ex));
+      }
+    }
 
     if (pick) {
       const b = Store.booking(pick.dataset.pick);
@@ -499,6 +523,9 @@
     rememberBookings();
     show();
   });
+
+  // Раз в минуту перерисовываем брони: после окончания выдачи появится «Не пришёл»
+  setInterval(() => { if (venueId && Store.venue(venueId)) renderBookings(Store.bookingsOf(venueId)); }, 60000);
 
   // ===== Старт =====
   if (LIVE) document.body.classList.add('is-live');
