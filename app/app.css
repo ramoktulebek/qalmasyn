@@ -14,11 +14,11 @@
 }
 .demobar__tag {
   margin-right: 6px; padding: 2px 8px; border-radius: 6px;
-  background: var(--orange); color: #fff; font-size: 11px; font-weight: 800; letter-spacing: .05em;
+  background: var(--orange); color: var(--ink); font-size: 11px; font-weight: 800; letter-spacing: .05em;
 }
 .demobar a { padding: 5px 10px; border-radius: 999px; color: var(--muted); font-weight: 600; text-decoration: none; }
 .demobar a:hover { color: var(--ink); }
-.demobar a.is-active { background: #fff; color: var(--ink); box-shadow: 0 1px 3px rgba(28, 42, 74, .08); }
+.demobar a.is-active { background: #fff; color: var(--ink); box-shadow: 0 1px 3px rgba(58, 38, 29, .08); }
 .demobar button {
   margin-left: auto; padding: 4px 10px; border-radius: 999px;
   border: 1px solid var(--line); background: #fff; color: var(--ink);
@@ -79,7 +79,7 @@
 .ocard > span { display: block; }
 .ocard__img { position: relative; height: 132px; display: grid !important; place-items: center; }
 .ocard__img--bakery { background: linear-gradient(135deg, #fff4e8, #ffe2c4); }
-.ocard__img--meals { background: linear-gradient(135deg, #eaf1fd, #d3e2fa); }
+.ocard__img--meals { background: linear-gradient(135deg, #f3f5e6, #e2e9c9); }
 .ocard__img--sweets { background: linear-gradient(135deg, #fdf0f4, #f8d9e5); }
 .ocard__img--mixed { background: linear-gradient(135deg, #f4eefb, #e4d8f6); }
 .ocard__emoji { font-size: 60px; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .12)); }
@@ -88,7 +88,7 @@
 }
 .ocard__badge { left: 12px; background: var(--ink); color: #fff; }
 .ocard__left { right: 12px; background: #fff; color: var(--ink); }
-.ocard__left.is-hot { background: var(--orange); color: #fff; }
+.ocard__left.is-hot { background: var(--orange); color: var(--ink); }
 .ocard__body { display: grid !important; gap: 4px; padding: 14px 16px 16px; }
 .ocard__body > span { display: flex; align-items: center; gap: 6px; }
 .ocard__logo { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--bg); font-size: 14px; flex-shrink: 0; }
@@ -156,7 +156,7 @@
 }
 .pill--warn { background: var(--orange-soft); color: #a8540f; }
 .pill--muted { background: var(--line); color: var(--muted); }
-.pill--done { background: #e6eefc; color: #2c4fa8; }
+.pill--done { background: #eef2e0; color: #5a6b2c; }
 
 .tabbar {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
@@ -178,7 +178,7 @@
 .tabbar__badge {
   position: absolute; top: 2px; left: calc(50% + 8px);
   display: grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px;
-  border-radius: 999px; background: var(--orange); color: #fff; font-size: 11px;
+  border-radius: 999px; background: var(--orange); color: var(--ink); font-size: 11px;
 }
 
 /* Нижняя шторка / окно */
@@ -188,7 +188,7 @@
 }
 .sheet--center { margin: auto; border-radius: 24px; width: min(480px, calc(100% - 24px)); }
 @media (min-width: 600px) { .sheet { margin: auto; border-radius: 24px; } }
-.sheet::backdrop { background: rgba(28, 42, 74, .5); }
+.sheet::backdrop { background: rgba(58, 38, 29, .5); }
 .sheet__inner { position: relative; display: grid; gap: 14px; padding: 20px 20px 24px; }
 .sheet__close {
   position: absolute; top: 12px; right: 12px; z-index: 1;
@@ -304,7 +304,7 @@
 .calc__result { display: grid; gap: 12px; align-content: start; padding: 22px; border-radius: 16px; background: var(--green-soft); }
 .calc__line { display: flex; justify-content: space-between; gap: 12px; }
 .calc__line span { color: var(--muted); }
-.calc__total { padding-top: 12px; border-top: 1px solid rgba(47, 102, 208, .2); font-size: 20px; }
+.calc__total { padding-top: 12px; border-top: 1px solid rgba(173, 87, 51, .2); font-size: 20px; }
 .calc__total b { font-size: 30px; color: var(--green); }
 .terms { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
 .term { padding: 22px; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); }
@@ -391,23 +391,24 @@
 
 /* Карта */
 .mapbox { position: relative; margin-bottom: 8px; }
-.map { height: min(58vh, 460px); min-height: 300px; border-radius: 22px; overflow: hidden; background: #e6eefb; border: 1px solid var(--line); z-index: 0; }
+.map { height: min(58vh, 460px); min-height: 300px; border-radius: 22px; overflow: hidden; background: #f3ece1; border: 1px solid var(--line); z-index: 0; }
 .map__me {
   position: absolute; right: 12px; bottom: 12px; z-index: 500;
   display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px;
   border: 0; border-radius: 999px; background: #fff; color: var(--ink);
-  font-size: 13px; font-weight: 700; box-shadow: 0 2px 10px rgba(28, 42, 74, .2); cursor: pointer;
+  font-size: 13px; font-weight: 700; box-shadow: 0 2px 10px rgba(58, 38, 29, .2); cursor: pointer;
 }
 .map__me .ico { width: 16px; height: 16px; color: var(--green); }
 .pin {
   display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50% 50% 50% 4px;
   transform: rotate(-45deg); background: var(--green); border: 3px solid #fff;
-  box-shadow: 0 3px 10px rgba(28, 42, 74, .3);
+  box-shadow: 0 3px 10px rgba(58, 38, 29, .3);
 }
 .pin > span { transform: rotate(45deg); color: #fff; font-weight: 800; font-size: 15px; }
 .pin.is-empty { background: #9fb0b5; }
 .pin.is-approx { border-style: dashed; }
 .pin.is-active { background: var(--orange); }
+.pin.is-active > span { color: var(--ink); }
 .me-dot { width: 16px; height: 16px; border-radius: 50%; background: #2f7bf6; border: 3px solid #fff; box-shadow: 0 0 0 6px rgba(47, 123, 246, .2); }
 #map-card { display: grid; gap: 12px; margin-top: 12px; }
 #map-card .vitem { cursor: default; }
@@ -430,7 +431,7 @@
 .level__name { font-weight: 800; }
 .level__next { font-size: 13px; color: var(--muted); }
 .level__bar { height: 10px; margin-top: 10px; border-radius: 999px; background: var(--bg); overflow: hidden; }
-.level__bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--green), #7ea7ee); }
+.level__bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--green), #e9b58f); }
 .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .badge-item { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 999px; background: var(--green-soft); color: var(--green-dark); font-size: 13px; font-weight: 700; }
 .badge-item.is-locked { background: var(--bg); color: var(--muted); }

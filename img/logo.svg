@@ -2,15 +2,14 @@
   <title>Bereke Box</title>
   <circle cx="32" cy="32" r="32" fill="#fdf0dc"/>
   <circle cx="32" cy="32" r="31.25" fill="none" stroke="#f1dfc2" stroke-width="1.5"/>
-  <path d="M32 30V13" stroke="#f2784b" stroke-width="2.4" stroke-linecap="round"/>
-  <g fill="#f2784b">
-    <ellipse cx="32" cy="10.5" rx="2.8" ry="4.5"/>
-    <ellipse cx="27.9" cy="16.2" rx="2.5" ry="4.3" transform="rotate(-38 27.9 16.2)"/>
-    <ellipse cx="36.1" cy="16.2" rx="2.5" ry="4.3" transform="rotate(38 36.1 16.2)"/>
-    <ellipse cx="27.9" cy="22.8" rx="2.5" ry="4.3" transform="rotate(-38 27.9 22.8)"/>
-    <ellipse cx="36.1" cy="22.8" rx="2.5" ry="4.3" transform="rotate(38 36.1 22.8)"/>
+  <path d="M25 22v-3.5a7 7 0 0 1 14 0V22" fill="none" stroke="#8c4426" stroke-width="3" stroke-linecap="round"/>
+  <path d="M16 22h32l-2.6 28.5a3 3 0 0 1-3 2.7H21.6a3 3 0 0 1-3-2.7z" fill="#ad5733"/>
+  <path d="M32 44V30" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>
+  <g fill="#fff">
+    <ellipse cx="32" cy="28" rx="2.2" ry="3.4"/>
+    <ellipse cx="28.8" cy="32.6" rx="1.9" ry="3.2" transform="rotate(-38 28.8 32.6)"/>
+    <ellipse cx="35.2" cy="32.6" rx="1.9" ry="3.2" transform="rotate(38 35.2 32.6)"/>
+    <ellipse cx="28.8" cy="37.8" rx="1.9" ry="3.2" transform="rotate(-38 28.8 37.8)"/>
+    <ellipse cx="35.2" cy="37.8" rx="1.9" ry="3.2" transform="rotate(38 35.2 37.8)"/>
   </g>
-  <path d="M16.5 35.5h31v12a4 4 0 0 1-4 4h-23a4 4 0 0 1-4-4z" fill="none" stroke="#2f66d0" stroke-width="3" stroke-linejoin="round"/>
-  <rect x="13.5" y="28.5" width="37" height="7.5" rx="2.5" fill="none" stroke="#2f66d0" stroke-width="3"/>
-  <path d="M27 42.5q5 4 10 0" fill="none" stroke="#2f66d0" stroke-width="2.6" stroke-linecap="round"/>
 </svg>
