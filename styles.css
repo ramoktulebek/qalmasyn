@@ -1,18 +1,18 @@
 :root {
-  /* Палитра «Каспий»: --green = морская бирюза (основной цвет бренда) */
-  --green: #0a7d86;
-  --green-dark: #075f66;
-  --green-soft: #e2f3f2;
+  /* Палитра: --green = тёплый синий (основной цвет бренда), оранжевый — закат */
+  --green: #2f66d0;
+  --green-dark: #2452ad;
+  --green-soft: #e9f0fd;
   --orange: #f2784b;    /* закат над морем */
   --orange-soft: #fdeee6;
   --sand: #fdf0dc;     /* тёплый сливочный */
-  --ink: #12303a;       /* глубокое море */
-  --muted: #587079;
+  --ink: #1c2a4a;       /* тёмно-синий */
+  --muted: #5c6880;
   --line: #efe8dc;
   --bg: #f9f3e8;        /* мягкая заливка: поля, плашки (молочный) */
   --page: #fffbf5;      /* фон страницы: молочный */
   --radius: 18px;
-  --shadow: 0 10px 30px rgba(18, 48, 58, .09);
+  --shadow: 0 10px 30px rgba(28, 42, 74, .09);
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -97,7 +97,7 @@ h3 { font-size: 19px; font-weight: 700; line-height: 1.3; margin-bottom: 6px; }
 .phone {
   justify-self: center; width: 300px; padding: 12px;
   border-radius: 42px; background: var(--ink);
-  box-shadow: 0 30px 60px rgba(18, 48, 58, .25);
+  box-shadow: 0 30px 60px rgba(28, 42, 74, .25);
   transform: rotate(2deg);
 }
 .phone__screen { background: var(--bg); border-radius: 32px; padding: 20px 14px; min-height: 520px; }
@@ -105,7 +105,7 @@ h3 { font-size: 19px; font-weight: 700; line-height: 1.3; margin-bottom: 6px; }
 .mini {
   display: flex; gap: 12px; align-items: center;
   background: #fff; border-radius: 14px; padding: 12px; margin-bottom: 10px;
-  box-shadow: 0 2px 8px rgba(18, 48, 58, .06);
+  box-shadow: 0 2px 8px rgba(28, 42, 74, .06);
 }
 .mini__emoji {
   flex-shrink: 0; display: grid; place-items: center; width: 48px; height: 48px;
@@ -223,7 +223,7 @@ h3 { font-size: 19px; font-weight: 700; line-height: 1.3; margin-bottom: 6px; }
   margin: auto; width: min(440px, calc(100% - 32px)); padding: 0;
   border: 0; border-radius: var(--radius); background: transparent; overflow: visible;
 }
-.dialog::backdrop { background: rgba(18, 48, 58, .5); }
+.dialog::backdrop { background: rgba(28, 42, 74, .5); }
 .dialog .form { box-shadow: 0 30px 60px rgba(0, 0, 0, .25); }
 .dialog__close {
   position: absolute; top: 10px; right: 14px; z-index: 1;
