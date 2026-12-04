@@ -520,7 +520,7 @@
         <div><span>Осталось</span><b>${left} из ${o.qty}</b></div>
       </div>
       <div class="kv">
-        <div><span>${Store.mode === 'demo' ? 'Сейчас, при брони' : 'Сбор сервиса'}</span><b>${fmt(Store.CONFIG.buyerFee)}${Store.mode === 'demo' ? ' — сбор сервиса' : ''}</b></div>
+        <div><span>Сбор сервиса</span><b>${feeHTML(Store.CONFIG.buyerFee)}</b></div>
         <div><span>На кассе, Kaspi QR</span><b>${fmt(o.price)}</b></div>
       </div>
       <p class="hint">Точный состав — сюрприз: заведение соберёт то, что осталось к вечеру.</p>
@@ -564,7 +564,14 @@
   };
 
   // Пока онлайн-оплаты нет, в рабочем режиме не пишем «200 ₸ сейчас»
-  const bookLabel = () => Store.mode === 'demo' ? `Забронировать — ${fmt(Store.CONFIG.buyerFee)} сейчас` : 'Забронировать';
+  const bookLabel = () => Store.mode === 'demo' && Store.CONFIG.buyerFee > 0 ? `Забронировать — ${fmt(Store.CONFIG.buyerFee)} сейчас` : 'Забронировать';
+
+  // Сбор сервиса: на старте 0 ₸ — показываем обычный сбор зачёркнутым
+  function feeHTML(fee, paid = false) {
+    const regular = Store.CONFIG.regularFee;
+    if (!fee) return `${regular ? `<s>${fmt(regular)}</s> ` : ''}${fmt(0)} — на старте бесплатно`;
+    return `${fmt(fee)}${paid && Store.mode === 'demo' ? ' — оплачен' : ''}`;
+  }
 
   async function submitBooking(offerId, form) {
     const nameInput = $('#bk-name', form);
@@ -605,7 +612,7 @@
       <div class="kv">
         <div><span>Где</span><b>${esc(v.name)}, ${esc(v.address)}</b></div>
         <div><span>Когда</span><b>сегодня ${o.pickupFrom}–${o.pickupTo}</b></div>
-        <div><span>Сбор сервиса</span><b>${fmt(b.fee)}${Store.mode === 'demo' ? ' — оплачен' : ''}</b></div>
+        <div><span>Сбор сервиса</span><b>${feeHTML(b.fee, true)}</b></div>
         <div><span>На кассе</span><b>${fmt(o.price)} по Kaspi QR</b></div>
       </div>
       <button class="btn btn--block" type="button" data-close>Готово</button>
@@ -731,7 +738,7 @@
       </div>
       ${o ? `<div class="kv">
         <div><span>${active ? 'Оплатить на кассе' : 'Цена пакета'}</span><b>${fmt(o.price)}${active ? ' по Kaspi QR' : ''}</b></div>
-        <div><span>Сбор сервиса</span><b>${fmt(b.fee || 0)}${Store.mode === 'demo' ? ' — оплачен' : ''}</b></div>
+        <div><span>Сбор сервиса</span><b>${feeHTML(b.fee || 0, true)}</b></div>
         ${o.oldPrice ? `<div><span>Обычная цена</span><b><s>${fmt(o.oldPrice)}</s></b></div>` : ''}
         ${saved ? `<div><span>Твоя экономия</span><b class="mybk__save">${fmt(saved)}</b></div>` : ''}
       </div>` : ''}

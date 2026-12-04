@@ -8,9 +8,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
-  <link rel="icon" type="image/svg+xml" href="../img/logo.svg?v=2612051930">
-  <link rel="stylesheet" href="../styles.css?v=2612051930">
-  <link rel="stylesheet" href="app.css?v=2612051930">
+  <link rel="icon" type="image/svg+xml" href="../img/logo.svg?v=2612052010">
+  <link rel="stylesheet" href="../styles.css?v=2612052010">
+  <link rel="stylesheet" href="app.css?v=2612052010">
   <style>
     .pitch-hero { padding: 48px 0 24px; }
     .pitch section { padding: 56px 0; }
@@ -29,7 +29,7 @@
 <main>
   <section class="pitch-hero">
     <div class="container">
-      <a href="index.html" class="logo" style="margin-bottom:28px"><img class="logo__mark" src="../img/logo.svg?v=2612051930" alt="" width="34" height="34"><span>Bereke <span class="logo__accent">Box</span></span></a>
+      <a href="index.html" class="logo" style="margin-bottom:28px"><img class="logo__mark" src="../img/logo.svg?v=2612052010" alt="" width="34" height="34"><span>Bereke <span class="logo__accent">Box</span></span></a>
       <p class="badge">Для пекарен, кофеен и кафе Актау</p>
       <h1>Продавайте остатки дня, а&nbsp;не&nbsp;выбрасывайте их</h1>
       <p class="lead">Вечером вы собираете из того, что не продалось, пакеты-сюрпризы и ставите свою цену. Люди рядом бронируют их в нашем приложении, приходят в ваше время и платят вам на кассе. <b>Комиссия для заведения — 0%.</b></p>
@@ -116,7 +116,7 @@
       </details>
       <details>
         <summary>Что если клиент забронировал и не пришёл?</summary>
-        <p>Покупатель заранее платит сервисный сбор, поэтому неявок меньше. А если всё же не пришёл — вы ничего не теряете: пакет остаётся у вас, и его можно продать как обычно.</p>
+        <p>Вы отмечаете в панели «Не пришёл», и после двух неявок этот номер больше не может бронировать — поэтому неявок мало. А пакет остаётся у вас, его можно продать как обычно.</p>
       </details>
       <details>
         <summary>На чём тогда зарабатывает Bereke Box?</summary>
@@ -148,8 +148,8 @@
   <div class="container doclinks">Документы: <a href="offer.html">Договор для заведений</a> · <a href="privacy.html">Политика конфиденциальности</a> · <a href="terms.html">Правила для покупателей</a></div>
 </main>
 
-<script src="config.js?v=2612051930"></script>
-<script src="store.js?v=2612051930"></script>
+<script src="config.js?v=2612052010"></script>
+<script src="store.js?v=2612052010"></script>
 <script>
   // В рабочем режиме прячем полоску «ДЕМО»
   if ((window.QALMASYN_CONFIG || {}).supabaseUrl && sessionStorage.getItem("qalmasyn_force_demo") !== "1") document.body.classList.add("is-live");
@@ -157,10 +157,15 @@
 <script>
   (function () {
     const { $, fmt } = UI;
-    const { buyerFee, minDiscount } = Store.CONFIG;
+    const { buyerFee, regularFee, minDiscount } = Store.CONFIG;
     const minPct = Math.round(minDiscount * 100);
-    $('#t-fee').textContent = `Вы ставите свою цену и получаете её целиком. Покупатель отдельно платит нам сервисный сбор ${fmt(buyerFee)} за бронь.`;
-    $('#faq-fee').textContent = `На сервисном сборе ${fmt(buyerFee)}, который покупатель платит при брони. Например, ваша цена ${fmt(1200)} — покупатель видит ${fmt(1200 + buyerFee)}: ${fmt(1200)} платит вам на кассе, ${fmt(buyerFee)} — нам. Единственное правило: для покупателя пакет должен быть дешевле обычного минимум на ${minPct}%, иначе ему неинтересно.`;
+    if (buyerFee) {
+      $('#t-fee').textContent = `Вы ставите свою цену и получаете её целиком. Покупатель отдельно платит нам сервисный сбор ${fmt(buyerFee)} за бронь.`;
+      $('#faq-fee').textContent = `На сервисном сборе ${fmt(buyerFee)}, который покупатель платит при брони. Например, ваша цена ${fmt(1200)} — покупатель видит ${fmt(1200 + buyerFee)}: ${fmt(1200)} платит вам на кассе, ${fmt(buyerFee)} — нам. Единственное правило: для покупателя пакет должен быть дешевле обычного минимум на ${minPct}%, иначе ему неинтересно.`;
+    } else {
+      $('#t-fee').textContent = `Вы ставите свою цену и получаете её целиком. На старте сервис бесплатный и для покупателей — без сервисного сбора.`;
+      $('#faq-fee').textContent = `Пока ни на чём: на старте Bereke Box бесплатный для всех. Позже покупатель будет платить небольшой сервисный сбор${regularFee ? ` (около ${fmt(regularFee)})` : ''} при брони — с вашей цены мы не возьмём ничего. Единственное правило: для покупателя пакет должен быть дешевле обычного минимум на ${minPct}%, иначе ему неинтересно.`;
+    }
 
     function calc() {
       const packs = +$('#c-packs').value, price = +$('#c-price').value, days = +$('#c-days').value;
@@ -170,7 +175,9 @@
       $('#o-days').textContent = days;
       $('#r-count').textContent = count;
       $('#r-net').textContent = fmt(count * price);
-      $('#r-buyer').textContent = `Покупатель увидит ${fmt(price + buyerFee)} за пакет (ваши ${fmt(price)} + сбор ${fmt(buyerFee)}).`;
+      $('#r-buyer').textContent = buyerFee
+        ? `Покупатель увидит ${fmt(price + buyerFee)} за пакет (ваши ${fmt(price)} + сбор ${fmt(buyerFee)}).`
+        : `Покупатель увидит ${fmt(price)} за пакет и заплатит их вам на кассе.`;
     }
     document.querySelectorAll('.calc input').forEach((i) => i.addEventListener('input', calc));
     calc();

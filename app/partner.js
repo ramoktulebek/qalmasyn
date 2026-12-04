@@ -451,7 +451,9 @@
       ? (max > 0 ? `Не больше ${fmt(max)}, чтобы скидка для покупателя была от ${Math.round(CONFIG.minDiscount * 100)}%` : 'Слишком маленькая обычная стоимость')
       : '';
     $('#of-summary').textContent = f.qty > 0 && f.price > 0 && f.oldPrice > 0
-      ? `Покупатель увидит ${fmt(Store.buyerPrice(f))} (−${discount(f)}%): ${fmt(f.price)} заплатит вам на кассе и ${fmt(CONFIG.buyerFee)} — сбор сервиса. Если разберут все, вы получите ${fmt(f.qty * f.price)}.`
+      ? (CONFIG.buyerFee
+        ? `Покупатель увидит ${fmt(Store.buyerPrice(f))} (−${discount(f)}%): ${fmt(f.price)} заплатит вам на кассе и ${fmt(CONFIG.buyerFee)} — сбор сервиса. Если разберут все, вы получите ${fmt(f.qty * f.price)}.`
+        : `Покупатель увидит ${fmt(f.price)} (−${discount(f)}%) и заплатит вам на кассе. Сервисного сбора на старте нет. Если разберут все, вы получите ${fmt(f.qty * f.price)}.`)
       : '';
   }
 
@@ -473,7 +475,7 @@
     const max = Store.maxVenuePrice(f.oldPrice);
     if (f.price > max) {
       return void (err.textContent = max > 0
-        ? `Для покупателя пакет должен быть дешевле минимум на ${Math.round(CONFIG.minDiscount * 100)}% (с учётом сбора ${fmt(CONFIG.buyerFee)}). Поставьте цену до ${fmt(max)} или увеличьте обычную стоимость.`
+        ? `Для покупателя пакет должен быть дешевле минимум на ${Math.round(CONFIG.minDiscount * 100)}% ${CONFIG.buyerFee ? ` (с учётом сбора ${fmt(CONFIG.buyerFee)})` : ''}. Поставьте цену до ${fmt(max)} или увеличьте обычную стоимость.`
         : 'Обычная стоимость слишком маленькая для пакета');
     }
     if (!f.pickupFrom || !f.pickupTo || f.pickupFrom >= f.pickupTo) return void (err.textContent = 'Время «до» должно быть позже времени «с»');
