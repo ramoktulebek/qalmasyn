@@ -1,6 +1,8 @@
 // Экран покупателя: витрина пакетов, бронь, мои брони
 (function () {
-  const { $, $$, fmt, esc, discount, plural, toast, icon, photoOf } = UI;
+  const { $, $$, fmt, esc, discount, plural, toast, icon, photoOf, typeLabel } = UI;
+  // Переводчик из lang.js берём сразу: Leaflet (карта) тоже называет себя window.L и может его затереть
+  const L = window.L;
 
   // Логотип заведения: фото, если есть, иначе эмодзи
   const logo = (v) => {
@@ -36,7 +38,7 @@
     .replace(/[а-яёәғқңөұүһі]/g, (ch) => TRANSLIT[ch] ?? ch)
     .replace(/ck|c|q/g, 'k').replace(/x/g, 'ks').replace(/w/g, 'v').replace(/ph/g, 'f').replace(/kh/g, 'h')
     .replace(/[^a-z0-9]+/g, ' ').trim();
-  const venueText = (v) => norm(`${v.name} ${v.type || ''} ${v.district || ''} ${v.address || ''}`);
+  const venueText = (v) => norm(`${v.name} ${v.type || ''} ${v.type ? typeLabel(v.type) : ''} ${v.district || ''} ${v.address || ''}`);
   const findIn = (text) => !state.search || text.includes(state.search);
   const offerText = (o) => `${norm(o.description)} ${norm(CATEGORIES[o.category]?.label)}`;
   // Заведение находится по названию, типу, адресу — или по своим пакетам («десерт» → кондитерская)
@@ -49,19 +51,20 @@
   // Категории витрины — по типу заведения (типы те же, что в анкете заведения: Store.TYPES).
   // «Другое» видно только во «Все».
   const VCATS = {
-    bakery: { label: 'Пекарни', icon: 'bakery', types: ['Пекарня'], of: 'пекарни' },
-    coffee: { label: 'Кофейни', icon: 'coffee', types: ['Кофейня'], of: 'кофейни' },
-    meals: { label: 'Готовая еда', icon: 'meals', types: ['Кафе / столовая', 'Кулинария'], of: 'кафе и кулинарии' },
-    sweets: { label: 'Десерты', icon: 'sweets', types: ['Кондитерская'], of: 'кондитерские' },
+    // ­ — мягкий перенос: длинное казахское слово переносится «Наубай-ханалар», а не налезает на соседей
+    bakery: { label: L('Пекарни', 'Наубай­ханалар'), icon: 'bakery', types: ['Пекарня'], of: L('пекарни', 'наубайханалар') },
+    coffee: { label: L('Кофейни', 'Кофе­ханалар'), icon: 'coffee', types: ['Кофейня'], of: L('кофейни', 'кофеханалар') },
+    meals: { label: L('Готовая еда', 'Дайын тағам'), icon: 'meals', types: ['Кафе / столовая', 'Кулинария'], of: L('кафе и кулинарии', 'кафелер мен аспаздық дүкендер') },
+    sweets: { label: L('Десерты', 'Десерттер'), icon: 'sweets', types: ['Кондитерская'], of: L('кондитерские', 'кондитерлік дүкендер') },
   };
   const inCat = (v, key) => key === 'all' || Boolean(v && VCATS[key]?.types.includes(v.type));
-  const CAT_LIST = [['all', 'Все', 'all'], ...Object.entries(VCATS).map(([k, c]) => [k, c.label, c.icon])];
+  const CAT_LIST = [['all', L('Все', 'Барлығы'), 'all'], ...Object.entries(VCATS).map(([k, c]) => [k, c.label, c.icon])];
   const PILLS = [
-    ['discount', 'tag', 'Скидка 60%+'],
-    ['soon', 'clock', 'Скоро выдача'],
-    ['last', 'fire', 'Последние'],
-    ['near', 'locate', 'Рядом'],
-    ['fav', 'heart', 'Избранное'],
+    ['discount', 'tag', L('Скидка 60%+', 'Жеңілдік 60%+')],
+    ['soon', 'clock', L('Скоро выдача', 'Беру жақында')],
+    ['last', 'fire', L('Последние', 'Соңғылары')],
+    ['near', 'locate', L('Рядом', 'Жақын маңда')],
+    ['fav', 'heart', L('Избранное', 'Таңдаулылар')],
   ];
 
   // ===== Время выдачи: «сейчас», «через 40 мин», «закончилась» =====
@@ -87,11 +90,11 @@
   // Маршрут в 2ГИС: «откуда» пусто — 2ГИС сам возьмёт место, где сейчас человек.
   // На телефоне с установленным 2ГИС ссылка откроется сразу в приложении.
   const routeUrl = (p) => `https://2gis.kz/aktau/directions/points/%7C${p.lng}%2C${p.lat}`;
-  const dur = (m) => (m < 60 ? `${m} мин` : `${Math.floor(m / 60)} ч${m % 60 ? ` ${m % 60} мин` : ''}`);
+  const dur = (m) => (m < 60 ? `${m} мин` : `${Math.floor(m / 60)} ${L('ч', 'сағ')}${m % 60 ? ` ${m % 60} мин` : ''}`);
   function whenChip(o, s) {
-    if (s.kind === 'now') return `<span class="ocard__when is-now"><i></i>Сейчас · до ${o.pickupTo}</span>`;
-    if (s.kind === 'ended') return '<span class="ocard__when is-ended">Выдача закончилась</span>';
-    return `<span class="ocard__when">${icon('clock')}${s.wait <= 180 ? `через ${dur(s.wait)}` : `с ${o.pickupFrom}`}</span>`;
+    if (s.kind === 'now') return `<span class="ocard__when is-now"><i></i>${L(`Сейчас · до ${o.pickupTo}`, `Қазір · ${o.pickupTo} дейін`)}</span>`;
+    if (s.kind === 'ended') return `<span class="ocard__when is-ended">${L('Выдача закончилась', 'Беру аяқталды')}</span>`;
+    return `<span class="ocard__when">${icon('clock')}${s.wait <= 180 ? L(`через ${dur(s.wait)}`, `${dur(s.wait)} кейін`) : L(`с ${o.pickupFrom}`, `${o.pickupFrom} бастап`)}</span>`;
   }
   const hh = (h) => `${String(h % 24).padStart(2, '0')}:00`;
 
@@ -113,14 +116,14 @@
   const favs = new Set((() => { try { return JSON.parse(localStorage.getItem(FAV_KEY)) || []; } catch (e) { return []; } })());
   const isFav = (id) => favs.has(String(id));
   const favHTML = (v) => `<span class="fav${isFav(v.id) ? ' is-on' : ''}" role="button" tabindex="0" data-fav="${esc(v.id)}"
-    aria-pressed="${isFav(v.id)}" aria-label="${isFav(v.id) ? 'Убрать из избранного' : 'В избранное'}: ${esc(v.name)}">${icon('heart')}</span>`;
+    aria-pressed="${isFav(v.id)}" aria-label="${isFav(v.id) ? L('Убрать из избранного', 'Таңдаулылардан алып тастау') : L('В избранное', 'Таңдаулыларға қосу')}: ${esc(v.name)}">${icon('heart')}</span>`;
 
   function toggleFav(id) {
     id = String(id);
     const on = !favs.has(id);
     on ? favs.add(id) : favs.delete(id);
     try { localStorage.setItem(FAV_KEY, JSON.stringify([...favs])); } catch (e) { /* нет места — не страшно */ }
-    toast(on ? 'Добавили в избранное ♥' : 'Убрали из избранного');
+    toast(on ? L('Добавили в избранное ♥', 'Таңдаулыларға қосылды ♥') : L('Убрали из избранного', 'Таңдаулылардан алынды'));
     renderList();
     renderMapCard();
   }
@@ -143,16 +146,20 @@
     if (!tgOn()) return '';
     const bot = Store.CONFIG.telegramBot;
     const href = bot ? `https://t.me/${encodeURIComponent(bot)}?start=${v ? `v_${v.id}` : 'all'}` : '';
-    const text = v ? `Сообщать о новых пакетах «${esc(v.name)}»` : 'Сообщать о новых пакетах всех заведений';
+    const text = v
+      ? L(`Сообщать о новых пакетах «${esc(v.name)}»`, `«${esc(v.name)}» жаңа пакеттері туралы хабарлау`)
+      : L('Сообщать о новых пакетах всех заведений', 'Барлық мекеменің жаңа пакеттері туралы хабарлау');
     return `<a class="tgbtn${wide ? ' tgbtn--wide' : ''}" ${href ? `href="${esc(href)}" target="_blank" rel="noopener"` : 'href="#" data-tg-demo'}>
       <span class="tgbtn__ico">${icon('bell')}</span>
-      <span class="tgbtn__text"><b>${text}</b><small>${v ? 'Бот напишет в Telegram, когда заведение выложит пакеты' : 'Бот напишет в Telegram — не чаще раза в день от каждого'}</small></span>
+      <span class="tgbtn__text"><b>${text}</b><small>${v
+        ? L('Бот напишет в Telegram, когда заведение выложит пакеты', 'Мекеме пакет салғанда бот Telegram-ға жазады')
+        : L('Бот напишет в Telegram — не чаще раза в день от каждого', 'Бот Telegram-ға жазады — әр мекемеден күніне бір реттен жиі емес')}</small></span>
     </a>`;
   }
   document.addEventListener('click', (e) => {
     if (!e.target.closest('[data-tg-demo]')) return;
     e.preventDefault();
-    toast('В демо Telegram не подключён — в рабочей версии откроется бот Bereke Box');
+    toast(L('В демо Telegram не подключён — в рабочей версии откроется бот Bereke Box', 'Демода Telegram қосылмаған — жұмыс нұсқасында Bereke Box боты ашылады'));
   });
 
   // ===== «Рядом»: расстояние до заведения =====
@@ -175,13 +182,13 @@
   const byDistance = (a, b) => (distKm(a)?.km ?? 1e9) - (distKm(b)?.km ?? 1e9);
 
   function locate() {
-    if (!navigator.geolocation) { toast('Телефон не даёт определить место'); setPill('near', false); return; }
-    toast('Ищем, где ты…');
+    if (!navigator.geolocation) { toast(L('Телефон не даёт определить место', 'Телефон орныңды анықтауға мүмкіндік бермейді')); setPill('near', false); return; }
+    toast(L('Ищем, где ты…', 'Қай жердесің, іздеп жатырмыз…'));
     navigator.geolocation.getCurrentPosition((pos) => {
       here = { lat: pos.coords.latitude, lng: pos.coords.longitude };
       renderList();
     }, () => {
-      toast('Не получилось определить место. Разреши доступ к геолокации');
+      toast(L('Не получилось определить место. Разреши доступ к геолокации', 'Орныңды анықтау мүмкін болмады. Геолокацияға рұқсат бер'));
       setPill('near', false);
     }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 300000 });
   }
@@ -272,34 +279,37 @@
     const venuesOpen = new Set(open.map((o) => o.venueId)).size;
     // Пусто, потому что время выдачи прошло, или потому что всё разобрали
     const ended = all.some((o) => Store.available(o) && slotOf(o, now).kind === 'ended');
-    const emptyTitle = ended ? 'Выдача на сегодня закончилась' : all.length ? 'Пакеты на сегодня разобрали' : 'Пакетов пока нет';
+    const emptyTitle = ended ? L('Выдача на сегодня закончилась', 'Бүгінгі беру аяқталды')
+      : all.length ? L('Пакеты на сегодня разобрали', 'Бүгінгі пакеттер таусылды') : L('Пакетов пока нет', 'Әзірге пакет жоқ');
 
     // Плашка на телефоне: сколько пакетов и когда ближайшая выдача
     const nowVenues = new Set(open.filter((o) => slotOf(o, now).kind === 'now').map((o) => o.venueId)).size;
     const next = open.filter((o) => slotOf(o, now).kind === 'soon').sort((a, b) => toMin(a.pickupFrom) - toMin(b.pickupFrom))[0];
     $('#today-title').textContent = total
-      ? `${total} ${plural(total, ['пакет', 'пакета', 'пакетов'])} со скидкой` : emptyTitle;
+      ? L(`${total} ${plural(total, ['пакет', 'пакета', 'пакетов'])} со скидкой`, `${total} пакет жеңілдікпен`) : emptyTitle;
     $('#today-sub').innerHTML = nowVenues
-      ? `<i class="today__dot"></i>Сейчас выдают в ${nowVenues} ${plural(nowVenues, ['заведении', 'заведениях', 'заведениях'])}`
-      : next ? `Ближайшая выдача в ${esc(next.pickupFrom)} · через ${dur(slotOf(next, now).wait)}`
+      ? `<i class="today__dot"></i>${L(`Сейчас выдают в ${nowVenues} ${plural(nowVenues, ['заведении', 'заведениях', 'заведениях'])}`, `Қазір ${nowVenues} мекемеде беріп жатыр`)}`
+      : next ? L(`Ближайшая выдача в ${esc(next.pickupFrom)} · через ${dur(slotOf(next, now).wait)}`,
+        `Жақын беру уақыты — ${esc(next.pickupFrom)} · ${dur(slotOf(next, now).wait)} кейін`)
       : tgOn() && Store.CONFIG.telegramBot
-        ? `<a class="today__tg" href="https://t.me/${encodeURIComponent(Store.CONFIG.telegramBot)}?start=all" target="_blank" rel="noopener">${icon('bell')}Сообщить в Telegram, когда появятся</a>`
-        : 'Новые пакеты появляются к вечеру — загляни завтра';
+        ? `<a class="today__tg" href="https://t.me/${encodeURIComponent(Store.CONFIG.telegramBot)}?start=all" target="_blank" rel="noopener">${icon('bell')}${L('Сообщить в Telegram, когда появятся', 'Пакеттер шыққанда Telegram-ға хабарлау')}</a>`
+        : L('Новые пакеты появляются к вечеру — загляни завтра', 'Жаңа пакеттер кешке қарай шығады — ертең кіріп көр');
 
     // Карточка «Сегодня в Актау» в баннере (компьютер); при фильтре/поиске баннер прячем — сразу результаты
     $('.hero').classList.toggle('is-off', state.category !== 'all' || Boolean(state.search) || state.pills.size > 0);
     $('#hero-num').textContent = total;
-    $('#hero-unit').textContent = `${plural(total, ['пакет', 'пакета', 'пакетов'])} со скидкой`;
+    $('#hero-unit').textContent = L(`${plural(total, ['пакет', 'пакета', 'пакетов'])} со скидкой`, 'пакет жеңілдікпен');
     $('#hero-sub').textContent = total
-      ? [`в ${venuesOpen} ${plural(venuesOpen, ['заведении', 'заведениях', 'заведениях'])}`,
-        nowVenues ? 'выдача уже идёт' : next ? `ближайшая выдача в ${next.pickupFrom}` : ''].filter(Boolean).join(' · ')
-      : `${emptyTitle}. Загляни завтра!`;
+      ? [L(`в ${venuesOpen} ${plural(venuesOpen, ['заведении', 'заведениях', 'заведениях'])}`, `${venuesOpen} мекемеде`),
+        nowVenues ? L('выдача уже идёт', 'беру басталды')
+          : next ? L(`ближайшая выдача в ${next.pickupFrom}`, `жақын беру уақыты — ${next.pickupFrom}`) : ''].filter(Boolean).join(' · ')
+      : L(`${emptyTitle}. Загляни завтра!`, `${emptyTitle}. Ертең кіріп көр!`);
 
     // Счётчики в плитках категорий (видны только на компьютере)
     $$('[data-count]').forEach((el) => {
       const key = el.dataset.count;
       const n = all.filter((o) => inCat(Store.venue(o.venueId), key)).reduce((s, o) => s + Store.available(o), 0);
-      el.textContent = n ? `${n} ${plural(n, ['пакет', 'пакета', 'пакетов'])}` : 'пока нет';
+      el.textContent = n ? L(`${n} ${plural(n, ['пакет', 'пакета', 'пакетов'])}`, `${n} пакет`) : L('пока нет', 'әзірге жоқ');
     });
 
     const list = all.filter(matches).sort((a, b) =>
@@ -307,7 +317,9 @@
       || (state.pills.has('near') && here ? byDistance(Store.venue(a.venueId), Store.venue(b.venueId)) : 0)
       || toMin(a.pickupFrom) - toMin(b.pickupFrom) || discount(b) - discount(a));
 
-    $('#list-count').textContent = list.length ? `${list.length} ${plural(list.length, ['предложение', 'предложения', 'предложений'])}` : '';
+    // «5 предложений» / «5 ұсыныс»
+    const offersN = (n) => L(`${n} ${plural(n, ['предложение', 'предложения', 'предложений'])}`, `${n} ұсыныс`);
+    $('#list-count').textContent = list.length ? offersN(list.length) : '';
     // Лента по времени: «можно забирать сейчас», дальше по часам, в конце — закончившиеся
     const groups = new Map();
     list.forEach((o) => {
@@ -318,10 +330,10 @@
     });
     const keys = [...groups.keys()].sort();
     const slotHead = (key, n) => {
-      const title = key === 'a' ? '<i class="slot__dot"></i>Можно забирать сейчас'
-        : key === 'z' ? 'Выдача на сегодня закончилась'
-        : `Выдача ${hh(+key.slice(1))}–${hh(+key.slice(1) + 1)}`;
-      return `<div class="slot${key === 'z' ? ' is-ended' : ''}" id="slot-${key}"><h3>${title}</h3><span>${n} ${plural(n, ['предложение', 'предложения', 'предложений'])}</span></div>`;
+      const title = key === 'a' ? `<i class="slot__dot"></i>${L('Можно забирать сейчас', 'Қазір алып кетуге болады')}`
+        : key === 'z' ? L('Выдача на сегодня закончилась', 'Бүгінгі беру аяқталды')
+        : `${L('Выдача', 'Беру')} ${hh(+key.slice(1))}–${hh(+key.slice(1) + 1)}`;
+      return `<div class="slot${key === 'z' ? ' is-ended' : ''}" id="slot-${key}"><h3>${title}</h3><span>${offersN(n)}</span></div>`;
     };
 
     // На компьютере пустые клетки в конце группы — подсказка, что дальше (кроме последней группы)
@@ -330,10 +342,10 @@
       const g = fillGap(groups.get(keys[i]).length);
       if (!k || !g) return '';
       const n = groups.get(k).length;
-      const what = k === 'z' ? 'закончившиеся' : `выдача с ${hh(+k.slice(1))}`;
+      const what = k === 'z' ? L('закончившиеся', 'аяқталғандар') : L(`выдача с ${hh(+k.slice(1))}`, `${hh(+k.slice(1))} бастап беру`);
       return `<button type="button" class="slot-more" style="--span:${g}" data-jump="${k}">
         <span class="slot-more__ico">${icon('clock')}</span>
-        <span><b>Дальше — ${what}</b>${n} ${plural(n, ['предложение', 'предложения', 'предложений'])} ниже ↓</span></button>`;
+        <span><b>${L('Дальше', 'Әрі қарай')} — ${what}</b>${L(`${offersN(n)} ниже ↓`, `төменде ${offersN(n)} ↓`)}</span></button>`;
     };
 
     // На компьютере пакеты идут в 3 колонки: пустое место в последнем ряду занимает подсказка
@@ -342,16 +354,18 @@
       <div class="ocard-more" style="--span:${gap}">
         <span class="ocard-more__ico">${icon('clock')}</span>
         <div>
-          <b>Новые пакеты появляются к вечеру</b>
-          <p>Заведения выкладывают остатки за 1–2 часа до закрытия. Загляни позже или посмотри, кто рядом.</p>
+          <b>${L('Новые пакеты появляются к вечеру', 'Жаңа пакеттер кешке қарай шығады')}</b>
+          <p>${L('Заведения выкладывают остатки за 1–2 часа до закрытия. Загляни позже или посмотри, кто рядом.',
+            'Мекемелер жабылуға 1–2 сағат қалғанда қалған тағамды салады. Кейінірек кіріп көр немесе жақын маңдағыларды қара.')}</p>
         </div>
-        <button type="button" class="btn btn--small" data-go-map>${icon('map')}Открыть карту</button>
+        <button type="button" class="btn btn--small" data-go-map>${icon('map')}${L('Открыть карту', 'Картаны ашу')}</button>
       </div>` : '';
     $('#offers').innerHTML = list.length
       ? keys.map((k, i) => slotHead(k, groups.get(k).length) + groups.get(k).map((o) => offerHTML(o, now)).join('') + nextHint(i)).join('') + more
       : state.pills.has('fav') && !favs.size
-        ? `<div class="empty">В избранном пока пусто.<br>Нажми ${icon('heart')} на карточке, чтобы следить за любимыми заведениями.</div>`
-        : `<div class="empty">Ничего не нашлось.<br>Попробуй другую категорию или убери фильтры.</div>`;
+        ? `<div class="empty">${L(`В избранном пока пусто.<br>Нажми ${icon('heart')} на карточке, чтобы следить за любимыми заведениями.`,
+          `Таңдаулыларда әзірге ештеңе жоқ.<br>Сүйікті мекемелеріңді бақылау үшін карточкадағы ${icon('heart')} белгісін бас.`)}</div>`
+        : `<div class="empty">${L('Ничего не нашлось.<br>Попробуй другую категорию или убери фильтры.', 'Ештеңе табылмады.<br>Басқа санатты таңдап көр немесе сүзгілерді алып таста.')}</div>`;
 
     renderPartners();
   }
@@ -361,7 +375,7 @@
     const cat = CATEGORIES[o.category];
     const left = Store.available(o);
     const s = slotOf(o, now);
-    const leftLabel = !left ? 'Разобрали' : left <= 2 ? `Осталось ${left}` : `${left} шт.`;
+    const leftLabel = !left ? L('Разобрали', 'Таусылды') : left <= 2 ? L(`Осталось ${left}`, `${left} қалды`) : L(`${left} шт.`, `${left} дана`);
     return `
       <button class="ocard${left && s.kind !== 'ended' ? '' : ' is-soldout'}" data-offer="${o.id}">
         <span class="ocard__img ocard__img--${o.category}">
@@ -379,8 +393,8 @@
             <span class="ocard__vname">${esc(v.name)}</span>
             ${v.rating ? `<span class="ocard__rating">${icon('star')}${v.rating}</span>` : ''}
           </span>
-          <span class="ocard__title">Сюрприз-пакет · ${cat.label}</span>
-          <span class="ocard__meta">${icon('clock')}Сегодня ${o.pickupFrom}–${o.pickupTo} · ${distLabel(v) || esc(v.district)}</span>
+          <span class="ocard__title">${L('Сюрприз-пакет', 'Тосынсый-пакет')} · ${cat.label}</span>
+          <span class="ocard__meta">${icon('clock')}${L('Сегодня', 'Бүгін')} ${o.pickupFrom}–${o.pickupTo} · ${distLabel(v) || esc(v.district)}</span>
           <span class="ocard__price">${fmt(Store.buyerPrice(o))} <s>${fmt(o.oldPrice)}</s><span class="ocard__qty${left && left <= 2 ? ' is-hot' : ''}">${leftLabel}</span></span>
         </span>
       </button>`;
@@ -397,17 +411,17 @@
   function venueItemHTML(v, clickable = true) {
     const { left, slot } = venueStats(v);
     const tag = clickable ? 'button' : 'div';
-    const meta = [v.type, v.address, distLabel(v)].filter(Boolean).map(esc).join(' · ');
+    const meta = [v.type && typeLabel(v.type), v.address, distLabel(v)].filter(Boolean).map(esc).join(' · ');
     return `
       <${tag} class="vitem${left ? '' : ' is-empty'}"${clickable ? ` type="button" data-venue="${esc(v.name)}"` : ''}>
         <span class="vitem__logo">${logo(v)}</span>
         <span class="vitem__body">
           <span class="vitem__name">${esc(v.name)}</span>
           <span class="vitem__meta">${meta}</span>
-          <span class="vitem__meta">${slot ? `${icon('clock')}сегодня ${slot}` : 'сегодня без пакетов'}</span>
+          <span class="vitem__meta">${slot ? `${icon('clock')}${L('сегодня', 'бүгін')} ${slot}` : L('сегодня без пакетов', 'бүгін пакет жоқ')}</span>
         </span>
         ${favHTML(v)}
-        <span class="vitem__side"><b>${left}</b><small>${plural(left, ['пакет', 'пакета', 'пакетов'])}</small></span>
+        <span class="vitem__side"><b>${left}</b><small>${L(plural(left, ['пакет', 'пакета', 'пакетов']), 'пакет')}</small></span>
       </${tag}>`;
   }
 
@@ -423,12 +437,12 @@
       const n = Store.venues().filter((v) => inCat(v, key)).length;
       return `<button type="button" class="chip${key === state.category ? ' is-active' : ''}" data-cat="${key}">${label}<small>${n}</small></button>`;
     }).join('') + `<span class="vchips__sep" aria-hidden="true"></span>`
-      + [['near', 'locate', 'Рядом'], ['fav', 'heart', `Избранные<small>${favs.size}</small>`]].map(([key, ic, label]) =>
+      + [['near', 'locate', L('Рядом', 'Жақын маңда')], ['fav', 'heart', `${L('Избранные', 'Таңдаулылар')}<small>${favs.size}</small>`]].map(([key, ic, label]) =>
         `<button type="button" class="chip chip--line${state.pills.has(key) ? ' is-active' : ''}" data-pill="${key}" aria-pressed="${state.pills.has(key)}">${icon(ic)}${label}</button>`).join('');
 
     const venues = venuesOf(state.category);
     $('#venues-count').textContent = venues.length
-      ? `Сейчас: ${venues.length} ${plural(venues.length, ['заведение', 'заведения', 'заведений'])}.` : '';
+      ? L(`Сейчас: ${venues.length} ${plural(venues.length, ['заведение', 'заведения', 'заведений'])}.`, `Қазір: ${venues.length} мекеме.`) : '';
     $('#partners').innerHTML = venueListHTML(venues);
     $('#tg-all').innerHTML = tgHTML(null, { wide: true });
 
@@ -439,18 +453,18 @@
       <button type="button" class="pcircle${s.left ? ' has-offers' : ''}" data-venue="${esc(v.name)}">
         <span class="pcircle__logo">${logo(v)}</span>
         <b>${esc(v.name)}</b>
-        <small>${s.slot ? `сегодня ${s.slot}` : 'сегодня без пакетов'}</small>
+        <small>${s.slot ? `${L('сегодня', 'бүгін')} ${s.slot}` : L('сегодня без пакетов', 'бүгін пакет жоқ')}</small>
       </button>`).join('');
     const nv = Store.venues().length;
     $('#fact-venues').textContent = nv;
-    $('#fact-venues-l').textContent = `${plural(nv, ['заведение-партнёр', 'заведения-партнёра', 'заведений-партнёров'])} в Актау`;
+    $('#fact-venues-l').textContent = L(`${plural(nv, ['заведение-партнёр', 'заведения-партнёра', 'заведений-партнёров'])} в Актау`, 'Ақтаудағы серіктес мекеме');
 
     // Под пакетами — заведения выбранной категории («Заведения: кофейни»)
     const picked = state.category !== 'all';
     $('#cat-venues-head').hidden = !picked;
     $('#cat-venues').hidden = !picked;
     if (picked) {
-      $('#cat-venues-title').textContent = `Заведения: ${VCATS[state.category].of}`;
+      $('#cat-venues-title').textContent = `${L('Заведения', 'Мекемелер')}: ${VCATS[state.category].of}`;
       $('#cat-venues').innerHTML = venueListHTML(venuesOf(state.category));
     }
   }
@@ -461,15 +475,15 @@
     const join = gap ? `
       <a class="vitem-more" href="partner.html" style="--span:${gap}">
         <span class="vitem-more__ico">${icon('bag')}</span>
-        <span><b>Здесь может быть ваше заведение</b>Продавайте остатки дня вместо того, чтобы выбрасывать. Подключение бесплатно.</span>
-        <span class="vitem-more__go">Подключиться →</span>
+        <span><b>${L('Здесь может быть ваше заведение', 'Мұнда сіздің мекемеңіз болуы мүмкін')}</b>${L('Продавайте остатки дня вместо того, чтобы выбрасывать. Подключение бесплатно.', 'Күннің қалған тағамын лақтырмай, сатыңыз. Қосылу тегін.')}</span>
+        <span class="vitem-more__go">${L('Подключиться →', 'Қосылу →')}</span>
       </a>` : '';
     return venues.length
       ? venues.map((v) => venueItemHTML(v)).join('') + join
-      : state.search ? '<div class="empty">Такого заведения пока нет.<br>Проверь название или очисти поиск.</div>'
-      : state.pills.has('fav') ? `<div class="empty">Здесь будут избранные заведения.<br>Нажми ${icon('heart')} на заведении, чтобы добавить.</div>`
-      : state.category !== 'all' ? '<div class="empty">Заведений этого типа пока нет.</div>'
-      : '<div class="empty">Скоро здесь появятся заведения.</div>';
+      : state.search ? `<div class="empty">${L('Такого заведения пока нет.<br>Проверь название или очисти поиск.', 'Әзірге мұндай мекеме жоқ.<br>Атауын тексер немесе іздеуді тазала.')}</div>`
+      : state.pills.has('fav') ? `<div class="empty">${L(`Здесь будут избранные заведения.<br>Нажми ${icon('heart')} на заведении, чтобы добавить.`, `Мұнда таңдаулы мекемелер болады.<br>Қосу үшін мекемедегі ${icon('heart')} белгісін бас.`)}</div>`
+      : state.category !== 'all' ? `<div class="empty">${L('Заведений этого типа пока нет.', 'Бұл түрдегі мекемелер әзірге жоқ.')}</div>`
+      : `<div class="empty">${L('Скоро здесь появятся заведения.', 'Жақында мұнда мекемелер пайда болады.')}</div>`;
   }
 
   // Нажали на заведение — показываем его пакеты на витрине
@@ -505,47 +519,48 @@
     const canBook = left && slot.kind !== 'ended';
 
     sheetBody.innerHTML = `
-      <button class="sheet__close" type="button" data-close aria-label="Закрыть">×</button>
+      <button class="sheet__close" type="button" data-close aria-label="${L('Закрыть', 'Жабу')}">×</button>
       <div class="sheet__hero ocard__img--${o.category}">${photoOf(o, v)
         ? `<img src="${esc(photoOf(o, v))}" alt="">` : bagArt(o)}</div>
       <div>
         <h2>${esc(v.name)}</h2>
-        <p class="hint">${esc(v.type)} · ${esc(v.district)}${v.rating ? ` · ★ ${v.rating}` : ''}</p>
+        <p class="hint">${esc(typeLabel(v.type))} · ${esc(v.district)}${v.rating ? ` · ★ ${v.rating}` : ''}</p>
       </div>
       <div class="bigprice">${fmt(Store.buyerPrice(o))} <s>${fmt(o.oldPrice)}</s> <span class="pill pill--warn">−${discount(o)}%</span></div>
       <div class="kv">
-        <div><span>Что внутри</span><b>${cat.label}${o.description ? ': ' + esc(o.description) : ''}</b></div>
-        <div><span>Забрать</span><b>сегодня ${o.pickupFrom}–${o.pickupTo}${slot.kind === 'now' ? ' · уже можно' : slot.kind === 'soon' && slot.wait <= 180 ? ` · через ${dur(slot.wait)}` : ''}</b></div>
-        <div><span>Адрес</span><b>${esc(v.address)}</b></div>
-        <div><span>Осталось</span><b>${left} из ${o.qty}</b></div>
+        <div><span>${L('Что внутри', 'Ішінде не бар')}</span><b>${cat.label}${o.description ? ': ' + esc(o.description) : ''}</b></div>
+        <div><span>${L('Забрать', 'Алып кету')}</span><b>${L('сегодня', 'бүгін')} ${o.pickupFrom}–${o.pickupTo}${slot.kind === 'now' ? L(' · уже можно', ' · қазір болады') : slot.kind === 'soon' && slot.wait <= 180 ? L(` · через ${dur(slot.wait)}`, ` · ${dur(slot.wait)} кейін`) : ''}</b></div>
+        <div><span>${L('Адрес', 'Мекенжай')}</span><b>${esc(v.address)}</b></div>
+        <div><span>${L('Осталось', 'Қалды')}</span><b>${L(`${left} из ${o.qty}`, `${o.qty} ішінен ${left}`)}</b></div>
       </div>
       <div class="kv">
-        <div><span>Сбор сервиса</span><b>${feeHTML(Store.CONFIG.buyerFee)}</b></div>
-        <div><span>На кассе, Kaspi QR</span><b>${fmt(o.price)}</b></div>
+        <div><span>${L('Сбор сервиса', 'Сервистік алым')}</span><b>${feeHTML(Store.CONFIG.buyerFee)}</b></div>
+        <div><span>${L('На кассе, Kaspi QR', 'Кассада, Kaspi QR')}</span><b>${fmt(o.price)}</b></div>
       </div>
-      <p class="hint">Точный состав — сюрприз: заведение соберёт то, что осталось к вечеру.</p>
+      <p class="hint">${L('Точный состав — сюрприз: заведение соберёт то, что осталось к вечеру.', 'Нақты құрамы — тосынсый: мекеме кешке қарай қалған тағамнан жинайды.')}</p>
       ${!canBook ? tgHTML(v) : ''}
       ${canBook ? `
         <form class="form" id="book-form" novalidate>
           <div class="row">
             <div class="field">
-              <label for="bk-name">Имя</label>
+              <label for="bk-name">${L('Имя', 'Атың')}</label>
               <input id="bk-name" name="name" required autocomplete="given-name" value="${esc(p.name)}">
             </div>
             <div class="field">
-              <label for="bk-phone">Телефон</label>
+              <label for="bk-phone">${L('Телефон', 'Телефон')}</label>
               <input id="bk-phone" name="phone" type="tel" required autocomplete="tel" placeholder="+7 701 123 45 67" value="${esc(p.phone)}">
             </div>
           </div>
           <label class="consent">
             <input type="checkbox" id="bk-consent" ${p.consent ? 'checked' : ''}>
-            <span>Согласен с <a href="terms.html" target="_blank">правилами</a> и <a href="privacy.html" target="_blank">обработкой данных</a>: имя и телефон передаются заведению для выдачи пакета</span>
+            <span>${L('Согласен с <a href="terms.html" target="_blank">правилами</a> и <a href="privacy.html" target="_blank">обработкой данных</a>: имя и телефон передаются заведению для выдачи пакета',
+              '<a href="terms.html" target="_blank">Ережелермен</a> және <a href="privacy.html" target="_blank">деректерді өңдеумен</a> келісемін: пакетті беру үшін атың мен телефоның мекемеге беріледі')}</span>
           </label>
           <p class="error-text" id="bk-error"></p>
           <button class="btn btn--block" type="submit">${bookLabel()}</button>
-          ${Store.mode === 'demo' ? '<p class="hint center">Демо: деньги не списываются</p>' : ''}
+          ${Store.mode === 'demo' ? `<p class="hint center">${L('Демо: деньги не списываются', 'Демо: ақша алынбайды')}</p>` : ''}
         </form>
-        ${tgHTML(v)}` : `<button class="btn btn--block" disabled>${left ? 'Выдача на сегодня закончилась' : 'Все пакеты разобрали'}</button>`}
+        ${tgHTML(v)}` : `<button class="btn btn--block" disabled>${left ? L('Выдача на сегодня закончилась', 'Бүгінгі беру аяқталды') : L('Все пакеты разобрали', 'Барлық пакет таусылды')}</button>`}
     `;
 
     const form = $('#book-form', sheetBody);
@@ -554,23 +569,25 @@
   }
 
   const BOOK_ERRORS = {
-    sold_out: 'Пока ты заполнял форму, пакеты закончились 😔',
-    limit: 'На один номер можно держать не больше 3 броней в день',
-    blocked: 'С этого номера бронь закрыта: 2 раза пакет забронировали, но не забрали. Если это ошибка — напиши нам',
-    bad_phone: 'Проверь номер телефона',
-    bad_name: 'Проверь имя',
-    not_found: 'Этот пакет уже снят с продажи',
-    network: 'Нет связи с сервером. Проверь интернет и попробуй ещё раз',
+    sold_out: L('Пока ты заполнял форму, пакеты закончились 😔', 'Сен форманы толтырып жатқанда пакеттер таусылып қалды 😔'),
+    limit: L('На один номер можно держать не больше 3 броней в день', 'Бір нөмірге күніне 3 броньнан артық ұстауға болмайды'),
+    blocked: L('С этого номера бронь закрыта: 2 раза пакет забронировали, но не забрали. Если это ошибка — напиши нам',
+      'Бұл нөмірден брондау жабық: пакет 2 рет брондалып, алынбай қалды. Егер бұл қате болса — бізге жаз'),
+    bad_phone: L('Проверь номер телефона', 'Телефон нөмірін тексер'),
+    bad_name: L('Проверь имя', 'Атыңды тексер'),
+    not_found: L('Этот пакет уже снят с продажи', 'Бұл пакет сатылымнан алынып тасталды'),
+    network: L('Нет связи с сервером. Проверь интернет и попробуй ещё раз', 'Сервермен байланыс жоқ. Интернетті тексеріп, қайта көр'),
   };
 
   // Пока онлайн-оплаты нет, в рабочем режиме не пишем «200 ₸ сейчас»
-  const bookLabel = () => Store.mode === 'demo' && Store.CONFIG.buyerFee > 0 ? `Забронировать — ${fmt(Store.CONFIG.buyerFee)} сейчас` : 'Забронировать';
+  const bookLabel = () => Store.mode === 'demo' && Store.CONFIG.buyerFee > 0
+    ? L(`Забронировать — ${fmt(Store.CONFIG.buyerFee)} сейчас`, `Брондау — қазір ${fmt(Store.CONFIG.buyerFee)}`) : L('Забронировать', 'Брондау');
 
   // Сбор сервиса: на старте 0 ₸ — показываем обычный сбор зачёркнутым
   function feeHTML(fee, paid = false) {
     const regular = Store.CONFIG.regularFee;
-    if (!fee) return `${regular ? `<s>${fmt(regular)}</s> ` : ''}${fmt(0)} — на старте бесплатно`;
-    return `${fmt(fee)}${paid && Store.mode === 'demo' ? ' — оплачен' : ''}`;
+    if (!fee) return `${regular ? `<s>${fmt(regular)}</s> ` : ''}${fmt(0)}${L(' — на старте бесплатно', ' — бастапқыда тегін')}`;
+    return `${fmt(fee)}${paid && Store.mode === 'demo' ? L(' — оплачен', ' — төленді') : ''}`;
   }
 
   async function submitBooking(offerId, form) {
@@ -579,19 +596,19 @@
     const name = nameInput.value.trim();
     const phone = Store.normalizePhone(phoneInput.value);
     const error = $('#bk-error', form);
-    if (!name) { error.textContent = 'Напиши имя — по нему тебя узнают на кассе'; nameInput.focus(); return; }
-    if (!phone) { error.textContent = 'Проверь номер телефона: нужно 11 цифр, например +7 701 123 45 67'; phoneInput.focus(); return; }
-    if (!$('#bk-consent', form).checked) { error.textContent = 'Отметь согласие — без телефона заведение не сможет выдать пакет'; return; }
+    if (!name) { error.textContent = L('Напиши имя — по нему тебя узнают на кассе', 'Атыңды жаз — кассада сені сол арқылы таниды'); nameInput.focus(); return; }
+    if (!phone) { error.textContent = L('Проверь номер телефона: нужно 11 цифр, например +7 701 123 45 67', 'Телефон нөмірін тексер: 11 цифр керек, мысалы +7 701 123 45 67'); phoneInput.focus(); return; }
+    if (!$('#bk-consent', form).checked) { error.textContent = L('Отметь согласие — без телефона заведение не сможет выдать пакет', 'Келісіміңді белгіле — телефонсыз мекеме пакетті бере алмайды'); return; }
 
     const btn = $('[type=submit]', form);
     btn.disabled = true;
-    btn.textContent = 'Бронируем…';
+    btn.textContent = L('Бронируем…', 'Брондап жатырмыз…');
     try {
       const b = await Store.book(offerId, { name, phone });
       Store.saveProfile({ name, phone, consent: true });
       showBooked(b);
     } catch (err) {
-      error.textContent = BOOK_ERRORS[err.message] || 'Не получилось забронировать. Попробуй ещё раз';
+      error.textContent = BOOK_ERRORS[err.message] || L('Не получилось забронировать. Попробуй ещё раз', 'Брондау мүмкін болмады. Қайта көр');
       btn.disabled = false;
       btn.textContent = bookLabel();
       renderList();
@@ -602,21 +619,21 @@
     const o = Store.offer(b.offerId);
     const v = Store.venue(b.venueId);
     sheetBody.innerHTML = `
-      <button class="sheet__close" type="button" data-close aria-label="Закрыть">×</button>
+      <button class="sheet__close" type="button" data-close aria-label="${L('Закрыть', 'Жабу')}">×</button>
       <div class="center">
         <div class="big-emoji">✅</div>
-        <h2 style="padding:0">Пакет забронирован</h2>
-        <p class="hint">Покажи этот код на кассе</p>
+        <h2 style="padding:0">${L('Пакет забронирован', 'Пакет брондалды')}</h2>
+        <p class="hint">${L('Покажи этот код на кассе', 'Осы кодты кассада көрсет')}</p>
       </div>
       <div class="code">${b.code}</div>
       <div class="kv">
-        <div><span>Где</span><b>${esc(v.name)}, ${esc(v.address)}</b></div>
-        <div><span>Когда</span><b>сегодня ${o.pickupFrom}–${o.pickupTo}</b></div>
-        <div><span>Сбор сервиса</span><b>${feeHTML(b.fee, true)}</b></div>
-        <div><span>На кассе</span><b>${fmt(o.price)} по Kaspi QR</b></div>
+        <div><span>${L('Где', 'Қайда')}</span><b>${esc(v.name)}, ${esc(v.address)}</b></div>
+        <div><span>${L('Когда', 'Қашан')}</span><b>${L('сегодня', 'бүгін')} ${o.pickupFrom}–${o.pickupTo}</b></div>
+        <div><span>${L('Сбор сервиса', 'Сервистік алым')}</span><b>${feeHTML(b.fee, true)}</b></div>
+        <div><span>${L('На кассе', 'Кассада')}</span><b>${fmt(o.price)} ${L('по Kaspi QR', 'Kaspi QR арқылы')}</b></div>
       </div>
-      <button class="btn btn--block" type="button" data-close>Готово</button>
-      <button class="btn btn--light btn--block" type="button" data-go-my>Мои брони</button>
+      <button class="btn btn--block" type="button" data-close>${L('Готово', 'Дайын')}</button>
+      <button class="btn btn--light btn--block" type="button" data-go-my>${L('Мои брони', 'Менің броньдарым')}</button>
     `;
   }
 
@@ -629,10 +646,10 @@
 
   // ===== Мои брони =====
   const STATUS = {
-    booked: ['Ждёт выдачи', 'pill--warn'],
-    picked: ['Получен', 'pill--done'],
-    no_show: ['Не забран', 'pill--muted'],
-    cancelled: ['Отменена', 'pill--muted'],
+    booked: [L('Ждёт выдачи', 'Беруді күтуде'), 'pill--warn'],
+    picked: [L('Получен', 'Алынды'), 'pill--done'],
+    no_show: [L('Не забран', 'Алынбады'), 'pill--muted'],
+    cancelled: [L('Отменена', 'Бас тартылды'), 'pill--muted'],
   };
 
   function renderMy() {
@@ -645,31 +662,31 @@
 
     $('#my-list').innerHTML = mine.length ? mine.map((b) => {
       const o = b.offer || Store.offer(b.offerId);   // в рабочем режиме бронь несёт снимок пакета
-      const v = b.venue || Store.venue(b.venueId) || { name: 'Заведение', address: '' };
+      const v = b.venue || Store.venue(b.venueId) || { name: L('Заведение', 'Мекеме'), address: '' };
       const [label, cls] = STATUS[b.status] || [b.status, 'pill--muted'];
       return `
-        <div class="ticket${b.status === 'booked' ? '' : ' is-past'}" data-my="${b.id}" role="button" tabindex="0" aria-label="Подробнее о брони ${b.code}">
+        <div class="ticket${b.status === 'booked' ? '' : ' is-past'}" data-my="${b.id}" role="button" tabindex="0" aria-label="${L(`Подробнее о брони ${b.code}`, `Бронь ${b.code}: толығырақ`)}">
           <div class="ticket__top">
             <span class="ticket__code">${b.code}</span>
             <span class="pill ${cls}">${label}</span>
           </div>
           <div class="rowitem__title">${esc(v.name)}</div>
-          <div class="rowitem__meta">${o ? `Сегодня ${o.pickupFrom}–${o.pickupTo} · ` : ''}${esc(v.address)}</div>
-          ${o ? `<div class="rowitem__meta">${CATEGORIES[o.category].label} · ${fmt(o.price)}${b.status === 'booked' ? ' — оплатить на кассе' : ''}</div>` : ''}
+          <div class="rowitem__meta">${o ? `${L('Сегодня', 'Бүгін')} ${o.pickupFrom}–${o.pickupTo} · ` : ''}${esc(v.address)}</div>
+          ${o ? `<div class="rowitem__meta">${CATEGORIES[o.category].label} · ${fmt(o.price)}${b.status === 'booked' ? L(' — оплатить на кассе', ' — кассада төлеу') : ''}</div>` : ''}
           <div class="ticket__foot">
-            ${b.status === 'booked' ? `<button class="btn btn--danger btn--tiny" data-cancel="${b.id}">Отменить бронь</button>` : '<span></span>'}
-            <span class="ticket__more">Подробнее ${icon('arrow')}</span>
+            ${b.status === 'booked' ? `<button class="btn btn--danger btn--tiny" data-cancel="${b.id}">${L('Отменить бронь', 'Броньды болдырмау')}</button>` : '<span></span>'}
+            <span class="ticket__more">${L('Подробнее', 'Толығырақ')} ${icon('arrow')}</span>
           </div>
         </div>`;
-    }).join('') : '<div class="empty">Пока нет броней.<br>Выбери пакет на вкладке «Пакеты».</div>';
+    }).join('') : `<div class="empty">${L('Пока нет броней.<br>Выбери пакет на вкладке «Пакеты».', 'Әзірге бронь жоқ.<br>«Пакеттер» қойындысынан пакет таңда.')}</div>`;
   }
 
   function cancelBooking(btn) {
-    if (!confirm('Отменить бронь? Пакет достанется другому человеку.')) return;
+    if (!confirm(L('Отменить бронь? Пакет достанется другому человеку.', 'Броньды болдырмайсың ба? Пакет басқа адамға беріледі.'))) return;
     btn.disabled = true;
     Store.cancel(btn.dataset.cancel)
-      .then(() => { toast('Бронь отменена'); if (sheet.open && myOpen === btn.dataset.cancel) openMyBooking(myOpen); })
-      .catch(() => { btn.disabled = false; toast('Не получилось отменить. Проверь интернет'); });
+      .then(() => { toast(L('Бронь отменена', 'Броньдан бас тартылды')); if (sheet.open && myOpen === btn.dataset.cancel) openMyBooking(myOpen); })
+      .catch(() => { btn.disabled = false; toast(L('Не получилось отменить. Проверь интернет', 'Болдырмау мүмкін болмады. Интернетті тексер')); });
   }
 
   $('#my-list').addEventListener('click', (e) => {
@@ -692,14 +709,17 @@
 
   // Что сейчас с бронью — одной фразой
   function myStatusNote(b, o) {
-    if (b.status === 'picked') return ['done', `Пакет получен${b.pickedAt ? ` в ${clock(b.pickedAt)}` : ''}. Приятного аппетита!`];
-    if (b.status === 'cancelled') return ['muted', 'Ты отменил эту бронь. Пакет достался другому человеку.'];
-    if (b.status === 'no_show') return ['bad', 'Заведение отметило, что ты не пришёл за пакетом. После 2 таких отметок за 60 дней бронировать с этого номера будет нельзя.'];
-    if (!o) return ['warn', 'Покажи код на кассе заведения.'];
+    if (b.status === 'picked') return ['done', L(`Пакет получен${b.pickedAt ? ` в ${clock(b.pickedAt)}` : ''}. Приятного аппетита!`, `Пакет алынды${b.pickedAt ? ` (${clock(b.pickedAt)})` : ''}. Ас болсын!`)];
+    if (b.status === 'cancelled') return ['muted', L('Ты отменил эту бронь. Пакет достался другому человеку.', 'Сен бұл броньдан бас тарттың. Пакет басқа адамға берілді.')];
+    if (b.status === 'no_show') return ['bad', L('Заведение отметило, что ты не пришёл за пакетом. После 2 таких отметок за 60 дней бронировать с этого номера будет нельзя.',
+      'Мекеме сенің пакетке келмегеніңді белгіледі. 60 күн ішінде осындай 2 белгіден кейін бұл нөмірден брондауға болмайды.')];
+    if (!o) return ['warn', L('Покажи код на кассе заведения.', 'Кодты мекеменің кассасында көрсет.')];
     const sl = slotOf(o);
-    if (sl.kind === 'now') return ['ok', `Можно забирать прямо сейчас — до ${o.pickupTo} (осталось ${dur(sl.left)}).`];
-    if (sl.kind === 'soon') return ['warn', `Выдача начнётся в ${o.pickupFrom}${sl.wait <= 180 ? ` — через ${dur(sl.wait)}` : ''}. Приходи к этому времени.`];
-    return ['bad', `Время выдачи закончилось в ${o.pickupTo}. Если не успел — сразу зайди в заведение, но пакет могут уже не сохранить.`];
+    if (sl.kind === 'now') return ['ok', L(`Можно забирать прямо сейчас — до ${o.pickupTo} (осталось ${dur(sl.left)}).`, `Дәл қазір алып кетуге болады — ${o.pickupTo} дейін (${dur(sl.left)} қалды).`)];
+    if (sl.kind === 'soon') return ['warn', L(`Выдача начнётся в ${o.pickupFrom}${sl.wait <= 180 ? ` — через ${dur(sl.wait)}` : ''}. Приходи к этому времени.`,
+      `Беру уақыты — ${o.pickupFrom}${sl.wait <= 180 ? `, ${dur(sl.wait)} кейін басталады` : ''}. Осы уақытқа кел.`)];
+    return ['bad', L(`Время выдачи закончилось в ${o.pickupTo}. Если не успел — сразу зайди в заведение, но пакет могут уже не сохранить.`,
+      `Беру уақыты аяқталды (${o.pickupTo} дейін еді). Үлгермесең — мекемеге бірден бар, бірақ пакет сақталмауы мүмкін.`)];
   }
 
   function openMyBooking(id) {
@@ -708,22 +728,22 @@
     myOpen = id;
     const live = Store.offer(b.offerId);
     const o = b.offer || live;                       // снимок пакета на момент брони
-    const v = Store.venue(b.venueId) || b.venue || { name: 'Заведение', address: '' };
+    const v = Store.venue(b.venueId) || b.venue || { name: L('Заведение', 'Мекеме'), address: '' };
     const cat = o && CATEGORIES[o.category];
     const desc = (live && live.description) || (o && o.description) || '';
     const [label, cls] = STATUS[b.status] || [b.status, 'pill--muted'];
     const [tone, note] = myStatusNote(b, o);
     const p = v.id ? Maps.pointOf(v) : null;
     const route = p && !p.approx
-      ? `<a class="btn btn--light btn--block" target="_blank" rel="noopener" href="${routeUrl(p)}">${icon('arrow')}Как добраться в 2ГИС</a>` : '';
+      ? `<a class="btn btn--light btn--block" target="_blank" rel="noopener" href="${routeUrl(p)}">${icon('arrow')}${L('Как добраться в 2ГИС', '2ГИС-те жол табу')}</a>` : '';
     const saved = o && o.oldPrice ? Math.max(0, o.oldPrice - o.price - (b.fee || 0)) : 0;
     const active = b.status === 'booked';
 
     sheetBody.innerHTML = `
-      <button class="sheet__close" type="button" data-close aria-label="Закрыть">×</button>
+      <button class="sheet__close" type="button" data-close aria-label="${L('Закрыть', 'Жабу')}">×</button>
       <div class="mybk__head">
         <div>
-          <p class="hint">Бронь от ${clock(b.createdAt)}</p>
+          <p class="hint">${L(`Бронь от ${clock(b.createdAt)}`, `Бронь уақыты: ${clock(b.createdAt)}`)}</p>
           <h2 style="padding:0">${esc(v.name)}</h2>
         </div>
         <span class="pill ${cls}">${label}</span>
@@ -731,26 +751,28 @@
       <div class="code${active ? '' : ' code--past'}">${b.code}</div>
       <p class="mybk__note mybk__note--${tone}">${note}</p>
       <div class="kv">
-        <div><span>Когда</span><b>сегодня ${o ? `${o.pickupFrom}–${o.pickupTo}` : '—'}</b></div>
-        <div><span>Адрес</span><b>${esc(v.address || '—')}</b></div>
-        ${cat ? `<div><span>Что внутри</span><b>${cat.emoji} ${cat.label}${desc ? ': ' + esc(desc) : ''}</b></div>` : ''}
-        ${b.name ? `<div><span>На имя</span><b>${esc(b.name)}${b.phone ? `, ${esc(b.phone)}` : ''}</b></div>` : ''}
+        <div><span>${L('Когда', 'Қашан')}</span><b>${L('сегодня', 'бүгін')} ${o ? `${o.pickupFrom}–${o.pickupTo}` : '—'}</b></div>
+        <div><span>${L('Адрес', 'Мекенжай')}</span><b>${esc(v.address || '—')}</b></div>
+        ${cat ? `<div><span>${L('Что внутри', 'Ішінде не бар')}</span><b>${cat.emoji} ${cat.label}${desc ? ': ' + esc(desc) : ''}</b></div>` : ''}
+        ${b.name ? `<div><span>${L('На имя', 'Кімнің атына')}</span><b>${esc(b.name)}${b.phone ? `, ${esc(b.phone)}` : ''}</b></div>` : ''}
       </div>
       ${o ? `<div class="kv">
-        <div><span>${active ? 'Оплатить на кассе' : 'Цена пакета'}</span><b>${fmt(o.price)}${active ? ' по Kaspi QR' : ''}</b></div>
-        <div><span>Сбор сервиса</span><b>${feeHTML(b.fee || 0, true)}</b></div>
-        ${o.oldPrice ? `<div><span>Обычная цена</span><b><s>${fmt(o.oldPrice)}</s></b></div>` : ''}
-        ${saved ? `<div><span>Твоя экономия</span><b class="mybk__save">${fmt(saved)}</b></div>` : ''}
+        <div><span>${active ? L('Оплатить на кассе', 'Кассада төлеу') : L('Цена пакета', 'Пакет бағасы')}</span><b>${fmt(o.price)}${active ? L(' по Kaspi QR', ' Kaspi QR арқылы') : ''}</b></div>
+        <div><span>${L('Сбор сервиса', 'Сервистік алым')}</span><b>${feeHTML(b.fee || 0, true)}</b></div>
+        ${o.oldPrice ? `<div><span>${L('Обычная цена', 'Әдеттегі баға')}</span><b><s>${fmt(o.oldPrice)}</s></b></div>` : ''}
+        ${saved ? `<div><span>${L('Твоя экономия', 'Сенің үнемің')}</span><b class="mybk__save">${fmt(saved)}</b></div>` : ''}
       </div>` : ''}
       ${active ? `<ol class="mybk__steps">
-        <li>Приходи в заведение ${o ? `с ${o.pickupFrom} до ${o.pickupTo}` : 'в указанное время'}.</li>
-        <li>Покажи на кассе код <b>${b.code}</b> или назови его.</li>
-        <li>Оплати пакет по Kaspi QR заведения и забирай.</li>
+        <li>${L(`Приходи в заведение ${o ? `с ${o.pickupFrom} до ${o.pickupTo}` : 'в указанное время'}.`,
+          `Мекемеге ${o ? `${o.pickupFrom}–${o.pickupTo} аралығында` : 'көрсетілген уақытта'} кел.`)}</li>
+        <li>${L(`Покажи на кассе код <b>${b.code}</b> или назови его.`, `Кассада <b>${b.code}</b> кодын көрсет немесе айт.`)}</li>
+        <li>${L('Оплати пакет по Kaspi QR заведения и забирай.', 'Пакетті мекеменің Kaspi QR арқылы төлеп, алып кет.')}</li>
       </ol>
-      <p class="hint">Состав — сюрприз: при аллергии спроси на кассе до оплаты. Не успеваешь — отмени бронь, отмена неявкой не считается.</p>` : ''}
+      <p class="hint">${L('Состав — сюрприз: при аллергии спроси на кассе до оплаты. Не успеваешь — отмени бронь, отмена неявкой не считается.',
+        'Құрамы — тосынсый: аллергияң болса, төлемес бұрын кассадан сұра. Үлгермесең — броньды болдырма, бас тарту келмеу болып саналмайды.')}</p>` : ''}
       ${route}
-      ${active ? `<button class="btn btn--danger btn--block" type="button" data-cancel="${b.id}">Отменить бронь</button>` : ''}
-      <button class="btn btn--block" type="button" data-close>Закрыть</button>
+      ${active ? `<button class="btn btn--danger btn--block" type="button" data-cancel="${b.id}">${L('Отменить бронь', 'Броньды болдырмау')}</button>` : ''}
+      <button class="btn btn--block" type="button" data-close>${L('Закрыть', 'Жабу')}</button>
     `;
     if (!sheet.open) sheet.showModal();
   }
@@ -760,14 +782,15 @@
   let markers = [];
   let meMarker = null;
   let selectedVenue = null;
+  let leaflet = null;   // библиотека карты (Maps.load отдаёт её; имя L уже занято переводом)
 
   async function openMap() {
     if (!map) {
-      $('#map-note').textContent = 'Загружаем карту…';
+      $('#map-note').textContent = L('Загружаем карту…', 'Карта жүктеліп жатыр…');
       try {
-        await Maps.load();
+        leaflet = await Maps.load();
       } catch (e) {
-        $('#map-note').textContent = 'Не удалось загрузить карту. Проверь интернет и открой вкладку ещё раз.';
+        $('#map-note').textContent = L('Не удалось загрузить карту. Проверь интернет и открой вкладку ещё раз.', 'Картаны жүктеу мүмкін болмады. Интернетті тексеріп, қойындыны қайта аш.');
         return;
       }
       map = Maps.create($('#map'));
@@ -778,7 +801,7 @@
 
   function renderMap(fit) {
     if (!map) return;
-    const L = window.L;
+    const LF = leaflet;
     markers.forEach((m) => m.remove());
     markers = [];
     const pts = [];
@@ -790,9 +813,9 @@
       if (p.approx) approx += 1;
       const { left } = venueStats(v);
       const cls = `pin${left ? '' : ' is-empty'}${p.approx ? ' is-approx' : ''}${selectedVenue === v.id ? ' is-active' : ''}`;
-      const m = L.marker([p.lat, p.lng], {
+      const m = LF.marker([p.lat, p.lng], {
         title: v.name,
-        icon: L.divIcon({ className: '', html: `<div class="${cls}"><span>${left}</span></div>`, iconSize: [40, 40], iconAnchor: [20, 48] }),
+        icon: LF.divIcon({ className: '', html: `<div class="${cls}"><span>${left}</span></div>`, iconSize: [40, 40], iconAnchor: [20, 48] }),
       }).addTo(map).on('click', () => selectVenue(v.id));
       markers.push(m);
       pts.push([p.lat, p.lng]);
@@ -800,9 +823,10 @@
     if (fit && pts.length) map.fitBounds(pts, { padding: [50, 50], maxZoom: 15 });
 
     const notes = [];
-    if (approx) notes.push('Точки с пунктиром — примерное место (центр микрорайона), точный адрес в карточке.');
-    if (noPoint) notes.push(`${noPoint} ${plural(noPoint, ['заведение', 'заведения', 'заведений'])} пока без точки на карте — смотри список на вкладке «Пакеты».`);
-    if (!Store.venues().length) notes.push('Скоро здесь появятся заведения.');
+    if (approx) notes.push(L('Точки с пунктиром — примерное место (центр микрорайона), точный адрес в карточке.', 'Пунктирлі нүктелер — шамамен орын (шағын аудан орталығы), нақты мекенжай карточкада.'));
+    if (noPoint) notes.push(L(`${noPoint} ${plural(noPoint, ['заведение', 'заведения', 'заведений'])} пока без точки на карте — смотри список на вкладке «Пакеты».`,
+      `${noPoint} мекеме әзірге картада белгіленбеген — тізімді «Пакеттер» қойындысынан қара.`));
+    if (!Store.venues().length) notes.push(L('Скоро здесь появятся заведения.', 'Жақында мұнда мекемелер пайда болады.'));
     $('#map-note').textContent = notes.join(' ');
     renderMapCard();
   }
@@ -819,9 +843,9 @@
     const { offers } = venueStats(v);
     const p = Maps.pointOf(v);
     const route = p && !p.approx
-      ? `<a class="btn btn--light btn--block" target="_blank" rel="noopener" href="${routeUrl(p)}">${icon('arrow')}Как добраться в 2ГИС</a>` : '';
+      ? `<a class="btn btn--light btn--block" target="_blank" rel="noopener" href="${routeUrl(p)}">${icon('arrow')}${L('Как добраться в 2ГИС', '2ГИС-те жол табу')}</a>` : '';
     $('#map-card').innerHTML = venueItemHTML(v, false)
-      + (offers.length ? offers.map((o) => offerHTML(o)).join('') : '<div class="empty">Сегодня пакетов нет. Загляни завтра!</div>')
+      + (offers.length ? offers.map((o) => offerHTML(o)).join('') : `<div class="empty">${L('Сегодня пакетов нет. Загляни завтра!', 'Бүгін пакет жоқ. Ертең кіріп көр!')}</div>`)
       + route + tgHTML(v);
   }
 
@@ -832,17 +856,17 @@
 
   $('#map-me').addEventListener('click', () => {
     if (!map) return;
-    if (!navigator.geolocation) { toast('Телефон не даёт определить место'); return; }
-    toast('Ищем тебя на карте…');
+    if (!navigator.geolocation) { toast(L('Телефон не даёт определить место', 'Телефон орныңды анықтауға мүмкіндік бермейді')); return; }
+    toast(L('Ищем тебя на карте…', 'Сені картадан іздеп жатырмыз…'));
     navigator.geolocation.getCurrentPosition((pos) => {
       const ll = [pos.coords.latitude, pos.coords.longitude];
       if (meMarker) meMarker.remove();
-      meMarker = window.L.marker(ll, {
-        icon: window.L.divIcon({ className: '', html: '<div class="me-dot"></div>', iconSize: [16, 16], iconAnchor: [8, 8] }),
+      meMarker = leaflet.marker(ll, {
+        icon: leaflet.divIcon({ className: '', html: '<div class="me-dot"></div>', iconSize: [16, 16], iconAnchor: [8, 8] }),
         interactive: false,
       }).addTo(map);
       map.setView(ll, 15);
-    }, () => toast('Не получилось определить место. Разреши доступ к геолокации'), { enableHighAccuracy: true, timeout: 10000 });
+    }, () => toast(L('Не получилось определить место. Разреши доступ к геолокации', 'Орныңды анықтау мүмкін болмады. Геолокацияға рұқсат бер')), { enableHighAccuracy: true, timeout: 10000 });
   });
 
   // ===== Мой вклад =====
@@ -851,11 +875,11 @@
   const KG_PER_BOX = 1;      // в среднем ≈1 кг еды в пакете
   const CO2_PER_KG = 2.5;    // ≈2,5 кг CO₂ на 1 кг выброшенной еды
   const LEVELS = [
-    [1, 'Первый пакет', '🌱'],
-    [5, 'Друг пекарен', '🥐'],
-    [10, 'Хранитель береке', '🌾'],
-    [25, 'Герой Каспия', '🌊'],
-    [50, 'Легенда Актау', '🏆'],
+    [1, L('Первый пакет', 'Алғашқы пакет'), '🌱'],
+    [5, L('Друг пекарен', 'Наубайханалар досы'), '🥐'],
+    [10, L('Хранитель береке', 'Береке сақшысы'), '🌾'],
+    [25, L('Герой Каспия', 'Каспий батыры'), '🌊'],
+    [50, L('Легенда Актау', 'Ақтау аңызы'), '🏆'],
   ];
 
   function readImpact() {
@@ -893,8 +917,8 @@
       <div class="impact-hero">
         <div class="impact-hero__num">${n}</div>
         <div class="impact-hero__label">${n
-          ? `${plural(n, ['пакет', 'пакета', 'пакетов'])} еды ты спас от мусора`
-          : 'Забери первый пакет — и здесь появится твой вклад'}</div>
+          ? L(`${plural(n, ['пакет', 'пакета', 'пакетов'])} еды ты спас от мусора`, 'пакет тағамды қоқыстан құтқардың')
+          : L('Забери первый пакет — и здесь появится твой вклад', 'Алғашқы пакетіңді алып кет — мұнда сенің үлесің көрінеді')}</div>
         <svg class="impact-hero__wave" viewBox="0 0 180 60" aria-hidden="true">
           <circle cx="120" cy="30" r="20" fill="#e65c3a"/>
           <path d="M0 36q15-8 30 0t30 0t30 0t30 0t30 0t30 0V60H0z" fill="#c4d99a"/>
@@ -902,21 +926,24 @@
         </svg>
       </div>
       <div class="impact-stats">
-        <div class="impact-stat"><b>≈${num(kg)} кг</b><span>еды не выброшено</span></div>
-        <div class="impact-stat"><b>${fmt(saved)}</b><span>сэкономлено</span></div>
-        <div class="impact-stat"><b>≈${num(kg * CO2_PER_KG)} кг</b><span>CO₂ не попало в воздух</span></div>
+        <div class="impact-stat"><b>≈${num(kg)} кг</b><span>${L('еды не выброшено', 'тағам лақтырылмады')}</span></div>
+        <div class="impact-stat"><b>${fmt(saved)}</b><span>${L('сэкономлено', 'үнемделді')}</span></div>
+        <div class="impact-stat"><b>≈${num(kg * CO2_PER_KG)} кг</b><span>${L('CO₂ не попало в воздух', 'CO₂ ауаға шықпады')}</span></div>
       </div>
       <div class="level">
         <div class="level__top">
-          <span class="level__name">${cur ? `${cur[2]} ${cur[1]}` : '🌱 Новичок'}</span>
-          <span class="level__next">${next ? `ещё ${toNext} ${plural(toNext, ['пакет', 'пакета', 'пакетов'])} до «${next[1]}»` : 'высший уровень'}</span>
+          <span class="level__name">${cur ? `${cur[2]} ${cur[1]}` : L('🌱 Новичок', '🌱 Жаңадан бастаушы')}</span>
+          <span class="level__next">${next
+            ? L(`ещё ${toNext} ${plural(toNext, ['пакет', 'пакета', 'пакетов'])} до «${next[1]}»`, `«${next[1]}» деңгейіне дейін тағы ${toNext} пакет`)
+            : L('высший уровень', 'ең жоғары деңгей')}</span>
         </div>
         <div class="level__bar"><i style="width:${pct}%"></i></div>
       </div>
       <div class="badges">${LEVELS.map(([k, name, e]) =>
         `<span class="badge-item${n >= k ? '' : ' is-locked'}">${e} ${name}</span>`).join('')}</div>
-      ${n ? '' : '<button class="btn btn--block" type="button" data-go-list style="margin-top:16px">Выбрать пакет</button>'}
-      <p class="impact-note">Оценка: в пакете в среднем ≈1 кг еды, а 1 кг выброшенной еды — это ≈2,5 кг CO₂. Считаются пакеты, которые ты забрал. Данные хранятся только на этом телефоне.</p>`;
+      ${n ? '' : `<button class="btn btn--block" type="button" data-go-list style="margin-top:16px">${L('Выбрать пакет', 'Пакет таңдау')}</button>`}
+      <p class="impact-note">${L('Оценка: в пакете в среднем ≈1 кг еды, а 1 кг выброшенной еды — это ≈2,5 кг CO₂. Считаются пакеты, которые ты забрал. Данные хранятся только на этом телефоне.',
+        'Бағалау: пакетте орта есеппен ≈1 кг тағам болады, ал лақтырылған 1 кг тағам — ≈2,5 кг CO₂. Тек сен алып кеткен пакеттер есептеледі. Деректер тек осы телефонда сақталады.')}</p>`;
   }
 
   $('#impact').addEventListener('click', (e) => {
@@ -1011,7 +1038,7 @@
   Store.subscribe(() => {
     const now = statusMap();
     const justPicked = Object.keys(now).some((id) => now[id] === 'picked' && lastStatuses[id] === 'booked');
-    if (justPicked) toast('Пакет выдан. Приятного аппетита! 🥐');
+    if (justPicked) toast(L('Пакет выдан. Приятного аппетита! 🥐', 'Пакет берілді. Ас болсын! 🥐'));
     lastStatuses = now;
     renderList();
     renderMy();
@@ -1030,7 +1057,7 @@
     u.searchParams.delete('venue');
     history.replaceState(null, '', u.href.replace(/([?&][a-z]+)=(?=&|#|$)/g, '$1'));
     const v = Store.venue(id);
-    if (!v) { toast('Заведение не найдено — посмотри другие пакеты'); return; }
+    if (!v) { toast(L('Заведение не найдено — посмотри другие пакеты', 'Мекеме табылмады — басқа пакеттерді қара')); return; }
     $('#search').value = v.name;
     state.search = norm(v.name);
     switchTab('list', { push: false });
@@ -1043,7 +1070,7 @@
   readUrl();
   setHdr();
   syncSide();
-  $('#offers').innerHTML = '<div class="empty">Загружаем пакеты…</div>';
+  $('#offers').innerHTML = `<div class="empty">${L('Загружаем пакеты…', 'Пакеттер жүктеліп жатыр…')}</div>`;
   Store.start('buyer')
     .then(() => {
       lastStatuses = statusMap(); renderList(); renderMy(); renderImpact(); openVenueFromUrl();
@@ -1052,6 +1079,6 @@
       setHdr();
     })
     .catch(() => {
-      $('#offers').innerHTML = '<div class="empty">Не удалось загрузить пакеты.<br>Проверь интернет и обнови страницу.</div>';
+      $('#offers').innerHTML = `<div class="empty">${L('Не удалось загрузить пакеты.<br>Проверь интернет и обнови страницу.', 'Пакеттерді жүктеу мүмкін болмады.<br>Интернетті тексеріп, бетті жаңарт.')}</div>`;
     });
 })();

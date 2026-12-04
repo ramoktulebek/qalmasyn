@@ -3,14 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Bereke Box — пакеты еды со скидкой до 70% в Актау</title>
-  <meta name="description" content="Пекарни, кофейни и кафе Актау отдают остатки дня пакетами со скидкой 50–70%. Бронируй онлайн в 2 клика и забирай вечером.">
+  <script src="lang.js?v=2612060210"></script>
+  <title data-kk="Bereke Box — Ақтауда 70%-ға дейін жеңілдікпен тағам пакеттері">Bereke Box — пакеты еды со скидкой до 70% в Актау</title>
+  <meta name="description" content="Пекарни, кофейни и кафе Актау отдают остатки дня пакетами со скидкой 50–70%. Бронируй онлайн в 2 клика и забирай вечером." data-kk-content="Ақтаудағы наубайханалар, кофеханалар мен кафелер күннің қалған тағамын 50–70% жеңілдікпен пакетпен береді. Онлайн 2 басумен бронда да, кешке алып кет.">
   <link rel="canonical" href="https://berekebox.kz/app/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Bereke Box">
-  <meta property="og:locale" content="ru_RU">
-  <meta property="og:title" content="Bereke Box — пакеты еды со скидкой до 70% в Актау">
-  <meta property="og:description" content="Пекарни, кофейни и кафе Актау отдают остатки дня пакетами со скидкой 50–70%. Бронируй онлайн в 2 клика и забирай вечером.">
+  <meta property="og:locale" content="ru_RU" data-kk-content="kk_KZ">
+  <meta property="og:title" content="Bereke Box — пакеты еды со скидкой до 70% в Актау" data-kk-content="Bereke Box — Ақтауда 70%-ға дейін жеңілдікпен тағам пакеттері">
+  <meta property="og:description" content="Пекарни, кофейни и кафе Актау отдают остатки дня пакетами со скидкой 50–70%. Бронируй онлайн в 2 клика и забирай вечером." data-kk-content="Ақтаудағы наубайханалар, кофеханалар мен кафелер күннің қалған тағамын 50–70% жеңілдікпен пакетпен береді. Онлайн 2 басумен бронда да, кешке алып кет.">
   <meta property="og:url" content="https://berekebox.kz/app/">
   <meta property="og:image" content="https://berekebox.kz/img/og.png">
   <meta property="og:image:width" content="1200">
@@ -20,56 +21,67 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
-  <link rel="icon" type="image/svg+xml" href="../img/logo.svg?v=2612052010">
-  <link rel="stylesheet" href="../styles.css?v=2612052010">
-  <link rel="stylesheet" href="app.css?v=2612052010">
-  <link rel="stylesheet" href="buyer.css?v=2612052010">
+  <link rel="icon" type="image/svg+xml" href="../img/logo.svg?v=2612060210">
+  <link rel="stylesheet" href="../styles.css?v=2612060210">
+  <link rel="stylesheet" href="app.css?v=2612060210">
+  <link rel="stylesheet" href="buyer.css?v=2612060210">
+  <style>
+    /* Переключатель РУ / ҚАЗ в шапке: не сжимается, на телефоне компактнее */
+    .topbar .lang { flex-shrink: 0; }
+    /* Казахские названия категорий длиннее — разрешаем мягкий перенос и на компьютере */
+    html[lang="kk"] .buyer .cat__label { white-space: normal; text-align: center; }
+    @media (max-width: 959px) {
+      .buyer .topbar .appwrap.topbar__inner { gap: 8px; }
+      .topbar .lang button { padding: 6px 7px; font-size: 12px; }
+    }
+  </style>
 </head>
 <body class="app buyer">
 
 <div class="demobar">
-  <span class="demobar__tag">ДЕМО</span>
-  <a href="index.html" class="is-active">Покупатель</a>
-  <a href="partner.html">Заведение</a>
-  <a href="pitch.html">Условия</a>
-  <button type="button" data-reset>Сбросить</button>
+  <span class="demobar__tag" data-kk="ДЕМО">ДЕМО</span>
+  <a href="index.html" class="is-active" data-kk="Сатып алушы">Покупатель</a>
+  <a href="partner.html" data-kk="Мекеме">Заведение</a>
+  <a href="pitch.html" data-kk="Шарттар">Условия</a>
+  <button type="button" data-reset data-kk="Тазалау">Сбросить</button>
 </div>
 
 <header class="topbar">
   <div class="appwrap topbar__inner">
-    <a href="index.html" class="logo"><img class="logo__mark" src="../img/logo.svg?v=2612052010" alt="" width="34" height="34"><span>Bereke <span class="logo__accent">Box</span></span></a>
+    <a href="index.html" class="logo"><img class="logo__mark" src="../img/logo.svg?v=2612060210" alt="" width="34" height="34"><span>Bereke <span class="logo__accent">Box</span></span></a>
     <label class="search">
       <span data-icon="search"></span>
-      <input id="search" type="search" placeholder="Найти заведение" autocomplete="off">
+      <input id="search" type="search" placeholder="Найти заведение" data-kk-placeholder="Іздеу" autocomplete="off">
     </label>
-    <nav class="hdr-links" aria-label="О сервисе">
-      <a href="partner.html">Для заведений</a>
-      <a href="pitch.html">Условия</a>
-      <a href="#help" data-go-help>Помощь</a>
+    <nav class="hdr-links" aria-label="О сервисе" data-kk-aria-label="Сервис туралы">
+      <a href="partner.html" data-kk="Мекемелерге">Для заведений</a>
+      <a href="pitch.html" data-kk="Шарттар">Условия</a>
+      <a href="#help" data-go-help data-kk="Көмек">Помощь</a>
     </nav>
-    <span class="hdr-city"><span data-icon="pin"></span>Актау</span>
+    <span class="hdr-city"><span data-icon="pin"></span><span data-kk="Ақтау">Актау</span></span>
     <a class="hdr-tg" id="hdr-tg" target="_blank" rel="noopener" hidden><span data-icon="bell"></span>Telegram</a>
-    <button type="button" class="hdr-my" data-tab="my" aria-label="Мои брони"><span data-icon="ticket"></span><b class="tabbar__badge js-my-badge" hidden></b></button>
+    <button type="button" class="hdr-my" data-tab="my" aria-label="Мои брони" data-kk-aria-label="Менің броньдарым"><span data-icon="ticket"></span><b class="tabbar__badge js-my-badge" hidden></b></button>
+    <div class="lang" role="group" aria-label="Язык" data-kk-aria-label="Тіл"><button type="button" data-lang="ru">РУ</button><button type="button" data-lang="kk">ҚАЗ</button></div>
   </div>
 </header>
 
 <div class="shell">
-<aside class="side" aria-label="Разделы">
+<aside class="side" aria-label="Разделы" data-kk-aria-label="Бөлімдер">
   <nav class="side__nav">
-    <button type="button" data-side="list"><span data-icon="bag"></span>Пакеты</button>
-    <button type="button" data-side="cat:bakery"><span data-icon="bakery"></span>Пекарни</button>
-    <button type="button" data-side="cat:coffee"><span data-icon="coffee"></span>Кофейни</button>
-    <button type="button" data-side="cat:meals"><span data-icon="meals"></span>Готовая еда</button>
-    <button type="button" data-side="cat:sweets"><span data-icon="sweets"></span>Десерты</button>
-    <button type="button" data-side="venues"><span data-icon="store"></span>Заведения</button>
-    <button type="button" data-side="map"><span data-icon="map"></span>Карта</button>
-    <button type="button" data-side="fav"><span data-icon="heart"></span>Избранное</button>
-    <button type="button" data-side="my"><span data-icon="ticket"></span>Мои брони<b class="tabbar__badge js-my-badge" hidden></b></button>
-    <button type="button" data-side="impact"><span data-icon="leaf"></span>Мой вклад</button>
+    <button type="button" data-side="list"><span data-icon="bag"></span><span data-kk="Пакеттер">Пакеты</span></button>
+    <button type="button" data-side="cat:bakery"><span data-icon="bakery"></span><span data-kk="Наубайханалар">Пекарни</span></button>
+    <button type="button" data-side="cat:coffee"><span data-icon="coffee"></span><span data-kk="Кофеханалар">Кофейни</span></button>
+    <button type="button" data-side="cat:meals"><span data-icon="meals"></span><span data-kk="Дайын тағам">Готовая еда</span></button>
+    <button type="button" data-side="cat:sweets"><span data-icon="sweets"></span><span data-kk="Десерттер">Десерты</span></button>
+    <button type="button" data-side="venues"><span data-icon="store"></span><span data-kk="Мекемелер">Заведения</span></button>
+    <button type="button" data-side="map"><span data-icon="map"></span><span data-kk="Карта">Карта</span></button>
+    <button type="button" data-side="fav"><span data-icon="heart"></span><span data-kk="Таңдаулылар">Избранное</span></button>
+    <button type="button" data-side="my"><span data-icon="ticket"></span><span data-kk="Менің броньдарым">Мои брони</span><b class="tabbar__badge js-my-badge" hidden></b></button>
+    <button type="button" data-side="impact"><span data-icon="leaf"></span><span data-kk="Менің үлесім">Мой вклад</span></button>
   </nav>
   <div class="side__foot">
-    <a href="partner.html" class="side__partner"><span data-icon="store"></span>Стать партнёром</a>
-    <a href="#help" data-go-help><span data-icon="help"></span>Помощь</a>
+    <a href="partner.html" class="side__partner"><span data-icon="store"></span><span data-kk="Серіктес болу">Стать партнёром</span></a>
+    <a href="#help" data-go-help><span data-icon="help"></span><span data-kk="Көмек">Помощь</span></a>
   </div>
 </aside>
 
@@ -78,7 +90,7 @@
     <!-- Телефон: вместо большого баннера — одна плашка, чтобы пакеты были видны на первом экране -->
     <div class="today">
       <div class="today__text">
-        <p class="today__label"><span data-icon="pin"></span>Актау · сегодня вечером</p>
+        <p class="today__label"><span data-icon="pin"></span><span data-kk="Ақтау · бүгін кешке">Актау · сегодня вечером</span></p>
         <p class="today__title" id="today-title"></p>
         <p class="today__sub" id="today-sub"></p>
       </div>
@@ -99,25 +111,25 @@
     <!-- Компьютер: текст слева, карточка «сегодня» справа -->
     <div class="hero">
       <div class="hero__text">
-        <p class="hero__label"><span data-icon="pin"></span>Актау · вечерние пакеты еды</p>
-        <h1 class="hero__title">Свежая еда со скидкой,<br>а не в мусор.</h1>
-        <p class="hero__sub">Пекарни, кофейни и кафе отдают остатки дня со скидкой до 70%. Забронируй пакет в 2 клика и забери вечером.</p>
+        <p class="hero__label"><span data-icon="pin"></span><span data-kk="Ақтау · кешкі тағам пакеттері">Актау · вечерние пакеты еды</span></p>
+        <h1 class="hero__title" data-kk="Балғын тағам — жеңілдікпен,<br>қоқысқа емес.">Свежая еда со скидкой,<br>а не в мусор.</h1>
+        <p class="hero__sub" data-kk="Наубайханалар, кофеханалар мен кафелер күннің қалған тағамын 70%-ға дейін жеңілдікпен береді. Пакетті 2 басумен бронда да, кешке алып кет.">Пекарни, кофейни и кафе отдают остатки дня со скидкой до 70%. Забронируй пакет в 2 клика и забери вечером.</p>
         <div class="hero__actions">
-          <button type="button" class="btn btn--dark" data-go-offers>Выбрать пакет <span data-icon="arrow"></span></button>
-          <a class="btn btn--soft" href="partner.html">Для заведений</a>
+          <button type="button" class="btn btn--dark" data-go-offers><span data-kk="Пакет таңдау">Выбрать пакет</span> <span data-icon="arrow"></span></button>
+          <a class="btn btn--soft" href="partner.html" data-kk="Мекемелерге">Для заведений</a>
         </div>
-        <ol class="hero__how" aria-label="Как это работает">
-          <li><b>1</b><strong>Выбери пакет</strong>Остатки дня до −70%</li>
-          <li><b>2</b><strong>Забронируй</strong>Пакет отложат для тебя</li>
-          <li><b>3</b><strong>Забери вечером</strong>Код и Kaspi QR на кассе</li>
+        <ol class="hero__how" aria-label="Как это работает" data-kk-aria-label="Қалай жұмыс істейді">
+          <li data-kk="<b>1</b><strong>Пакет таңда</strong>Күннің қалған тағамы −70%-ға дейін"><b>1</b><strong>Выбери пакет</strong>Остатки дня до −70%</li>
+          <li data-kk="<b>2</b><strong>Бронда</strong>Пакетті саған сақтап қояды"><b>2</b><strong>Забронируй</strong>Пакет отложат для тебя</li>
+          <li data-kk="<b>3</b><strong>Кешке алып кет</strong>Кассада код пен Kaspi QR"><b>3</b><strong>Забери вечером</strong>Код и Kaspi QR на кассе</li>
         </ol>
       </div>
       <div class="hero__card">
-        <p class="hero__cardlabel">Сегодня в Актау</p>
+        <p class="hero__cardlabel" data-kk="Бүгін Ақтауда">Сегодня в Актау</p>
         <p class="hero__num" id="hero-num">0</p>
         <p class="hero__unit" id="hero-unit"></p>
         <p class="hero__cardsub" id="hero-sub"></p>
-        <button type="button" class="btn btn--white" data-go-offers>Смотреть пакеты</button>
+        <button type="button" class="btn btn--white" data-go-offers data-kk="Пакеттерді көру">Смотреть пакеты</button>
         <svg class="hero__art" viewBox="0 0 400 120" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
           <circle cx="300" cy="72" r="48" fill="#e65c3a" opacity=".25"/>
           <circle cx="300" cy="72" r="31" fill="#e65c3a"/>
@@ -129,40 +141,40 @@
     </div>
 
     <div class="sechead">
-      <h2>Пакеты на сегодня</h2>
+      <h2 data-kk="Бүгінгі пакеттер">Пакеты на сегодня</h2>
       <span class="sechead__count" id="list-count"></span>
     </div>
     <div class="ocards" id="offers"></div>
 
     <!-- Видно, когда выбрана категория: заведения только этого типа -->
     <div class="sechead" id="cat-venues-head" hidden>
-      <h2 id="cat-venues-title">Заведения</h2>
-      <button type="button" class="sechead__link" data-tab="venues">Все заведения →</button>
+      <h2 id="cat-venues-title" data-kk="Мекемелер">Заведения</h2>
+      <button type="button" class="sechead__link" data-tab="venues" data-kk="Барлық мекеме →">Все заведения →</button>
     </div>
     <div class="vlist" id="cat-venues" hidden></div>
 
     <div id="pstrip-wrap" hidden>
       <div class="sechead">
-        <h2>Наши заведения</h2>
-        <button type="button" class="sechead__link" data-tab="venues">Все заведения →</button>
+        <h2 data-kk="Біздің мекемелер">Наши заведения</h2>
+        <button type="button" class="sechead__link" data-tab="venues" data-kk="Барлық мекеме →">Все заведения →</button>
       </div>
       <div class="pstrip" id="pstrip"></div>
     </div>
 
     <div class="facts">
-      <div class="fact"><b id="fact-venues">—</b><span id="fact-venues-l">заведений-партнёров в Актау</span></div>
-      <div class="fact"><b>до −70%</b><span>от обычной цены, скидка видна в карточке</span></div>
-      <div class="fact"><b>Kaspi QR</b><span>оплата пакета на кассе заведения</span></div>
-      <div class="fact"><b>Вечером</b><span>самовывоз в указанное время</span></div>
+      <div class="fact"><b id="fact-venues">—</b><span id="fact-venues-l" data-kk="Ақтаудағы серіктес мекеме">заведений-партнёров в Актау</span></div>
+      <div class="fact"><b data-kk="−70%-ға дейін">до −70%</b><span data-kk="әдеттегі бағадан, жеңілдік карточкада көрінеді">от обычной цены, скидка видна в карточке</span></div>
+      <div class="fact"><b>Kaspi QR</b><span data-kk="пакет мекеме кассасында төленеді">оплата пакета на кассе заведения</span></div>
+      <div class="fact"><b data-kk="Кешке">Вечером</b><span data-kk="көрсетілген уақытта өзің алып кетесің">самовывоз в указанное время</span></div>
     </div>
 
     <!-- Для заведений -->
     <aside class="biz">
       <div class="biz__text">
-        <p class="biz__label">Для заведений Актау</p>
-        <h2 class="biz__title">Остатки дня — в выручку, а не в мусор</h2>
-        <p class="biz__sub">Выставьте пакет за минуту: фото, цена и время выдачи. Брони сразу видны в панели заведения, оплату гость делает по вашему Kaspi QR. Подключение бесплатно.</p>
-        <a class="btn biz__btn" href="partner.html">Подключить заведение →</a>
+        <p class="biz__label" data-kk="Ақтау мекемелеріне">Для заведений Актау</p>
+        <h2 class="biz__title" data-kk="Күннің қалған тағамы — қоқысқа емес, түсімге">Остатки дня — в выручку, а не в мусор</h2>
+        <p class="biz__sub" data-kk="Пакетті бір минутта қойыңыз: фото, баға және беру уақыты. Броньдар мекеме панелінде бірден көрінеді, қонақ сіздің Kaspi QR арқылы төлейді. Қосылу тегін.">Выставьте пакет за минуту: фото, цена и время выдачи. Брони сразу видны в панели заведения, оплату гость делает по вашему Kaspi QR. Подключение бесплатно.</p>
+        <a class="btn biz__btn" href="partner.html" data-kk="Мекемені қосу →">Подключить заведение →</a>
       </div>
       <svg class="biz__art" viewBox="0 0 220 180" aria-hidden="true">
         <circle cx="150" cy="96" r="62" fill="#e65c3a"/>
@@ -177,97 +189,97 @@
     <!-- Вопросы и ответы -->
     <section class="faq" id="help" aria-labelledby="faq-title">
       <div class="faq__head">
-        <h2 id="faq-title">Вопросы и ответы</h2>
-        <p>Коротко о том, как работает Bereke Box.</p>
+        <h2 id="faq-title" data-kk="Сұрақтар мен жауаптар">Вопросы и ответы</h2>
+        <p data-kk="Bereke Box қалай жұмыс істейтіні туралы қысқаша.">Коротко о том, как работает Bereke Box.</p>
       </div>
       <div class="faq__list">
         <details>
-          <summary>Что будет в пакете?</summary>
-          <p>Сюрприз из того, что осталось у заведения к вечеру. Тип еды указан в карточке — выпечка, готовая еда или десерты, а точный состав заведение собирает само.</p>
+          <summary data-kk="Пакетте не болады?">Что будет в пакете?</summary>
+          <p data-kk="Мекемеде кешке қарай қалған тағамнан жиналған тосынсый. Тағам түрі карточкада көрсетілген — тоқаштар, дайын тағам немесе десерттер, ал нақты құрамын мекеме өзі жинайды.">Сюрприз из того, что осталось у заведения к вечеру. Тип еды указан в карточке — выпечка, готовая еда или десерты, а точный состав заведение собирает само.</p>
         </details>
         <details>
-          <summary>Как оплатить?</summary>
-          <p>Сам пакет оплачиваешь на кассе заведения по Kaspi QR. Цена и скидка указаны в карточке пакета до брони. На старте сервисного сбора нет — платишь только заведению.</p>
+          <summary data-kk="Қалай төлеймін?">Как оплатить?</summary>
+          <p data-kk="Пакеттің өзін мекеме кассасында Kaspi QR арқылы төлейсің. Бағасы мен жеңілдігі брондамас бұрын пакет карточкасында көрсетілген. Бастапқыда сервистік алым жоқ — тек мекемеге төлейсің.">Сам пакет оплачиваешь на кассе заведения по Kaspi QR. Цена и скидка указаны в карточке пакета до брони. На старте сервисного сбора нет — платишь только заведению.</p>
         </details>
         <details>
-          <summary>Как забрать пакет?</summary>
-          <p>Приходи в указанное время и покажи код брони на кассе. Код всегда есть во вкладке «Мои брони».</p>
+          <summary data-kk="Пакетті қалай алып кетемін?">Как забрать пакет?</summary>
+          <p data-kk="Көрсетілген уақытта кел де, кассада бронь кодын көрсет. Код әрдайым «Менің броньдарым» қойындысында тұрады.">Приходи в указанное время и покажи код брони на кассе. Код всегда есть во вкладке «Мои брони».</p>
         </details>
         <details>
-          <summary>Не успеваю — что делать?</summary>
-          <p>Отмени бронь во вкладке «Мои брони». Пакет сразу достанется другому человеку, и еда не пропадёт.</p>
+          <summary data-kk="Үлгермей жатырмын — не істеймін?">Не успеваю — что делать?</summary>
+          <p data-kk="Броньды «Менің броньдарым» қойындысында болдырма. Пакет бірден басқа адамға беріледі, тағам ысырап болмайды.">Отмени бронь во вкладке «Мои брони». Пакет сразу достанется другому человеку, и еда не пропадёт.</p>
         </details>
         <details>
-          <summary>Что будет, если забронировать и не прийти?</summary>
-          <p>Заведение отметит «Не пришёл». После двух таких неявок за 60 дней с этого номера нельзя бронировать — пакеты достаются тем, кто приходит. Не успеваешь — просто отмени бронь: отмена неявкой не считается.</p>
+          <summary data-kk="Брондап, келмесем не болады?">Что будет, если забронировать и не прийти?</summary>
+          <p data-kk="Мекеме «Келмеді» деп белгілейді. 60 күн ішінде осылай екі рет келмесең, бұл нөмірден брондауға болмайды — пакеттер келетін адамдарға беріледі. Үлгермесең — броньды жай ғана болдырма: бас тарту келмеу болып саналмайды.">Заведение отметит «Не пришёл». После двух таких неявок за 60 дней с этого номера нельзя бронировать — пакеты достаются тем, кто приходит. Не успеваешь — просто отмени бронь: отмена неявкой не считается.</p>
         </details>
         <details>
-          <summary>Сколько пакетов можно забронировать?</summary>
-          <p>До трёх броней в день на один номер телефона — чтобы пакетов хватило всем.</p>
+          <summary data-kk="Қанша пакет брондауға болады?">Сколько пакетов можно забронировать?</summary>
+          <p data-kk="Бір телефон нөміріне күніне үш броньға дейін — пакет бәріне жетуі үшін.">До трёх броней в день на один номер телефона — чтобы пакетов хватило всем.</p>
         </details>
         <details>
-          <summary>У меня аллергия. Можно узнать состав?</summary>
-          <p>Состав заранее неизвестен, поэтому при аллергии спроси о нём на кассе до оплаты.</p>
+          <summary data-kk="Менде аллергия бар. Құрамын білуге бола ма?">У меня аллергия. Можно узнать состав?</summary>
+          <p data-kk="Құрамы алдын ала белгісіз, сондықтан аллергияң болса, төлемес бұрын кассадан сұра.">Состав заранее неизвестен, поэтому при аллергии спроси о нём на кассе до оплаты.</p>
         </details>
         <details>
-          <summary>Как узнать, что заведение выложило пакеты?</summary>
-          <p>Нажми «🔔 Сообщить в Telegram» в карточке пакета или на карте — бот Bereke Box напишет, когда заведение выставит пакеты, не чаще раза в день. Бот хранит только номер Telegram-чата и подписки; отписаться — команда /stop.</p>
+          <summary data-kk="Мекеме пакет салғанын қалай білемін?">Как узнать, что заведение выложило пакеты?</summary>
+          <p data-kk="Пакет карточкасында немесе картада «🔔 Telegram-ға хабарлау» түймесін бас — мекеме пакет салғанда Bereke Box боты жазады, күніне бір реттен жиі емес. Бот тек Telegram-чат нөмірі мен жазылымдарды сақтайды; жазылымнан шығу — /stop командасы.">Нажми «🔔 Сообщить в Telegram» в карточке пакета или на карте — бот Bereke Box напишет, когда заведение выставит пакеты, не чаще раза в день. Бот хранит только номер Telegram-чата и подписки; отписаться — команда /stop.</p>
         </details>
         <details>
-          <summary>Я владелец заведения. Как подключиться?</summary>
-          <p>Заполните короткую анкету на <a href="partner.html">странице для заведений</a>. После проверки можно выставлять пакеты.</p>
+          <summary data-kk="Мен мекеме иесімін. Қалай қосыламын?">Я владелец заведения. Как подключиться?</summary>
+          <p data-kk="&lt;a href=&quot;partner.html&quot;&gt;Мекемелерге арналған бетте&lt;/a&gt; қысқа сауалнаманы толтырыңыз. Тексеруден кейін пакет қоюға болады.">Заполните короткую анкету на <a href="partner.html">странице для заведений</a>. После проверки можно выставлять пакеты.</p>
         </details>
       </div>
     </section>
   </section>
 
   <section data-view="venues" hidden>
-    <h1 class="apptitle">Заведения</h1>
-    <p class="appsub">Пекарни, кофейни и кафе Актау, которые вечером отдают остатки дня со скидкой. <span id="venues-count"></span></p>
+    <h1 class="apptitle" data-kk="Мекемелер">Заведения</h1>
+    <p class="appsub"><span data-kk="Кешке күннің қалған тағамын жеңілдікпен беретін Ақтаудағы наубайханалар, кофеханалар мен кафелер.">Пекарни, кофейни и кафе Актау, которые вечером отдают остатки дня со скидкой.</span> <span id="venues-count"></span></p>
     <div class="chips vchips" id="vcats"></div>
     <div id="tg-all"></div>
     <div class="vlist" id="partners"></div>
   </section>
 
   <section data-view="map" hidden>
-    <h1 class="apptitle">Карта</h1>
-    <p class="appsub">Заведения Актау с пакетами на сегодня. Нажми на точку.</p>
+    <h1 class="apptitle" data-kk="Карта">Карта</h1>
+    <p class="appsub" data-kk="Бүгін пакеті бар Ақтау мекемелері. Нүктені бас.">Заведения Актау с пакетами на сегодня. Нажми на точку.</p>
     <div class="mapbox">
       <div class="map" id="map"></div>
-      <button type="button" class="map__me" id="map-me"><span data-icon="locate"></span>Где я</button>
+      <button type="button" class="map__me" id="map-me"><span data-icon="locate"></span><span data-kk="Мен қайдамын">Где я</span></button>
     </div>
     <p class="hint" id="map-note"></p>
     <div id="map-card"></div>
   </section>
 
   <section data-view="impact" hidden>
-    <h1 class="apptitle">Мой вклад</h1>
-    <p class="appsub">Каждый забранный пакет — еда, которая не попала в мусор.</p>
+    <h1 class="apptitle" data-kk="Менің үлесім">Мой вклад</h1>
+    <p class="appsub" data-kk="Алып кеткен әр пакет — қоқысқа түспеген тағам.">Каждый забранный пакет — еда, которая не попала в мусор.</p>
     <div id="impact"></div>
   </section>
 
   <section data-view="my" hidden>
-    <h1 class="apptitle">Мои брони</h1>
-    <p class="appsub">Покажи код на кассе и оплати пакет по Kaspi QR заведения.</p>
+    <h1 class="apptitle" data-kk="Менің броньдарым">Мои брони</h1>
+    <p class="appsub" data-kk="Кодты кассада көрсетіп, пакетті мекеменің Kaspi QR арқылы төле.">Покажи код на кассе и оплати пакет по Kaspi QR заведения.</p>
     <div id="my-list"></div>
   </section>
 
   <footer class="appfoot">
     <div class="appfoot__brand">
-      <img src="../img/logo.svg?v=2612052010" alt="" width="40" height="40">
+      <img src="../img/logo.svg?v=2612060210" alt="" width="40" height="40">
       <div>
         <b>Bereke Box</b>
-        <span>Вечерние пакеты еды со скидкой. Актау.</span>
+        <span data-kk="Кешкі тағам пакеттері жеңілдікпен. Ақтау.">Вечерние пакеты еды со скидкой. Актау.</span>
       </div>
     </div>
-    <nav class="appfoot__links" aria-label="Ссылки">
-      <a href="partner.html">Для заведений</a>
-      <a href="pitch.html">Условия</a>
-      <a href="#help" data-go-help>Вопросы и ответы</a>
-      <a href="../about.html">О проекте</a>
-      <a href="terms.html">Правила</a>
-      <a href="privacy.html">Конфиденциальность</a>
-      <a href="offer.html">Договор для заведений</a>
+    <nav class="appfoot__links" aria-label="Ссылки" data-kk-aria-label="Сілтемелер">
+      <a href="partner.html" data-kk="Мекемелерге">Для заведений</a>
+      <a href="pitch.html" data-kk="Шарттар">Условия</a>
+      <a href="#help" data-go-help data-kk="Сұрақтар мен жауаптар">Вопросы и ответы</a>
+      <a href="../about.html" data-kk="Жоба туралы">О проекте</a>
+      <a href="terms.html" data-kk="Ережелер">Правила</a>
+      <a href="privacy.html" data-kk="Құпиялылық">Конфиденциальность</a>
+      <a href="offer.html" data-kk="Мекемелермен шарт">Договор для заведений</a>
     </nav>
     <small class="appfoot__copy">© 2026 Bereke Box</small>
   </footer>
@@ -275,25 +287,26 @@
 </div>
 
 <nav class="tabbar">
-  <button type="button" data-tab="list" class="is-active"><span data-icon="bag"></span><span>Пакеты</span></button>
-  <button type="button" data-tab="venues"><span data-icon="store"></span><span>Заведения</span></button>
-  <button type="button" data-tab="map"><span data-icon="map"></span><span>Карта</span></button>
-  <button type="button" data-tab="my"><span data-icon="ticket"></span><span>Брони</span><b class="tabbar__badge js-my-badge" hidden></b></button>
-  <button type="button" data-tab="impact"><span data-icon="leaf"></span><span>Вклад</span></button>
+  <button type="button" data-tab="list" class="is-active"><span data-icon="bag"></span><span data-kk="Пакеттер">Пакеты</span></button>
+  <button type="button" data-tab="venues"><span data-icon="store"></span><span data-kk="Мекемелер">Заведения</span></button>
+  <button type="button" data-tab="map"><span data-icon="map"></span><span data-kk="Карта">Карта</span></button>
+  <button type="button" data-tab="my"><span data-icon="ticket"></span><span data-kk="Броньдар">Брони</span><b class="tabbar__badge js-my-badge" hidden></b></button>
+  <button type="button" data-tab="impact"><span data-icon="leaf"></span><span data-kk="Үлес">Вклад</span></button>
 </nav>
 
 <dialog class="sheet" id="sheet"><div class="sheet__inner" id="sheet-body"></div></dialog>
 
-<script src="config.js?v=2612052010"></script>
-<script src="store.js?v=2612052010"></script>
+<script>applyLang()</script>
+<script src="config.js?v=2612060210"></script>
+<script src="store.js?v=2612060210"></script>
 <script>
   // Библиотека сервера нужна только в рабочем режиме (когда в config.js есть ключи)
   if ((window.QALMASYN_CONFIG || {}).supabaseUrl) {
     document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"><\/script>');
   }
 </script>
-<script src="store-remote.js?v=2612052010"></script>
-<script src="map.js?v=2612052010"></script>
-<script src="buyer.js?v=2612052010"></script>
+<script src="store-remote.js?v=2612060210"></script>
+<script src="map.js?v=2612060210"></script>
+<script src="buyer.js?v=2612060210"></script>
 </body>
 </html>

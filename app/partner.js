@@ -1,6 +1,8 @@
 // Панель заведения: вход, пакеты на сегодня, выдача по коду, статистика
 (function () {
-  const { $, $$, fmt, esc, time, discount, toast } = UI;
+  // Перевод (lang.js). Берём сразу: Leaflet при загрузке карты тоже займёт window.L
+  const L = window.L || ((ru) => ru);
+  const { $, $$, fmt, esc, time, discount, toast, typeLabel } = UI;
   const { CATEGORIES, TYPES, TYPE_DEFAULTS, CONFIG } = Store;
   const LIVE = Store.mode === 'live';
 
@@ -9,20 +11,20 @@
   let editingId = null;  // редактируемый пакет
 
   const ERRORS = {
-    bad_login: LIVE ? 'Неверная почта или пароль' : 'Неверный PIN',
-    email_not_confirmed: 'Почта не подтверждена. Откройте письмо от Bereke Box и нажмите ссылку',
-    email_taken: 'Эта почта уже зарегистрирована. Войдите в форме выше',
-    weak_password: 'Пароль слишком простой: минимум 8 символов',
-    network: 'Нет связи с сервером. Проверьте интернет',
-    discount_too_small: `Для покупателя пакет должен быть дешевле минимум на ${Math.round(CONFIG.minDiscount * 100)}%`,
-    qty_below_booked: 'Уже есть брони — меньше этого количества поставить нельзя',
-    has_bookings: 'На эти пакеты уже есть брони. Можно уменьшить количество через «Изменить».',
-    not_allowed: 'С этой бронью так нельзя: она уже отменена или выдана',
-    too_early: 'Время выдачи ещё не закончилось — клиент может успеть прийти',
-    bad_image: 'Не получилось открыть фото. Выберите снимок в формате JPG или PNG',
-    too_big: 'Фото не поместилось. Попробуйте другое',
+    bad_login: LIVE ? L('Неверная почта или пароль', 'Пошта немесе құпиясөз қате') : L('Неверный PIN', 'PIN қате'),
+    email_not_confirmed: L('Почта не подтверждена. Откройте письмо от Bereke Box и нажмите ссылку', 'Пошта расталмаған. Bereke Box жіберген хатты ашып, сілтемені басыңыз'),
+    email_taken: L('Эта почта уже зарегистрирована. Войдите в форме выше', 'Бұл пошта тіркелген. Жоғарыдағы формада кіріңіз'),
+    weak_password: L('Пароль слишком простой: минимум 8 символов', 'Құпиясөз тым қарапайым: кемінде 8 таңба'),
+    network: L('Нет связи с сервером. Проверьте интернет', 'Сервермен байланыс жоқ. Интернетті тексеріңіз'),
+    discount_too_small: L(`Для покупателя пакет должен быть дешевле минимум на ${Math.round(CONFIG.minDiscount * 100)}%`, `Сатып алушы үшін пакет кемінде ${Math.round(CONFIG.minDiscount * 100)}% арзан болуы керек`),
+    qty_below_booked: L('Уже есть брони — меньше этого количества поставить нельзя', 'Броньдар бар — бұл саннан азын қоюға болмайды'),
+    has_bookings: L('На эти пакеты уже есть брони. Можно уменьшить количество через «Изменить».', 'Бұл пакеттерге бронь бар. Санын «Өзгерту» арқылы азайтуға болады.'),
+    not_allowed: L('С этой бронью так нельзя: она уже отменена или выдана', 'Бұл броньмен бұлай істеуге болмайды: одан бас тартылған немесе ол берілген'),
+    too_early: L('Время выдачи ещё не закончилось — клиент может успеть прийти', 'Беру уақыты әлі аяқталған жоқ — клиент келіп үлгеруі мүмкін'),
+    bad_image: L('Не получилось открыть фото. Выберите снимок в формате JPG или PNG', 'Фотоны ашу мүмкін болмады. JPG немесе PNG форматындағы суретті таңдаңыз'),
+    too_big: L('Фото не поместилось. Попробуйте другое', 'Фото сыймады. Басқасын таңдап көріңіз'),
   };
-  const errText = (e, fallback) => ERRORS[e && e.message] || fallback || 'Что-то пошло не так. Попробуйте ещё раз';
+  const errText = (e, fallback) => ERRORS[e && e.message] || fallback || L('Что-то пошло не так. Попробуйте ещё раз', 'Бірдеңе дұрыс болмады. Қайталап көріңіз');
 
   // Кнопка «занята», пока ждём сервер
   async function busy(btn, label, fn) {
@@ -34,13 +36,13 @@
 
   // ===== Вход и регистрация =====
   $$('[data-only]').forEach((el) => { el.hidden = el.dataset.only !== Store.mode; });
-  $('#rg-type').innerHTML = TYPES.map((t) => `<option>${t}</option>`).join('');
+  $('#rg-type').innerHTML = TYPES.map((t) => `<option value="${t}">${typeLabel(t)}</option>`).join('');
 
   function renderLogin() {
     if (LIVE) return;
     $('#lg-venue').innerHTML = Store.venues()
       .map((v) => `<option value="${v.id}">${v.emoji} ${esc(v.name)}</option>`).join('');
-    $('#lg-pin-hint').textContent = `В демо у всех заведений PIN ${CONFIG.demoPin}`;
+    $('#lg-pin-hint').textContent = L(`В демо у всех заведений PIN ${CONFIG.demoPin}`, `Демода барлық мекемеде PIN ${CONFIG.demoPin}`);
   }
 
   $('#login-form').addEventListener('submit', async (e) => {
@@ -50,9 +52,9 @@
     const creds = LIVE
       ? { email: $('#lg-email').value.trim(), password: $('#lg-password').value }
       : { venueId: $('#lg-venue').value, pin: $('#lg-pin').value };
-    if (LIVE && (!creds.email || !creds.password)) { error.textContent = 'Введите почту и пароль'; return; }
+    if (LIVE && (!creds.email || !creds.password)) { error.textContent = L('Введите почту и пароль', 'Пошта мен құпиясөзді енгізіңіз'); return; }
     try {
-      await busy($('[type=submit]', e.target), 'Входим…', () => Store.login(creds));
+      await busy($('[type=submit]', e.target), L('Входим…', 'Кіріп жатырмыз…'), () => Store.login(creds));
       $('#login-form').reset();
       enter();
     } catch (ex) {
@@ -73,24 +75,26 @@
       password: $('#rg-password').value,
       phone: Store.normalizePhone($('#rg-phone').value),
     };
-    if (!data.name || !data.district || !data.address) { error.textContent = 'Заполните название, микрорайон и адрес'; return; }
-    if (!data.phone) { error.textContent = 'Укажите телефон для связи: 11 цифр, например +7 701 123 45 67'; return; }
+    if (!data.name || !data.district || !data.address) { error.textContent = L('Заполните название, микрорайон и адрес', 'Атауын, шағын ауданын және мекенжайын толтырыңыз'); return; }
+    if (!data.phone) { error.textContent = L('Укажите телефон для связи: 11 цифр, например +7 701 123 45 67', 'Байланыс телефонын көрсетіңіз: 11 цифр, мысалы +7 701 123 45 67'); return; }
     if (LIVE) {
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) { error.textContent = 'Проверьте почту'; return; }
-      if (data.password.length < 8) { error.textContent = 'Пароль — минимум 8 символов'; return; }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) { error.textContent = L('Проверьте почту', 'Поштаны тексеріңіз'); return; }
+      if (data.password.length < 8) { error.textContent = L('Пароль — минимум 8 символов', 'Құпиясөз — кемінде 8 таңба'); return; }
     }
-    if (!$('#rg-consent').checked) { error.textContent = 'Отметьте согласие с условиями'; return; }
+    if (!$('#rg-consent').checked) { error.textContent = L('Отметьте согласие с условиями', 'Шарттармен келісетініңізді белгілеңіз'); return; }
     try {
-      const r = await busy($('[type=submit]', e.target), 'Подключаем…', () => Store.register(data));
+      const r = await busy($('[type=submit]', e.target), L('Подключаем…', 'Қосып жатырмыз…'), () => Store.register(data));
       $('#reg-form').reset();
       if (r && r.needsConfirm) {
         $('#reg-done').hidden = false;
-        $('#reg-done').innerHTML = `<b>Почти готово!</b> Мы отправили письмо на ${esc(data.email)}. Откройте его, нажмите ссылку и войдите здесь.`;
+        $('#reg-done').innerHTML = L(
+          `<b>Почти готово!</b> Мы отправили письмо на ${esc(data.email)}. Откройте его, нажмите ссылку и войдите здесь.`,
+          `<b>Аз қалды!</b> ${esc(data.email)} мекенжайына хат жібердік. Оны ашып, сілтемені басыңыз да, осы жерден кіріңіз.`);
         return;
       }
       enter();
       if (Store.session()?.active) {
-        toast('Заведение подключено! Теперь выставьте пакеты');
+        toast(L('Заведение подключено! Теперь выставьте пакеты', 'Мекеме қосылды! Енді пакеттерді ұсыныңыз'));
         openOfferForm();
       }
     } catch (ex) {
@@ -122,7 +126,7 @@
     try {
       await Maps.load();
     } catch (e) {
-      $('#point-error').textContent = 'Не удалось загрузить карту. Проверьте интернет';
+      $('#point-error').textContent = L('Не удалось загрузить карту. Проверьте интернет', 'Картаны жүктеу мүмкін болмады. Интернетті тексеріңіз');
       return;
     }
     const p = Maps.pointOf(v);
@@ -140,31 +144,31 @@
   }
 
   function setPoint(ll) {
-    const L = window.L;
+    const LL = Maps.lib(); // библиотека карты Leaflet
     if (pointMarker) { pointMarker.setLatLng(ll); return; }
-    pointMarker = L.marker(ll, {
+    pointMarker = LL.marker(ll, {
       draggable: true,
-      icon: L.divIcon({ className: '', html: '<div class="pin is-active"><span>✓</span></div>', iconSize: [40, 40], iconAnchor: [20, 48] }),
+      icon: LL.divIcon({ className: '', html: '<div class="pin is-active"><span>✓</span></div>', iconSize: [40, 40], iconAnchor: [20, 48] }),
     }).addTo(pointMap);
   }
 
   $('#point-save').addEventListener('click', async () => {
     const error = $('#point-error');
-    if (!pointMarker) { error.textContent = 'Нажмите на карте, где находится заведение'; return; }
+    if (!pointMarker) { error.textContent = L('Нажмите на карте, где находится заведение', 'Картада мекеме орналасқан жерді басыңыз'); return; }
     const { lat, lng } = pointMarker.getLatLng();
-    if (!Maps.valid(lat, lng)) { error.textContent = 'Точка должна быть в Мангистауской области'; return; }
+    if (!Maps.valid(lat, lng)) { error.textContent = L('Точка должна быть в Мангистауской области', 'Нүкте Маңғыстау облысында болуы керек'); return; }
     const btn = $('#point-save');
     btn.disabled = true;
     error.textContent = '';
     try {
       await Store.saveVenue(venueId, { lat: Number(lat.toFixed(6)), lng: Number(lng.toFixed(6)) });
       pointSheet.close();
-      toast('Точка сохранена — покупатели увидят вас на карте');
+      toast(L('Точка сохранена — покупатели увидят вас на карте', 'Нүкте сақталды — сатып алушылар сізді картада көреді'));
       renderDash();
     } catch (err) {
       error.textContent = err.message === 'network'
-        ? 'Нет связи с сервером. Проверьте интернет'
-        : 'Не получилось сохранить точку. Обновите страницу и попробуйте ещё раз';
+        ? L('Нет связи с сервером. Проверьте интернет', 'Сервермен байланыс жоқ. Интернетті тексеріңіз')
+        : L('Не получилось сохранить точку. Обновите страницу и попробуйте ещё раз', 'Нүктені сақтау мүмкін болмады. Бетті жаңартып, қайталап көріңіз');
     } finally {
       btn.disabled = false;
     }
@@ -188,7 +192,8 @@
     const wa = ((window.QALMASYN_CONFIG || {}).adminWhatsapp || '').replace(/\D/g, '');
     $('#pending-wa').hidden = !wa;
     if (wa) {
-      const text = `Здравствуйте! Зарегистрировал заведение «${v.name}» (${v.address}) в Bereke Box. Прошу подключить.`;
+      const text = L(`Здравствуйте! Зарегистрировал заведение «${v.name}» (${v.address}) в Bereke Box. Прошу подключить.`,
+        `Сәлеметсіз бе! Bereke Box-та «${v.name}» (${v.address}) мекемесін тіркедім. Іске қосуыңызды сұраймын.`);
       $('#pending-wa').href = `https://wa.me/${wa}?text=${encodeURIComponent(text)}`;
     }
     $('#add-offer').disabled = !isActive;
@@ -197,7 +202,7 @@
     $('#vb-emoji').classList.toggle('has-photo', !!pic);
     $('#photo-tip').hidden = !!pic;
     $('#vb-name').textContent = v.name;
-    $('#vb-meta').textContent = `${v.type} · ${v.address}`;
+    $('#vb-meta').textContent = `${typeLabel(v.type)} · ${v.address}`;
     const pt = Maps.pointOf(v);
     $('#map-tip').hidden = !!(pt && !pt.approx);
 
@@ -209,11 +214,11 @@
     const total = offers.reduce((sum, o) => sum + o.qty, 0);
 
     $('#stats').innerHTML = `
-      <div class="stat"><b>${total}</b><span>пакетов выставлено</span></div>
-      <div class="stat"><b>${active.length}</b><span>забронировано</span></div>
-      <div class="stat"><b>${picked.length}</b><span>выдано</span></div>
-      <div class="stat"><b>${fmt(revenue)}</b><span>ваша выручка</span>
-        <small>комиссия 0% — все деньги ваши</small></div>`;
+      <div class="stat"><b>${total}</b><span>${L('пакетов выставлено', 'пакет ұсынылды')}</span></div>
+      <div class="stat"><b>${active.length}</b><span>${L('забронировано', 'брондалды')}</span></div>
+      <div class="stat"><b>${picked.length}</b><span>${L('выдано', 'берілді')}</span></div>
+      <div class="stat"><b>${fmt(revenue)}</b><span>${L('ваша выручка', 'сіздің түсіміңіз')}</span>
+        <small>${L('комиссия 0% — все деньги ваши', 'комиссия 0% — барлық ақша сіздікі')}</small></div>`;
 
     renderOffers(offers);
     renderBookings(bookings);
@@ -227,23 +232,25 @@
       return `
         <div class="rowitem">
           <div class="rowitem__main">
-            <div class="rowitem__title">${cat.emoji} ${cat.label} — ${booked} из ${o.qty} забронировано</div>
-            <div class="rowitem__meta">Выдача ${o.pickupFrom}–${o.pickupTo} · ваша цена ${fmt(o.price)} · покупатель видит ${fmt(Store.buyerPrice(o))} вместо ${fmt(o.oldPrice)} (−${discount(o)}%)</div>
+            <div class="rowitem__title">${cat.emoji} ${cat.label} — ${L(`${booked} из ${o.qty} забронировано`, `${o.qty} пакеттің ${booked} брондалды`)}</div>
+            <div class="rowitem__meta">${L(
+              `Выдача ${o.pickupFrom}–${o.pickupTo} · ваша цена ${fmt(o.price)} · покупатель видит ${fmt(Store.buyerPrice(o))} вместо ${fmt(o.oldPrice)} (−${discount(o)}%)`,
+              `Беру ${o.pickupFrom}–${o.pickupTo} · сіздің бағаңыз ${fmt(o.price)} · сатып алушы ${fmt(o.oldPrice)} орнына ${fmt(Store.buyerPrice(o))} көреді (−${discount(o)}%)`)}</div>
             ${o.description ? `<div class="rowitem__meta">${esc(o.description)}</div>` : ''}
           </div>
           <div class="rowitem__actions">
-            <button class="btn btn--light btn--tiny" data-edit="${o.id}">Изменить</button>
-            <button class="btn btn--danger btn--tiny" data-remove="${o.id}">Снять</button>
+            <button class="btn btn--light btn--tiny" data-edit="${o.id}">${L('Изменить', 'Өзгерту')}</button>
+            <button class="btn btn--danger btn--tiny" data-remove="${o.id}">${L('Снять', 'Алып тастау')}</button>
           </div>
         </div>`;
-    }).join('') : '<div class="empty">Сегодня пакетов нет. Нажмите «Выставить пакеты», когда поймёте, что останется к вечеру.</div>';
+    }).join('') : `<div class="empty">${L('Сегодня пакетов нет. Нажмите «Выставить пакеты», когда поймёте, что останется к вечеру.', 'Бүгін пакет жоқ. Кешке не қалатынын білгенде «Пакеттерді ұсыну» батырмасын басыңыз.')}</div>`;
   }
 
   const STATUS = {
-    booked: ['Ждёт выдачи', 'pill--warn'],
-    picked: ['Выдан', 'pill--done'],
-    no_show: ['Не пришёл', 'pill--muted'],
-    cancelled: ['Отменена', 'pill--muted'],
+    booked: [L('Ждёт выдачи', 'Беруді күтуде'), 'pill--warn'],
+    picked: [L('Выдан', 'Берілді'), 'pill--done'],
+    no_show: [L('Не пришёл', 'Келмеді'), 'pill--muted'],
+    cancelled: [L('Отменена', 'Бас тартылды'), 'pill--muted'],
   };
   const ORDER = { booked: 0, picked: 1, no_show: 2, cancelled: 3 };
 
@@ -257,15 +264,15 @@
         <div class="rowitem">
           <div class="rowitem__main">
             <div class="rowitem__title">${b.code} · ${esc(b.name)}</div>
-            <div class="rowitem__meta">${esc(b.phone)} · ${o ? CATEGORIES[o.category].label + ', ' + fmt(o.price) : ''} · бронь в ${time(b.createdAt)}</div>
+            <div class="rowitem__meta">${esc(b.phone)} · ${o ? CATEGORIES[o.category].label + ', ' + fmt(o.price) : ''} · ${L('бронь в', 'бронь уақыты')} ${time(b.createdAt)}</div>
           </div>
           <div class="rowitem__actions">
             <span class="pill ${cls}">${label}</span>
-            ${b.status === 'booked' ? `<button class="btn btn--tiny" data-pick="${b.id}">Выдать</button>` : ''}
-            ${late ? `<button class="btn btn--light btn--tiny" data-noshow="${b.id}">Не пришёл</button>` : ''}
+            ${b.status === 'booked' ? `<button class="btn btn--tiny" data-pick="${b.id}">${L('Выдать', 'Беру')}</button>` : ''}
+            ${late ? `<button class="btn btn--light btn--tiny" data-noshow="${b.id}">${L('Не пришёл', 'Келмеді')}</button>` : ''}
           </div>
         </div>`;
-    }).join('') : '<div class="empty">Пока никто не забронировал. Брони появятся здесь сразу.</div>';
+    }).join('') : `<div class="empty">${L('Пока никто не забронировал. Брони появятся здесь сразу.', 'Әзірге ешкім брондаған жоқ. Броньдар осында бірден пайда болады.')}</div>`;
   }
 
   // ===== Выдача по коду =====
@@ -281,8 +288,11 @@
     const el = $('#lookup-result');
     if (!lookupId) { el.innerHTML = ''; return; }
     if (lookupId === 'not_found') {
-      el.innerHTML = `<div class="result result--bad"><b>Бронь не найдена</b>
-        <span class="hint">Проверьте 3 цифры кода${input ? ` (вы ввели «${esc(input)}»)` : ''}. Брони других заведений здесь не видны.</span></div>`;
+      el.innerHTML = L(
+        `<div class="result result--bad"><b>Бронь не найдена</b>
+        <span class="hint">Проверьте 3 цифры кода${input ? ` (вы ввели «${esc(input)}»)` : ''}. Брони других заведений здесь не видны.</span></div>`,
+        `<div class="result result--bad"><b>Бронь табылмады</b>
+        <span class="hint">Кодтың 3 цифрын тексеріңіз${input ? ` (сіз «${esc(input)}» енгіздіңіз)` : ''}. Басқа мекемелердің броньдары мұнда көрінбейді.</span></div>`);
       return;
     }
     const b = Store.booking(lookupId);
@@ -290,20 +300,21 @@
     const o = Store.offer(b.offerId);
     const info = `
       <div class="kv">
-        <div><span>Клиент</span><b>${esc(b.name)}, ${esc(b.phone)}</b></div>
-        <div><span>Пакет</span><b>${o ? CATEGORIES[o.category].label : '—'}</b></div>
-        <div><span>Получить оплату</span><b>${o ? fmt(o.price) : '—'}</b></div>
+        <div><span>${L('Клиент', 'Клиент')}</span><b>${esc(b.name)}, ${esc(b.phone)}</b></div>
+        <div><span>${L('Пакет', 'Пакет')}</span><b>${o ? CATEGORIES[o.category].label : '—'}</b></div>
+        <div><span>${L('Получить оплату', 'Алынатын төлем')}</span><b>${o ? fmt(o.price) : '—'}</b></div>
       </div>`;
+    const payBtn = L('Оплачено, выдать пакет', 'Төленді, пакетті беру');
     if (b.status === 'booked') {
-      el.innerHTML = `<div class="result result--ok"><b>✅ ${b.code} — бронь действительна</b>${info}
-        <button class="btn btn--block" data-pick="${b.id}">Оплачено, выдать пакет</button></div>`;
+      el.innerHTML = `<div class="result result--ok"><b>✅ ${b.code} — ${L('бронь действительна', 'бронь жарамды')}</b>${info}
+        <button class="btn btn--block" data-pick="${b.id}">${payBtn}</button></div>`;
     } else if (b.status === 'no_show') {
-      el.innerHTML = `<div class="result result--ok"><b>⏰ ${b.code} — отмечен «Не пришёл», но бронь можно выдать</b>${info}
-        <button class="btn btn--block" data-pick="${b.id}">Оплачено, выдать пакет</button></div>`;
+      el.innerHTML = `<div class="result result--ok"><b>⏰ ${b.code} — ${L('отмечен «Не пришёл», но бронь можно выдать', '«Келмеді» деп белгіленген, бірақ пакетті беруге болады')}</b>${info}
+        <button class="btn btn--block" data-pick="${b.id}">${payBtn}</button></div>`;
     } else if (b.status === 'picked') {
-      el.innerHTML = `<div class="result result--bad"><b>⚠️ ${b.code} — уже выдан в ${time(b.pickedAt)}</b>${info}</div>`;
+      el.innerHTML = `<div class="result result--bad"><b>⚠️ ${b.code} — ${L(`уже выдан в ${time(b.pickedAt)}`, `${time(b.pickedAt)} уақытында беріліп қойған`)}</b>${info}</div>`;
     } else {
-      el.innerHTML = `<div class="result result--bad"><b>✖ ${b.code} — клиент отменил бронь</b>${info}</div>`;
+      el.innerHTML = `<div class="result result--bad"><b>✖ ${b.code} — ${L('клиент отменил бронь', 'клиент броньнан бас тартты')}</b>${info}</div>`;
     }
   }
 
@@ -316,13 +327,15 @@
 
     if (noshow) {
       const b = Store.booking(noshow.dataset.noshow);
-      if (!confirm(`${b.code}, ${b.name}: клиент не пришёл за пакетом?
+      if (!confirm(L(`${b.code}, ${b.name}: клиент не пришёл за пакетом?
 
-После ${CONFIG.maxNoShows || 2} неявок номер ${b.phone} больше не сможет бронировать.`)) return;
+После ${CONFIG.maxNoShows || 2} неявок номер ${b.phone} больше не сможет бронировать.`, `${b.code}, ${b.name}: клиент пакетті алуға келмеді ме?
+
+${CONFIG.maxNoShows || 2} рет келмей қалғаннан кейін ${b.phone} нөмірі енді брондай алмайды.`))) return;
       noshow.disabled = true;
       try {
         await Store.markNoShow(b.id);
-        toast(`${b.code}: отмечено «Не пришёл». Пакет можно продать как обычно`);
+        toast(L(`${b.code}: отмечено «Не пришёл». Пакет можно продать как обычно`, `${b.code}: «Келмеді» деп белгіленді. Пакетті әдеттегідей сатуға болады`));
         show();
       } catch (ex) {
         noshow.disabled = false;
@@ -337,7 +350,7 @@
         await Store.pickUp(b.id);
         lookupId = null;
         $('#lookup-input').value = '';
-        toast(`${b.code} выдан`);
+        toast(L(`${b.code} выдан`, `${b.code} берілді`));
         show();
       } catch (ex) {
         pick.disabled = false;
@@ -348,11 +361,11 @@
     if (remove) {
       const o = Store.offer(remove.dataset.remove);
       if (Store.bookedCount(o)) {
-        toast('На эти пакеты уже есть брони. Можно уменьшить количество через «Изменить».');
+        toast(ERRORS.has_bookings);
         return;
       }
-      if (!confirm('Снять пакеты с продажи?')) return;
-      try { await Store.removeOffer(o.id); toast('Пакеты сняты'); show(); } catch (ex) { toast(errText(ex)); }
+      if (!confirm(L('Снять пакеты с продажи?', 'Пакеттерді сатылымнан алу керек пе?'))) return;
+      try { await Store.removeOffer(o.id); toast(L('Пакеты сняты', 'Пакеттер сатылымнан алынды')); show(); } catch (ex) { toast(errText(ex)); }
     }
   });
 
@@ -361,14 +374,14 @@
     const file = input.files[0];
     input.value = '';
     if (!file) return;
-    toast('Загружаем фото…');
+    toast(L('Загружаем фото…', 'Фото жүктелуде…'));
     try {
       const photo = await Store.uploadPhoto(venueId, file);
       await Store.saveVenue(venueId, { photo });
-      toast('Фото сохранено — покупатели его уже видят');
+      toast(L('Фото сохранено — покупатели его уже видят', 'Фото сақталды — сатып алушылар оны көріп тұр'));
       show();
     } catch (ex) {
-      toast(errText(ex, 'Не получилось загрузить фото. Проверьте интернет'));
+      toast(errText(ex, L('Не получилось загрузить фото. Проверьте интернет', 'Фотоны жүктеу мүмкін болмады. Интернетті тексеріңіз')));
     }
   }
   $('#vb-file').addEventListener('change', (e) => setVenuePhoto(e.target));
@@ -381,7 +394,7 @@
   function renderOfferPhoto() {
     const url = Store.photoUrl(offerPhoto);
     $('#of-photo-pic').innerHTML = url ? `<img src="${esc(url)}" alt="">` : '<span>📷</span>';
-    $('#of-photo-btn').textContent = url ? 'Заменить' : 'Добавить фото';
+    $('#of-photo-btn').textContent = url ? L('Заменить', 'Ауыстыру') : L('Добавить фото', 'Фото қосу');
     $('#of-photo-remove').hidden = !url;
   }
 
@@ -390,13 +403,13 @@
     e.target.value = '';
     if (!file) return;
     const btn = $('#of-photo-btn');
-    btn.textContent = 'Загружаем…';
+    btn.textContent = L('Загружаем…', 'Жүктелуде…');
     $('#of-submit').disabled = true;
     try {
       offerPhoto = await Store.uploadPhoto(venueId, file);
       $('#of-error').textContent = '';
     } catch (ex) {
-      $('#of-error').textContent = errText(ex, 'Не получилось загрузить фото. Проверьте интернет');
+      $('#of-error').textContent = errText(ex, L('Не получилось загрузить фото. Проверьте интернет', 'Фотоны жүктеу мүмкін болмады. Интернетті тексеріңіз'));
     } finally {
       $('#of-submit').disabled = false;
       renderOfferPhoto();
@@ -416,8 +429,8 @@
       category: (TYPE_DEFAULTS[v.type] || TYPE_DEFAULTS['Другое']).category,
       description: '', qty: 3, price: 1000, oldPrice: 3000, pickupFrom: '20:30', pickupTo: '21:00',
     };
-    $('#of-title').textContent = o ? 'Изменить пакеты' : 'Выставить пакеты';
-    $('#of-submit').textContent = o ? 'Сохранить' : 'Выставить';
+    $('#of-title').textContent = o ? L('Изменить пакеты', 'Пакеттерді өзгерту') : L('Выставить пакеты', 'Пакеттерді ұсыну');
+    $('#of-submit').textContent = o ? L('Сохранить', 'Сақтау') : L('Выставить', 'Ұсыну');
     $('#of-category').value = src.category;
     $('#of-desc').value = o ? o.description : (last ? last.description : '');
     $('#of-qty').value = src.qty;
@@ -448,12 +461,17 @@
     const f = readForm();
     const max = Store.maxVenuePrice(f.oldPrice);
     $('#of-max').textContent = f.oldPrice > 0
-      ? (max > 0 ? `Не больше ${fmt(max)}, чтобы скидка для покупателя была от ${Math.round(CONFIG.minDiscount * 100)}%` : 'Слишком маленькая обычная стоимость')
+      ? (max > 0
+        ? L(`Не больше ${fmt(max)}, чтобы скидка для покупателя была от ${Math.round(CONFIG.minDiscount * 100)}%`,
+          `Ең көбі ${fmt(max)}: сонда сатып алушыға жеңілдік кемінде ${Math.round(CONFIG.minDiscount * 100)}% болады`)
+        : L('Слишком маленькая обычная стоимость', 'Әдеттегі бағасы тым аз'))
       : '';
     $('#of-summary').textContent = f.qty > 0 && f.price > 0 && f.oldPrice > 0
       ? (CONFIG.buyerFee
-        ? `Покупатель увидит ${fmt(Store.buyerPrice(f))} (−${discount(f)}%): ${fmt(f.price)} заплатит вам на кассе и ${fmt(CONFIG.buyerFee)} — сбор сервиса. Если разберут все, вы получите ${fmt(f.qty * f.price)}.`
-        : `Покупатель увидит ${fmt(f.price)} (−${discount(f)}%) и заплатит вам на кассе. Сервисного сбора на старте нет. Если разберут все, вы получите ${fmt(f.qty * f.price)}.`)
+        ? L(`Покупатель увидит ${fmt(Store.buyerPrice(f))} (−${discount(f)}%): ${fmt(f.price)} заплатит вам на кассе и ${fmt(CONFIG.buyerFee)} — сбор сервиса. Если разберут все, вы получите ${fmt(f.qty * f.price)}.`,
+          `Сатып алушы ${fmt(Store.buyerPrice(f))} бағасын көреді (−${discount(f)}%): ${fmt(f.price)} сізге кассада төлейді, ${fmt(CONFIG.buyerFee)} — сервистік алым. Барлығын алып кетсе, ${fmt(f.qty * f.price)} аласыз.`)
+        : L(`Покупатель увидит ${fmt(f.price)} (−${discount(f)}%) и заплатит вам на кассе. Сервисного сбора на старте нет. Если разберут все, вы получите ${fmt(f.qty * f.price)}.`,
+          `Сатып алушы ${fmt(f.price)} бағасын көреді (−${discount(f)}%) және сізге кассада төлейді. Бастапқыда сервистік алым жоқ. Барлығын алып кетсе, ${fmt(f.qty * f.price)} аласыз.`))
       : '';
   }
 
@@ -469,33 +487,35 @@
     e.preventDefault();
     const f = readForm();
     const err = $('#of-error');
-    if (f.qty < 1 || f.qty > 50) return void (err.textContent = 'Количество — от 1 до 50 пакетов');
-    if (f.price < 100) return void (err.textContent = 'Укажите цену пакета');
-    if (f.oldPrice <= f.price) return void (err.textContent = 'Обычная стоимость должна быть больше цены пакета');
+    if (f.qty < 1 || f.qty > 50) return void (err.textContent = L('Количество — от 1 до 50 пакетов', 'Пакет саны — 1-ден 50-ге дейін'));
+    if (f.price < 100) return void (err.textContent = L('Укажите цену пакета', 'Пакет бағасын көрсетіңіз'));
+    if (f.oldPrice <= f.price) return void (err.textContent = L('Обычная стоимость должна быть больше цены пакета', 'Әдеттегі бағасы пакет бағасынан жоғары болуы керек'));
     const max = Store.maxVenuePrice(f.oldPrice);
     if (f.price > max) {
       return void (err.textContent = max > 0
-        ? `Для покупателя пакет должен быть дешевле минимум на ${Math.round(CONFIG.minDiscount * 100)}% ${CONFIG.buyerFee ? ` (с учётом сбора ${fmt(CONFIG.buyerFee)})` : ''}. Поставьте цену до ${fmt(max)} или увеличьте обычную стоимость.`
-        : 'Обычная стоимость слишком маленькая для пакета');
+        ? L(`Для покупателя пакет должен быть дешевле минимум на ${Math.round(CONFIG.minDiscount * 100)}% ${CONFIG.buyerFee ? ` (с учётом сбора ${fmt(CONFIG.buyerFee)})` : ''}. Поставьте цену до ${fmt(max)} или увеличьте обычную стоимость.`,
+          `Сатып алушы үшін пакет кемінде ${Math.round(CONFIG.minDiscount * 100)}% арзан болуы керек${CONFIG.buyerFee ? ` (${fmt(CONFIG.buyerFee)} алымды қоса есептегенде)` : ''}. Бағаны ${fmt(max)} дейін қойыңыз немесе әдеттегі бағасын көбейтіңіз.`)
+        : L('Обычная стоимость слишком маленькая для пакета', 'Пакет үшін әдеттегі бағасы тым аз'));
     }
-    if (!f.pickupFrom || !f.pickupTo || f.pickupFrom >= f.pickupTo) return void (err.textContent = 'Время «до» должно быть позже времени «с»');
+    if (!f.pickupFrom || !f.pickupTo || f.pickupFrom >= f.pickupTo) return void (err.textContent = L('Время «до» должно быть позже времени «с»', 'Беру аяқталатын уақыт басталатын уақыттан кеш болуы керек'));
     if (!offerPhoto && !Store.photoUrl(Store.venue(venueId)?.photo)) {
-      return void (err.textContent = 'Добавьте фото пакета (или фото заведения в профиле) — без фото покупатель не видит, что внутри');
+      return void (err.textContent = L('Добавьте фото пакета (или фото заведения в профиле) — без фото покупатель не видит, что внутри', 'Пакет фотосын (немесе профильге мекеме фотосын) қосыңыз — фотосыз сатып алушы ішінде не барын көрмейді'));
     }
 
     err.textContent = '';
     try {
-      await busy($('#of-submit'), 'Сохраняем…',
+      await busy($('#of-submit'), L('Сохраняем…', 'Сақталуда…'),
         () => Store.saveOffer({ ...f, photo: offerPhoto, venueId, ...(editingId ? { id: editingId } : {}) }));
     } catch (ex) {
       err.textContent = ex.message === 'qty_below_booked'
-        ? `Уже забронировано ${Store.bookedCount(Store.offer(editingId))} — меньше поставить нельзя`
+        ? L(`Уже забронировано ${Store.bookedCount(Store.offer(editingId))} — меньше поставить нельзя`,
+          `${Store.bookedCount(Store.offer(editingId))} пакет брондалып қойған — одан азын қоюға болмайды`)
         : errText(ex);
       return;
     }
     dialog.close();
     show();
-    toast(editingId ? 'Сохранено' : 'Пакеты выставлены — покупатели их уже видят');
+    toast(editingId ? L('Сохранено', 'Сақталды') : L('Пакеты выставлены — покупатели их уже видят', 'Пакеттер ұсынылды — сатып алушылар оларды көріп тұр'));
   });
 
   dialog.addEventListener('click', (e) => {
@@ -521,7 +541,7 @@
   Store.subscribe(() => {
     if (venueId && Store.venue(venueId)) {
       const fresh = Store.bookingsOf(venueId).filter((b) => !knownBookings.has(b.id));
-      if (fresh.length) toast(`Новая бронь: ${fresh[0].code}, ${fresh[0].name}`);
+      if (fresh.length) toast(L(`Новая бронь: ${fresh[0].code}, ${fresh[0].name}`, `Жаңа бронь: ${fresh[0].code}, ${fresh[0].name}`));
     }
     rememberBookings();
     show();
@@ -536,6 +556,6 @@
     .then(() => { show(); rememberBookings(); })
     .catch(() => {
       $('#login').hidden = false;
-      $('#lg-error').textContent = 'Не удалось связаться с сервером. Проверьте интернет и обновите страницу.';
+      $('#lg-error').textContent = L('Не удалось связаться с сервером. Проверьте интернет и обновите страницу.', 'Сервермен байланысу мүмкін болмады. Интернетті тексеріп, бетті жаңартыңыз.');
     });
 })();

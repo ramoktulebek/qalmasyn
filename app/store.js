@@ -3,6 +3,7 @@
 // Рабочий режим с сервером — store-remote.js: он заменяет Store, если в config.js заданы ключи Supabase.
 // Экраны (buyer.js, partner.js) работают только через Store и не зависят от режима.
 (function () {
+  const L = window.L || ((ru) => ru); // язык сайта — lang.js
   const KEY = 'qalmasyn_demo_v1';
   const MY_KEY = 'qalmasyn_my_bookings';
   const PROFILE_KEY = 'qalmasyn_profile';
@@ -24,13 +25,19 @@
   };
 
   const CATEGORIES = {
-    bakery: { label: 'Выпечка', emoji: '🥐' },
-    meals: { label: 'Готовая еда', emoji: '🍱' },
-    sweets: { label: 'Десерты', emoji: '🍰' },
-    mixed: { label: 'Ассорти', emoji: '🛍️' },
+    bakery: { label: L('Выпечка', 'Тоқаштар'), emoji: '🥐' },
+    meals: { label: L('Готовая еда', 'Дайын тағам'), emoji: '🍱' },
+    sweets: { label: L('Десерты', 'Десерттер'), emoji: '🍰' },
+    mixed: { label: L('Ассорти', 'Аралас'), emoji: '🛍️' },
   };
 
   const TYPES = ['Пекарня', 'Кофейня', 'Кондитерская', 'Кафе / столовая', 'Кулинария', 'Другое'];
+  // Тип заведения хранится в базе по-русски, а показывается на языке сайта
+  const TYPE_LABELS_KK = {
+    'Пекарня': 'Наубайхана', 'Кофейня': 'Кофехана', 'Кондитерская': 'Кондитерлік',
+    'Кафе / столовая': 'Кафе / асхана', 'Кулинария': 'Аспаздық дүкен', 'Другое': 'Басқа',
+  };
+  const typeLabel = (t) => L(t, TYPE_LABELS_KK[t] || t);
   const TYPE_DEFAULTS = {
     'Пекарня': { emoji: '🥐', category: 'bakery' },
     'Кофейня': { emoji: '☕', category: 'sweets' },
@@ -322,6 +329,7 @@
   };
 
   window.UI = {
+    typeLabel,
     icon: (name, cls = '') => `<svg class="ico ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ''}</svg>`,
     $: (sel, root = document) => root.querySelector(sel),
     $$: (sel, root = document) => [...root.querySelectorAll(sel)],
@@ -375,9 +383,9 @@
   // Кнопка «Сбросить демо» в верхней полосе
   document.addEventListener('click', (e) => {
     if (!e.target.closest('[data-reset]')) return;
-    if (confirm('Вернуть демо-данные к началу? Все брони и добавленные пакеты удалятся.')) {
+    if (confirm(L('Вернуть демо-данные к началу? Все брони и добавленные пакеты удалятся.', 'Демо-деректерді бастапқы күйге қайтару керек пе? Барлық бронь мен қосылған пакеттер өшеді.'))) {
       Store.reset();
-      UI.toast('Демо сброшено');
+      UI.toast(L('Демо сброшено', 'Демо бастапқы күйге қайтарылды'));
     }
   });
 })();

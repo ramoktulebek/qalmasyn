@@ -3,110 +3,120 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Bereke Box — панель заведения</title>
+  <title data-kk="Bereke Box — мекеме панелі">Bereke Box — панель заведения</title>
   <meta name="theme-color" content="#f6f8f4">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
-  <link rel="icon" type="image/svg+xml" href="../img/logo.svg?v=2612052010">
-  <link rel="stylesheet" href="../styles.css?v=2612052010">
-  <link rel="stylesheet" href="app.css?v=2612052010">
+  <link rel="icon" type="image/svg+xml" href="../img/logo.svg?v=2612060210">
+  <link rel="stylesheet" href="../styles.css?v=2612060210">
+  <link rel="stylesheet" href="app.css?v=2612060210">
+  <script src="lang.js?v=2612060210"></script>
+  <style>
+    /* Переключатель языка над входом и кабинетом */
+    .langbar { width: min(920px, 100%); margin-inline: auto; padding: 10px 16px 0; display: flex; justify-content: flex-end; }
+    .langbar + .login { margin-top: 8px; }
+  </style>
 </head>
 <body class="app">
 
 <div class="demobar">
   <span class="demobar__tag">ДЕМО</span>
-  <a href="index.html">Покупатель</a>
-  <a href="partner.html" class="is-active">Заведение</a>
-  <a href="pitch.html">Условия</a>
-  <button type="button" data-reset>Сбросить</button>
+  <a href="index.html" data-kk="Сатып алушы">Покупатель</a>
+  <a href="partner.html" class="is-active" data-kk="Мекеме">Заведение</a>
+  <a href="pitch.html" data-kk="Шарттар">Условия</a>
+  <button type="button" data-reset data-kk="Тазалау">Сбросить</button>
+</div>
+
+<div class="langbar">
+  <div class="lang" role="group" aria-label="Язык" data-kk-aria-label="Тіл"><button type="button" data-lang="ru">РУ</button><button type="button" data-lang="kk">ҚАЗ</button></div>
 </div>
 
 <!-- Вход -->
 <div class="login" id="login" hidden>
-  <a href="index.html" class="logo"><img class="logo__mark" src="../img/logo.svg?v=2612052010" alt="" width="34" height="34"><span>Bereke <span class="logo__accent">Box</span></span></a>
+  <a href="index.html" class="logo"><img class="logo__mark" src="../img/logo.svg?v=2612060210" alt="" width="34" height="34"><span>Bereke <span class="logo__accent">Box</span></span></a>
   <div>
-    <h1>Панель заведения</h1>
-    <p class="hint">Выставляйте пакеты на вечер и выдавайте их по коду.</p>
+    <h1 data-kk="Мекеме панелі">Панель заведения</h1>
+    <p class="hint" data-kk="Кешке пакеттерді ұсынып, оларды код бойынша беріңіз.">Выставляйте пакеты на вечер и выдавайте их по коду.</p>
   </div>
 
   <form class="form" id="login-form" novalidate>
-    <h3>Войти</h3>
+    <h3 data-kk="Кіру">Войти</h3>
     <div data-only="demo">
       <div class="field">
-        <label for="lg-venue">Заведение</label>
+        <label for="lg-venue" data-kk="Мекеме">Заведение</label>
         <select id="lg-venue"></select>
       </div>
       <div class="field">
-        <label for="lg-pin">PIN-код</label>
+        <label for="lg-pin" data-kk="PIN-код">PIN-код</label>
         <input id="lg-pin" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••">
       </div>
       <p class="hint" id="lg-pin-hint"></p>
     </div>
     <div data-only="live" hidden>
       <div class="field">
-        <label for="lg-email">Почта</label>
+        <label for="lg-email" data-kk="Пошта">Почта</label>
         <input id="lg-email" type="email" autocomplete="username" placeholder="you@mail.kz">
       </div>
       <div class="field">
-        <label for="lg-password">Пароль</label>
+        <label for="lg-password" data-kk="Құпиясөз">Пароль</label>
         <input id="lg-password" type="password" autocomplete="current-password">
       </div>
     </div>
     <p class="error-text" id="lg-error"></p>
-    <button class="btn btn--block" type="submit">Войти</button>
+    <button class="btn btn--block" type="submit" data-kk="Кіру">Войти</button>
   </form>
 
   <form class="form" id="reg-form" novalidate>
-    <h3>Подключить новое заведение</h3>
-    <p class="hint" data-only="demo">Займёт минуту. Заведение сразу появится у покупателей, как только вы выставите пакеты.</p>
-    <p class="hint" data-only="live" hidden>Займёт минуту. После регистрации мы проверим заведение и включим его — обычно в тот же день.</p>
+    <h3 data-kk="Жаңа мекемені қосу">Подключить новое заведение</h3>
+    <p class="hint" data-only="demo" data-kk="Бір минут қана алады. Пакеттерді ұсынған бойда мекемеңіз сатып алушыларға бірден көрінеді.">Займёт минуту. Заведение сразу появится у покупателей, как только вы выставите пакеты.</p>
+    <p class="hint" data-only="live" hidden data-kk="Бір минут қана алады. Тіркелгеннен кейін мекемені тексеріп, іске қосамыз — әдетте сол күні.">Займёт минуту. После регистрации мы проверим заведение и включим его — обычно в тот же день.</p>
     <div class="field">
-      <label for="rg-name">Название</label>
-      <input id="rg-name" required placeholder="Например, пекарня «Нан»">
+      <label for="rg-name" data-kk="Атауы">Название</label>
+      <input id="rg-name" required placeholder="Например, пекарня «Нан»" data-kk-placeholder="Мысалы, «Нан» наубайханасы">
     </div>
     <div class="row">
       <div class="field">
-        <label for="rg-type">Тип</label>
+        <label for="rg-type" data-kk="Түрі">Тип</label>
         <select id="rg-type"></select>
       </div>
       <div class="field">
-        <label for="rg-district">Микрорайон</label>
-        <input id="rg-district" required placeholder="14 мкр">
+        <label for="rg-district" data-kk="Шағын аудан">Микрорайон</label>
+        <input id="rg-district" required placeholder="14 мкр" data-kk-placeholder="14 шағын аудан">
       </div>
     </div>
     <div class="field">
-      <label for="rg-address">Адрес</label>
-      <input id="rg-address" required placeholder="14 мкр, дом 5">
+      <label for="rg-address" data-kk="Мекенжай">Адрес</label>
+      <input id="rg-address" required placeholder="14 мкр, дом 5" data-kk-placeholder="14 шағын аудан, 5-үй">
     </div>
     <div class="field">
-      <label for="rg-phone">Телефон / WhatsApp для связи</label>
+      <label for="rg-phone" data-kk="Байланыс телефоны / WhatsApp">Телефон / WhatsApp для связи</label>
       <input id="rg-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+7 701 123 45 67">
     </div>
     <div data-only="live" hidden>
       <div class="field">
-        <label for="rg-email">Почта для входа</label>
+        <label for="rg-email" data-kk="Кіруге арналған пошта">Почта для входа</label>
         <input id="rg-email" type="email" autocomplete="username" placeholder="you@mail.kz">
       </div>
       <div class="field">
-        <label for="rg-password">Придумайте пароль</label>
-        <input id="rg-password" type="password" autocomplete="new-password" placeholder="минимум 8 символов">
+        <label for="rg-password" data-kk="Құпиясөз ойлап табыңыз">Придумайте пароль</label>
+        <input id="rg-password" type="password" autocomplete="new-password" placeholder="минимум 8 символов" data-kk-placeholder="кемінде 8 таңба">
       </div>
     </div>
     <label class="consent">
       <input type="checkbox" id="rg-consent">
-      <span>Принимаю <a href="offer.html" target="_blank">договор для заведений</a> и <a href="privacy.html" target="_blank">политику конфиденциальности</a>: комиссия 0%, качество и безопасность еды — ответственность заведения</span>
+      <span data-kk='<a href="offer.html" target="_blank">Мекемелерге арналған шартты</a> және <a href="privacy.html" target="_blank">құпиялылық саясатын</a> қабылдаймын: комиссия 0%, тағамның сапасы мен қауіпсіздігіне мекеме жауап береді'>Принимаю <a href="offer.html" target="_blank">договор для заведений</a> и <a href="privacy.html" target="_blank">политику конфиденциальности</a>: комиссия 0%, качество и безопасность еды — ответственность заведения</span>
     </label>
     <p class="error-text" id="rg-error"></p>
     <div class="result result--ok" id="reg-done" hidden></div>
-    <button class="btn btn--block" type="submit">Подключить</button>
+    <button class="btn btn--block" type="submit" data-kk="Қосу">Подключить</button>
   </form>
 </div>
 
 <!-- Кабинет -->
 <div class="panel" id="dash" hidden>
   <div class="venuebar">
-    <label class="venuebar__emoji venuebar__photo" id="vb-emoji" title="Фото заведения">
+    <label class="venuebar__emoji venuebar__photo" id="vb-emoji" title="Фото заведения" data-kk-title="Мекеме фотосы">
       <input type="file" id="vb-file" accept="image/*" hidden>
       <span id="vb-pic"></span>
       <span class="venuebar__cam" aria-hidden="true">📷</span>
@@ -114,51 +124,51 @@
     <div>
       <h1 id="vb-name"></h1>
       <p id="vb-meta"></p>
-      <button type="button" class="vb-maplink" data-pick-point>📍 Точка на карте</button>
+      <button type="button" class="vb-maplink" data-pick-point data-kk="📍 Картадағы нүкте">📍 Точка на карте</button>
     </div>
-    <button class="btn btn--light btn--small" type="button" id="logout">Выйти</button>
+    <button class="btn btn--light btn--small" type="button" id="logout" data-kk="Шығу">Выйти</button>
   </div>
 
   <div class="result result--warn" id="pending" hidden>
-    <b>⏳ Заведение ожидает подтверждения</b>
-    <span class="hint">Мы проверим данные и включим заведение — обычно в тот же день. После этого можно выставлять пакеты, и покупатели увидят вас в приложении.</span>
-    <a class="btn btn--small btn--wa" id="pending-wa" target="_blank" rel="noopener" hidden>Написать нам в WhatsApp</a>
+    <b data-kk="⏳ Мекеме растауды күтуде">⏳ Заведение ожидает подтверждения</b>
+    <span class="hint" data-kk="Деректерді тексеріп, мекемені іске қосамыз — әдетте сол күні. Содан кейін пакеттерді ұсына аласыз, ал сатып алушылар сізді қосымшада көреді.">Мы проверим данные и включим заведение — обычно в тот же день. После этого можно выставлять пакеты, и покупатели увидят вас в приложении.</span>
+    <a class="btn btn--small btn--wa" id="pending-wa" target="_blank" rel="noopener" hidden data-kk="Бізге WhatsApp-қа жазу">Написать нам в WhatsApp</a>
   </div>
 
   <div class="result result--tip" id="photo-tip" hidden>
-    <b>📷 Добавьте фото заведения</b>
-    <span class="hint">С фото бронируют охотнее. Снимите витрину или выпечку крупным планом при дневном свете, без людей в кадре.</span>
-    <label class="btn btn--small photo-tip__btn">Выбрать фото<input type="file" id="tip-file" accept="image/*" hidden></label>
+    <b data-kk="📷 Мекеме фотосын қосыңыз">📷 Добавьте фото заведения</b>
+    <span class="hint" data-kk="Фотосы бар мекемені жиірек брондайды. Витринаны немесе тоқаштарды күндізгі жарықта жақыннан, кадрға адамдарды кіргізбей түсіріңіз.">С фото бронируют охотнее. Снимите витрину или выпечку крупным планом при дневном свете, без людей в кадре.</span>
+    <label class="btn btn--small photo-tip__btn"><span data-kk="Фото таңдау">Выбрать фото</span><input type="file" id="tip-file" accept="image/*" hidden></label>
   </div>
 
   <div class="result result--tip" id="map-tip" hidden>
-    <b>📍 Отметьте заведение на карте</b>
-    <span class="hint">Покупатели увидят вас на вкладке «Карта» и смогут построить маршрут. Займёт 10 секунд.</span>
-    <button class="btn btn--small map-tip__btn" type="button" data-pick-point>Отметить на карте</button>
+    <b data-kk="📍 Мекемені картада белгілеңіз">📍 Отметьте заведение на карте</b>
+    <span class="hint" data-kk="Сатып алушылар сізді «Карта» бөлімінде көріп, бағыт құра алады. 10 секунд қана алады.">Покупатели увидят вас на вкладке «Карта» и смогут построить маршрут. Займёт 10 секунд.</span>
+    <button class="btn btn--small map-tip__btn" type="button" data-pick-point data-kk="Картада белгілеу">Отметить на карте</button>
   </div>
 
   <div class="stats" id="stats"></div>
 
   <div class="box">
-    <div class="box__head"><h2>Выдача по коду</h2></div>
-    <p class="hint">Клиент показывает код, вы вводите 3 цифры, получаете оплату по вашему Kaspi QR и отдаёте пакет.</p>
+    <div class="box__head"><h2 data-kk="Код бойынша беру">Выдача по коду</h2></div>
+    <p class="hint" data-kk="Клиент кодын көрсетеді, сіз 3 цифрды енгізесіз, Kaspi QR арқылы төлемді алып, пакетті бересіз.">Клиент показывает код, вы вводите 3 цифры, получаете оплату по вашему Kaspi QR и отдаёте пакет.</p>
     <form class="lookup" id="lookup-form" novalidate>
-      <input id="lookup-input" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="Q-___" aria-label="Код брони">
-      <button class="btn" type="submit">Найти</button>
+      <input id="lookup-input" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="Q-___" aria-label="Код брони" data-kk-aria-label="Бронь коды">
+      <button class="btn" type="submit" data-kk="Табу">Найти</button>
     </form>
     <div class="lookup-result" id="lookup-result"></div>
   </div>
 
   <div class="box">
     <div class="box__head">
-      <h2>Пакеты на сегодня</h2>
-      <button class="btn btn--small" type="button" id="add-offer">+ Выставить пакеты</button>
+      <h2 data-kk="Бүгінгі пакеттер">Пакеты на сегодня</h2>
+      <button class="btn btn--small" type="button" id="add-offer" data-kk="+ Пакеттерді ұсыну">+ Выставить пакеты</button>
     </div>
     <div id="offer-list"></div>
   </div>
 
   <div class="box">
-    <div class="box__head"><h2>Брони на сегодня</h2></div>
+    <div class="box__head"><h2 data-kk="Бүгінгі броньдар">Брони на сегодня</h2></div>
     <div id="booking-list"></div>
   </div>
 </div>
@@ -166,88 +176,89 @@
 <!-- Форма пакета -->
 <dialog class="sheet sheet--center" id="point-sheet">
   <div class="sheet__inner">
-    <button class="sheet__close" type="button" data-close-point aria-label="Закрыть">×</button>
-    <h2>Где ваше заведение?</h2>
-    <p class="hint">Нажмите на карте на вход в заведение. Точку можно перетащить пальцем.</p>
+    <button class="sheet__close" type="button" data-close-point aria-label="Закрыть" data-kk-aria-label="Жабу">×</button>
+    <h2 data-kk="Мекемеңіз қайда?">Где ваше заведение?</h2>
+    <p class="hint" data-kk="Картада мекемеге кіретін есіктің орнын басыңыз. Нүктені саусақпен жылжытуға болады.">Нажмите на карте на вход в заведение. Точку можно перетащить пальцем.</p>
     <div class="map map--pick" id="point-map"></div>
     <p class="error-text" id="point-error"></p>
-    <button class="btn btn--block" type="button" id="point-save">Сохранить точку</button>
+    <button class="btn btn--block" type="button" id="point-save" data-kk="Нүктені сақтау">Сохранить точку</button>
   </div>
 </dialog>
 
 <dialog class="sheet sheet--center" id="offer-dialog">
   <div class="sheet__inner">
-    <button class="sheet__close" type="button" data-close aria-label="Закрыть">×</button>
+    <button class="sheet__close" type="button" data-close aria-label="Закрыть" data-kk-aria-label="Жабу">×</button>
     <form class="form" id="offer-form" novalidate>
-      <h2 id="of-title">Выставить пакеты</h2>
+      <h2 id="of-title" data-kk="Пакеттерді ұсыну">Выставить пакеты</h2>
       <div class="field">
-        <label for="of-category">Что в пакетах</label>
+        <label for="of-category" data-kk="Пакеттерде не бар">Что в пакетах</label>
         <select id="of-category"></select>
       </div>
       <div class="field">
-        <label for="of-desc">Примерный состав (необязательно)</label>
-        <input id="of-desc" maxlength="60" placeholder="Например: круассаны, булочки, хлеб">
+        <label for="of-desc" data-kk="Шамамен құрамы (міндетті емес)">Примерный состав (необязательно)</label>
+        <input id="of-desc" maxlength="60" placeholder="Например: круассаны, булочки, хлеб" data-kk-placeholder="Мысалы: круассан, тоқаш, нан">
       </div>
       <div class="field">
-        <span class="field__label">Фото пакета</span>
+        <span class="field__label" data-kk="Пакет фотосы">Фото пакета</span>
         <div class="photo-field">
           <div class="photo-field__pic" id="of-photo-pic"></div>
           <div class="photo-field__actions">
             <label class="btn btn--light btn--small">
-              <span id="of-photo-btn">Добавить фото</span>
+              <span id="of-photo-btn" data-kk="Фото қосу">Добавить фото</span>
               <input type="file" id="of-file" accept="image/*" hidden>
             </label>
-            <button class="btn btn--light btn--small" type="button" id="of-photo-remove" hidden>Убрать</button>
-            <span class="hint">Пример того, что обычно бывает в пакете. Без него покажем фото заведения, а если нет и его — пакет не выставится: покупателю нужно видеть, что примерно внутри.</span>
+            <button class="btn btn--light btn--small" type="button" id="of-photo-remove" hidden data-kk="Алып тастау">Убрать</button>
+            <span class="hint" data-kk="Пакетте әдетте не болатынының мысалы. Ол болмаса, мекеме фотосын көрсетеміз, ал ол да болмаса, пакет ұсынылмайды: сатып алушы ішінде шамамен не барын көруі керек.">Пример того, что обычно бывает в пакете. Без него покажем фото заведения, а если нет и его — пакет не выставится: покупателю нужно видеть, что примерно внутри.</span>
           </div>
         </div>
       </div>
       <div class="field">
-        <label for="of-qty">Сколько пакетов</label>
+        <label for="of-qty" data-kk="Пакет саны">Сколько пакетов</label>
         <div class="stepper">
-          <button type="button" data-step="-1" aria-label="Меньше">−</button>
+          <button type="button" data-step="-1" aria-label="Меньше" data-kk-aria-label="Азайту">−</button>
           <input id="of-qty" type="number" inputmode="numeric" min="1" max="50" value="3">
-          <button type="button" data-step="1" aria-label="Больше">+</button>
+          <button type="button" data-step="1" aria-label="Больше" data-kk-aria-label="Көбейту">+</button>
         </div>
       </div>
       <div class="row">
         <div class="field">
-          <label for="of-old">Обычная стоимость содержимого, ₸</label>
+          <label for="of-old" data-kk="Ішіндегінің әдеттегі бағасы, ₸">Обычная стоимость содержимого, ₸</label>
           <input id="of-old" type="number" inputmode="numeric" min="100" step="100" value="3000">
         </div>
         <div class="field">
-          <label for="of-price">Ваша цена пакета, ₸</label>
+          <label for="of-price" data-kk="Пакетке сіздің бағаңыз, ₸">Ваша цена пакета, ₸</label>
           <input id="of-price" type="number" inputmode="numeric" min="100" step="100" value="1000">
           <span class="hint" id="of-max"></span>
         </div>
       </div>
       <div class="row">
         <div class="field">
-          <label for="of-from">Выдача с</label>
+          <label for="of-from" data-kk="Беру басталады">Выдача с</label>
           <input id="of-from" type="time" value="20:30">
         </div>
         <div class="field">
-          <label for="of-to">до</label>
+          <label for="of-to" data-kk="аяқталады">до</label>
           <input id="of-to" type="time" value="21:00">
         </div>
       </div>
       <p class="hint" id="of-summary"></p>
       <p class="error-text" id="of-error"></p>
-      <button class="btn btn--block" type="submit" id="of-submit">Выставить</button>
+      <button class="btn btn--block" type="submit" id="of-submit" data-kk="Ұсыну">Выставить</button>
     </form>
   </div>
 </dialog>
 
-<script src="config.js?v=2612052010"></script>
-<script src="store.js?v=2612052010"></script>
+<script>applyLang()</script>
+<script src="config.js?v=2612060210"></script>
+<script src="store.js?v=2612060210"></script>
 <script>
   // Библиотека сервера нужна только в рабочем режиме (когда в config.js есть ключи)
   if ((window.QALMASYN_CONFIG || {}).supabaseUrl) {
     document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"><\/script>');
   }
 </script>
-<script src="store-remote.js?v=2612052010"></script>
-<script src="map.js?v=2612052010"></script>
-<script src="partner.js?v=2612052010"></script>
+<script src="store-remote.js?v=2612060210"></script>
+<script src="map.js?v=2612060210"></script>
+<script src="partner.js?v=2612060210"></script>
 </body>
 </html>

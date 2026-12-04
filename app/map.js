@@ -62,9 +62,14 @@
     return { lat: c[0] + dy, lng: c[1] + dx, approx: true };
   }
 
+  // Leaflet при загрузке называет себя window.L — это имя уже занято переводом (lang.js).
+  // Поэтому библиотеку карты держим здесь, а window.L возвращаем переводу (noConflict).
+  let leaflet = null;
+  const isLeaflet = (x) => !!x && typeof x.map === 'function';
   let loading;
   function load() {
-    if (window.L) return Promise.resolve(window.L);
+    if (leaflet) return Promise.resolve(leaflet);
+    if (isLeaflet(window.L)) { leaflet = window.L; return Promise.resolve(leaflet); }
     if (loading) return loading;
     loading = new Promise((resolve, reject) => {
       const css = document.createElement('link');
@@ -77,7 +82,11 @@
       js.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
       js.integrity = 'sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=';
       js.crossOrigin = '';
-      js.onload = () => resolve(window.L);
+      js.onload = () => {
+        const lib = window.L;
+        leaflet = typeof lib.noConflict === 'function' ? lib.noConflict() : lib;
+        resolve(leaflet);
+      };
       js.onerror = () => { loading = null; reject(new Error('map_load')); };
       document.head.append(js);
     });
@@ -85,7 +94,7 @@
   }
 
   function create(el, center = AKTAU, zoom = 13) {
-    const L = window.L;
+    const L = leaflet;
     const map = L.map(el, { zoomControl: true, attributionControl: true }).setView(center, zoom);
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
@@ -94,5 +103,5 @@
     return map;
   }
 
-  window.Maps = { AKTAU, DISTRICTS, pointOf, valid, load, create };
+  window.Maps = { AKTAU, DISTRICTS, pointOf, valid, load, create, lib: () => leaflet };
 })();

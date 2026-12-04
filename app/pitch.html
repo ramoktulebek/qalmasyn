@@ -3,61 +3,66 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Bereke Box для заведений — продавайте остатки дня</title>
+  <title data-kk="Bereke Box мекемелерге — күн соңындағы қалдықты сатыңыз">Bereke Box для заведений — продавайте остатки дня</title>
   <meta name="theme-color" content="#f6f8f4">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
-  <link rel="icon" type="image/svg+xml" href="../img/logo.svg?v=2612052010">
-  <link rel="stylesheet" href="../styles.css?v=2612052010">
-  <link rel="stylesheet" href="app.css?v=2612052010">
+  <link rel="icon" type="image/svg+xml" href="../img/logo.svg?v=2612060210">
+  <link rel="stylesheet" href="../styles.css?v=2612060210">
+  <link rel="stylesheet" href="app.css?v=2612060210">
+  <script src="lang.js?v=2612060210"></script>
   <style>
     .pitch-hero { padding: 48px 0 24px; }
     .pitch section { padding: 56px 0; }
     .pitch .hero__actions { margin-bottom: 0; }
+    .pitch-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 28px; }
   </style>
 </head>
 <body class="pitch">
 
 <div class="demobar">
   <span class="demobar__tag">ДЕМО</span>
-  <a href="index.html">Покупатель</a>
-  <a href="partner.html">Заведение</a>
-  <a href="pitch.html" class="is-active">Условия</a>
+  <a href="index.html" data-kk="Сатып алушы">Покупатель</a>
+  <a href="partner.html" data-kk="Мекеме">Заведение</a>
+  <a href="pitch.html" class="is-active" data-kk="Шарттар">Условия</a>
 </div>
 
 <main>
   <section class="pitch-hero">
     <div class="container">
-      <a href="index.html" class="logo" style="margin-bottom:28px"><img class="logo__mark" src="../img/logo.svg?v=2612052010" alt="" width="34" height="34"><span>Bereke <span class="logo__accent">Box</span></span></a>
-      <p class="badge">Для пекарен, кофеен и кафе Актау</p>
-      <h1>Продавайте остатки дня, а&nbsp;не&nbsp;выбрасывайте их</h1>
-      <p class="lead">Вечером вы собираете из того, что не продалось, пакеты-сюрпризы и ставите свою цену. Люди рядом бронируют их в нашем приложении, приходят в ваше время и платят вам на кассе. <b>Комиссия для заведения — 0%.</b></p>
+      <div class="pitch-top">
+        <a href="index.html" class="logo"><img class="logo__mark" src="../img/logo.svg?v=2612060210" alt="" width="34" height="34"><span>Bereke <span class="logo__accent">Box</span></span></a>
+        <div class="lang" role="group" aria-label="Язык" data-kk-aria-label="Тіл"><button type="button" data-lang="ru">РУ</button><button type="button" data-lang="kk">ҚАЗ</button></div>
+      </div>
+      <p class="badge" data-kk="Ақтаудағы наубайханалар, кофеханалар мен кафелер үшін">Для пекарен, кофеен и кафе Актау</p>
+      <h1 data-kk="Күн соңындағы қалдықты лақтырмай, сатыңыз">Продавайте остатки дня, а&nbsp;не&nbsp;выбрасывайте их</h1>
+      <p class="lead" data-kk="Кешке сатылмай қалған өнімнен тосынсый-пакеттер жинап, өз бағаңызды қоясыз. Жақын маңдағы адамдар оларды біздің қосымшада брондап, сіз белгілеген уақытта келеді және кассада сізге төлейді. <b>Мекеме үшін комиссия — 0%.</b>">Вечером вы собираете из того, что не продалось, пакеты-сюрпризы и ставите свою цену. Люди рядом бронируют их в нашем приложении, приходят в ваше время и платят вам на кассе. <b>Комиссия для заведения — 0%.</b></p>
       <div class="hero__actions">
-        <a href="index.html" class="btn">Как это видит покупатель</a>
-        <a href="partner.html" class="btn btn--ghost">Попробовать панель заведения</a>
+        <a href="index.html" class="btn" data-kk="Сатып алушы мұны қалай көреді">Как это видит покупатель</a>
+        <a href="partner.html" class="btn btn--ghost" data-kk="Мекеме панелін байқап көру">Попробовать панель заведения</a>
       </div>
     </div>
   </section>
 
   <section>
     <div class="container">
-      <div class="section-head"><h2>Что нужно от вас</h2></div>
+      <div class="section-head"><h2 data-kk="Сізден не керек">Что нужно от вас</h2></div>
       <div class="steps">
         <div class="step">
           <div class="step__num">1</div>
-          <h3>Вечером — 1 минута</h3>
-          <p>Видите, что останется, и выставляете в панели: сколько пакетов, ваша цена и время выдачи.</p>
+          <h3 data-kk="Кешке — 1 минут">Вечером — 1 минута</h3>
+          <p data-kk="Не қалатынын көріп, панельде ұсынасыз: пакет саны, сіздің бағаңыз және беру уақыты.">Видите, что останется, и выставляете в панели: сколько пакетов, ваша цена и время выдачи.</p>
         </div>
         <div class="step">
           <div class="step__num">2</div>
-          <h3>Клиенты бронируют</h3>
-          <p>Брони сразу видны в панели: имя, телефон и код. Никаких звонков.</p>
+          <h3 data-kk="Клиенттер брондайды">Клиенты бронируют</h3>
+          <p data-kk="Броньдар панельде бірден көрінеді: аты, телефоны және коды. Ешқандай қоңыраусыз.">Брони сразу видны в панели: имя, телефон и код. Никаких звонков.</p>
         </div>
         <div class="step">
           <div class="step__num">3</div>
-          <h3>Выдача по коду</h3>
-          <p>Клиент называет код, вы проверяете его в панели, клиент платит по вашему Kaspi QR.</p>
+          <h3 data-kk="Код бойынша беру">Выдача по коду</h3>
+          <p data-kk="Клиент кодты айтады, сіз оны панельден тексересіз, клиент сіздің Kaspi QR арқылы төлейді.">Клиент называет код, вы проверяете его в панели, клиент платит по вашему Kaspi QR.</p>
         </div>
       </div>
     </div>
@@ -66,29 +71,29 @@
   <section style="background:#fff;border-block:1px solid var(--line)">
     <div class="container">
       <div class="section-head">
-        <h2>Сколько можно вернуть за месяц</h2>
-        <p>Подвигайте ползунки под своё заведение.</p>
+        <h2 data-kk="Айына қанша қайтаруға болады">Сколько можно вернуть за месяц</h2>
+        <p data-kk="Жүгірткілерді өз мекемеңізге қарай жылжытып көріңіз.">Подвигайте ползунки под своё заведение.</p>
       </div>
       <div class="calc">
         <div>
           <div class="field">
-            <label for="c-packs">Пакетов в вечер <output id="o-packs"></output></label>
+            <label for="c-packs"><span data-kk="Бір кештегі пакет саны">Пакетов в вечер</span> <output id="o-packs"></output></label>
             <input id="c-packs" type="range" min="1" max="20" value="4">
           </div>
           <div class="field">
-            <label for="c-price">Ваша цена пакета <output id="o-price"></output></label>
+            <label for="c-price"><span data-kk="Пакетке сіздің бағаңыз">Ваша цена пакета</span> <output id="o-price"></output></label>
             <input id="c-price" type="range" min="500" max="5000" step="100" value="1500">
           </div>
           <div class="field">
-            <label for="c-days">Дней в месяц с остатками <output id="o-days"></output></label>
+            <label for="c-days"><span data-kk="Айына қалдық болатын күн саны">Дней в месяц с остатками</span> <output id="o-days"></output></label>
             <input id="c-days" type="range" min="1" max="30" value="25">
           </div>
         </div>
         <div class="calc__result">
-          <div class="calc__line"><span>Пакетов в месяц</span><b id="r-count"></b></div>
-          <div class="calc__line"><span>Комиссия Bereke Box</span><b>0 ₸</b></div>
-          <div class="calc__line calc__total"><span>Вам в месяц</span><b id="r-net"></b></div>
-          <p class="hint">Это деньги за еду, которая иначе ушла бы в списание. Плюс новые гости, которые потом приходят за полную цену.</p>
+          <div class="calc__line"><span data-kk="Айына пакет">Пакетов в месяц</span><b id="r-count"></b></div>
+          <div class="calc__line"><span data-kk="Bereke Box комиссиясы">Комиссия Bereke Box</span><b>0 ₸</b></div>
+          <div class="calc__line calc__total"><span data-kk="Айына сізге">Вам в месяц</span><b id="r-net"></b></div>
+          <p class="hint" data-kk="Бұл — әйтпесе есептен шығарылатын тағамнан түскен ақша. Оған қоса кейін толық бағамен келетін жаңа қонақтар.">Это деньги за еду, которая иначе ушла бы в списание. Плюс новые гости, которые потом приходят за полную цену.</p>
           <p class="hint" id="r-buyer"></p>
         </div>
       </div>
@@ -97,59 +102,60 @@
 
   <section>
     <div class="container">
-      <div class="section-head"><h2>Условия</h2></div>
+      <div class="section-head"><h2 data-kk="Шарттар">Условия</h2></div>
       <div class="terms">
-        <div class="term"><h3>Подключение — бесплатно</h3><p>Без абонплаты и без оборудования. Нужен только телефон.</p></div>
+        <div class="term"><h3 data-kk="Қосылу — тегін">Подключение — бесплатно</h3><p data-kk="Абоненттік төлемсіз және жабдықсыз. Тек телефон керек.">Без абонплаты и без оборудования. Нужен только телефон.</p></div>
         <div class="term"><h3>Комиссия — 0%</h3><p id="t-fee"></p></div>
-        <div class="term"><h3>Деньги — сразу вам</h3><p>Клиент платит на кассе по вашему Kaspi QR. Мы не держим ваши деньги.</p></div>
-        <div class="term"><h3>Без обязательств</h3><p>Нет остатков — не выставляете. Можно остановиться в любой момент.</p></div>
+        <div class="term"><h3 data-kk="Ақша — бірден сізге">Деньги — сразу вам</h3><p data-kk="Клиент кассада сіздің Kaspi QR арқылы төлейді. Біз сіздің ақшаңызды ұстамаймыз.">Клиент платит на кассе по вашему Kaspi QR. Мы не держим ваши деньги.</p></div>
+        <div class="term"><h3 data-kk="Міндеттемесіз">Без обязательств</h3><p data-kk="Қалдық жоқ болса — ұсынбайсыз. Кез келген уақытта тоқтатуға болады.">Нет остатков — не выставляете. Можно остановиться в любой момент.</p></div>
       </div>
     </div>
   </section>
 
   <section class="faq" style="border-top:1px solid var(--line)">
     <div class="container faq__inner">
-      <div class="section-head"><h2>Частые вопросы заведений</h2></div>
+      <div class="section-head"><h2 data-kk="Мекемелердің жиі қоятын сұрақтары">Частые вопросы заведений</h2></div>
       <details>
-        <summary>Не перестанут ли постоянные гости покупать по полной цене?</summary>
-        <p>Пакет — это сюрприз: выбрать конкретный товар нельзя, и забрать его можно только вечером в ваше окно. Обычно его берут другие люди — студенты и те, кто хочет попробовать новое место.</p>
+        <summary data-kk="Тұрақты қонақтар толық бағамен сатып алуды қоймай ма?">Не перестанут ли постоянные гости покупать по полной цене?</summary>
+        <p data-kk="Пакет — тосынсый: нақты тауарды таңдау мүмкін емес, оны тек кешке сіз белгілеген уақытта алуға болады. Әдетте оны басқа адамдар алады — студенттер және жаңа орынды байқап көргісі келетіндер.">Пакет — это сюрприз: выбрать конкретный товар нельзя, и забрать его можно только вечером в ваше окно. Обычно его берут другие люди — студенты и те, кто хочет попробовать новое место.</p>
       </details>
       <details>
-        <summary>Что если клиент забронировал и не пришёл?</summary>
-        <p>Вы отмечаете в панели «Не пришёл», и после двух неявок этот номер больше не может бронировать — поэтому неявок мало. А пакет остаётся у вас, его можно продать как обычно.</p>
+        <summary data-kk="Клиент брондап, келмей қалса ше?">Что если клиент забронировал и не пришёл?</summary>
+        <p data-kk="Панельде «Келмеді» деп белгілейсіз, екі рет келмей қалғаннан кейін бұл нөмір енді брондай алмайды — сондықтан мұндай жағдай сирек. Ал пакет сізде қалады, оны әдеттегідей сатуға болады.">Вы отмечаете в панели «Не пришёл», и после двух неявок этот номер больше не может бронировать — поэтому неявок мало. А пакет остаётся у вас, его можно продать как обычно.</p>
       </details>
       <details>
-        <summary>На чём тогда зарабатывает Bereke Box?</summary>
+        <summary data-kk="Онда Bereke Box неден табыс табады?">На чём тогда зарабатывает Bereke Box?</summary>
         <p id="faq-fee"></p>
       </details>
       <details>
-        <summary>А если в какой-то день ничего не останется?</summary>
-        <p>Просто не выставляйте пакеты. Обязательного количества нет.</p>
+        <summary data-kk="Ал бір күні ештеңе қалмаса ше?">А если в какой-то день ничего не останется?</summary>
+        <p data-kk="Жай ғана пакет ұсынбаңыз. Міндетті саны жоқ.">Просто не выставляйте пакеты. Обязательного количества нет.</p>
       </details>
       <details>
-        <summary>Кто отвечает за качество?</summary>
-        <p>Заведение — так же, как при обычной продаже. Кладите только то, что сами продали бы сегодня.</p>
+        <summary data-kk="Сапаға кім жауап береді?">Кто отвечает за качество?</summary>
+        <p data-kk="Мекеме — әдеттегі сатылымдағыдай. Бүгін өзіңіз сататын өнімді ғана салыңыз.">Заведение — так же, как при обычной продаже. Кладите только то, что сами продали бы сегодня.</p>
       </details>
       <details>
-        <summary>Сколько времени это занимает у персонала?</summary>
-        <p>Около минуты вечером, чтобы выставить пакеты, и несколько секунд на выдачу по коду.</p>
+        <summary data-kk="Бұл қызметкерлердің қанша уақытын алады?">Сколько времени это занимает у персонала?</summary>
+        <p data-kk="Кешке пакеттерді ұсынуға шамамен бір минут және код бойынша беруге бірнеше секунд.">Около минуты вечером, чтобы выставить пакеты, и несколько секунд на выдачу по коду.</p>
       </details>
     </div>
   </section>
 
   <section>
     <div class="container center">
-      <h2>Попробуем у вас?</h2>
-      <p class="lead" style="margin:0 auto 24px">Подключим за 5 минут прямо сейчас.</p>
-      <a href="partner.html" class="btn">Подключить заведение</a>
+      <h2 data-kk="Сізде байқап көрейік пе?">Попробуем у вас?</h2>
+      <p class="lead" style="margin:0 auto 24px" data-kk="Дәл қазір 5 минутта қосамыз.">Подключим за 5 минут прямо сейчас.</p>
+      <a href="partner.html" class="btn" data-kk="Мекемені қосу">Подключить заведение</a>
     </div>
   </section>
 
-  <div class="container doclinks">Документы: <a href="offer.html">Договор для заведений</a> · <a href="privacy.html">Политика конфиденциальности</a> · <a href="terms.html">Правила для покупателей</a></div>
+  <div class="container doclinks" data-kk='Құжаттар: <a href="offer.html">Мекемелерге арналған шарт</a> · <a href="privacy.html">Құпиялылық саясаты</a> · <a href="terms.html">Сатып алушыларға арналған ережелер</a>'>Документы: <a href="offer.html">Договор для заведений</a> · <a href="privacy.html">Политика конфиденциальности</a> · <a href="terms.html">Правила для покупателей</a></div>
 </main>
 
-<script src="config.js?v=2612052010"></script>
-<script src="store.js?v=2612052010"></script>
+<script>applyLang()</script>
+<script src="config.js?v=2612060210"></script>
+<script src="store.js?v=2612060210"></script>
 <script>
   // В рабочем режиме прячем полоску «ДЕМО»
   if ((window.QALMASYN_CONFIG || {}).supabaseUrl && sessionStorage.getItem("qalmasyn_force_demo") !== "1") document.body.classList.add("is-live");
@@ -159,12 +165,18 @@
     const { $, fmt } = UI;
     const { buyerFee, regularFee, minDiscount } = Store.CONFIG;
     const minPct = Math.round(minDiscount * 100);
+    const rule = L(`Единственное правило: для покупателя пакет должен быть дешевле обычного минимум на ${minPct}%, иначе ему неинтересно.`,
+      `Жалғыз ереже: сатып алушы үшін пакет әдеттегі бағадан кемінде ${minPct}% арзан болуы керек, әйтпесе оған қызық емес.`);
     if (buyerFee) {
-      $('#t-fee').textContent = `Вы ставите свою цену и получаете её целиком. Покупатель отдельно платит нам сервисный сбор ${fmt(buyerFee)} за бронь.`;
-      $('#faq-fee').textContent = `На сервисном сборе ${fmt(buyerFee)}, который покупатель платит при брони. Например, ваша цена ${fmt(1200)} — покупатель видит ${fmt(1200 + buyerFee)}: ${fmt(1200)} платит вам на кассе, ${fmt(buyerFee)} — нам. Единственное правило: для покупателя пакет должен быть дешевле обычного минимум на ${minPct}%, иначе ему неинтересно.`;
+      $('#t-fee').textContent = L(`Вы ставите свою цену и получаете её целиком. Покупатель отдельно платит нам сервисный сбор ${fmt(buyerFee)} за бронь.`,
+        `Бағаны өзіңіз қоясыз және оны толық аласыз. Сатып алушы әр бронь үшін бізге ${fmt(buyerFee)} сервистік алымды бөлек төлейді.`);
+      $('#faq-fee').textContent = L(`На сервисном сборе ${fmt(buyerFee)}, который покупатель платит при брони. Например, ваша цена ${fmt(1200)} — покупатель видит ${fmt(1200 + buyerFee)}: ${fmt(1200)} платит вам на кассе, ${fmt(buyerFee)} — нам. `,
+        `Сатып алушы брондағанда төлейтін ${fmt(buyerFee)} сервистік алымнан. Мысалы, сіздің бағаңыз ${fmt(1200)} — сатып алушы ${fmt(1200 + buyerFee)} көреді: ${fmt(1200)} кассада сізге төлейді, ${fmt(buyerFee)} — бізге. `) + rule;
     } else {
-      $('#t-fee').textContent = `Вы ставите свою цену и получаете её целиком. На старте сервис бесплатный и для покупателей — без сервисного сбора.`;
-      $('#faq-fee').textContent = `Пока ни на чём: на старте Bereke Box бесплатный для всех. Позже покупатель будет платить небольшой сервисный сбор${regularFee ? ` (около ${fmt(regularFee)})` : ''} при брони — с вашей цены мы не возьмём ничего. Единственное правило: для покупателя пакет должен быть дешевле обычного минимум на ${minPct}%, иначе ему неинтересно.`;
+      $('#t-fee').textContent = L(`Вы ставите свою цену и получаете её целиком. На старте сервис бесплатный и для покупателей — без сервисного сбора.`,
+        `Бағаны өзіңіз қоясыз және оны толық аласыз. Бастапқыда сервис сатып алушыларға да тегін — сервистік алымсыз.`);
+      $('#faq-fee').textContent = L(`Пока ни на чём: на старте Bereke Box бесплатный для всех. Позже покупатель будет платить небольшой сервисный сбор${regularFee ? ` (около ${fmt(regularFee)})` : ''} при брони — с вашей цены мы не возьмём ничего. `,
+        `Әзірге ештеңеден: бастапқыда Bereke Box бәріне тегін. Кейін сатып алушы брондағанда шағын сервистік алым${regularFee ? ` (шамамен ${fmt(regularFee)})` : ''} төлейтін болады — сіздің бағаңыздан ештеңе алмаймыз. `) + rule;
     }
 
     function calc() {
@@ -176,8 +188,10 @@
       $('#r-count').textContent = count;
       $('#r-net').textContent = fmt(count * price);
       $('#r-buyer').textContent = buyerFee
-        ? `Покупатель увидит ${fmt(price + buyerFee)} за пакет (ваши ${fmt(price)} + сбор ${fmt(buyerFee)}).`
-        : `Покупатель увидит ${fmt(price)} за пакет и заплатит их вам на кассе.`;
+        ? L(`Покупатель увидит ${fmt(price + buyerFee)} за пакет (ваши ${fmt(price)} + сбор ${fmt(buyerFee)}).`,
+          `Сатып алушы пакет бағасын ${fmt(price + buyerFee)} деп көреді (сіздің ${fmt(price)} + ${fmt(buyerFee)} алым).`)
+        : L(`Покупатель увидит ${fmt(price)} за пакет и заплатит их вам на кассе.`,
+          `Сатып алушы пакет бағасын ${fmt(price)} деп көреді және оны кассада сізге төлейді.`);
     }
     document.querySelectorAll('.calc input').forEach((i) => i.addEventListener('input', calc));
     calc();

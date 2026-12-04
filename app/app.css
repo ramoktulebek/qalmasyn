@@ -234,6 +234,9 @@
 .appfoot__links a:hover { color: var(--green-dark); text-decoration: underline; }
 .appfoot__copy { color: var(--muted); font-size: 12px; }
 
+/* Язык: блоки только для одного языка (lang.js ставит <html lang>) */
+html[lang="kk"] [data-only="ru"], html:not([lang="kk"]) [data-only="kk"] { display: none !important; }
+
 /* Юридические страницы */
 .legal { max-width: 760px; padding: 28px 0 56px; }
 .legal__nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 22px 0 8px; }
