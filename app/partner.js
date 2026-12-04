@@ -286,6 +286,7 @@
       return;
     }
     const b = Store.booking(lookupId);
+    if (!b) { lookupId = null; el.innerHTML = ''; return; } // бронь пропала (новый день, сброс демо)
     const o = Store.offer(b.offerId);
     const info = `
       <div class="kv">
