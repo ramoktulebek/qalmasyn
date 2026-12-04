@@ -452,6 +452,9 @@
         : 'Обычная стоимость слишком маленькая для пакета');
     }
     if (!f.pickupFrom || !f.pickupTo || f.pickupFrom >= f.pickupTo) return void (err.textContent = 'Время «до» должно быть позже времени «с»');
+    if (!offerPhoto && !Store.photoUrl(Store.venue(venueId)?.photo)) {
+      return void (err.textContent = 'Добавьте фото пакета (или фото заведения в профиле) — без фото покупатель не видит, что внутри');
+    }
 
     err.textContent = '';
     try {

@@ -60,6 +60,47 @@
     ['fav', 'heart', 'Избранное'],
   ];
 
+  // ===== Время выдачи: «сейчас», «через 40 мин», «закончилась» =====
+  // Считаем по часам Актау, даже если телефон в другом часовом поясе.
+  const AKTAU_CLOCK = (() => {
+    try { return new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Aqtau', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }); } catch (e) { return null; }
+  })();
+  const toMin = (hhmm) => { const [h, m] = String(hhmm || '0:0').split(':').map(Number); return h * 60 + (m || 0); };
+  function nowMin() {
+    const d = new Date();
+    let t = AKTAU_CLOCK ? toMin(AKTAU_CLOCK.format(d)) : d.getHours() * 60 + d.getMinutes();
+    // Демо всегда показывает идущий вечер: после 19:00 его часы стоят на 19:40
+    if (Store.mode === 'demo' && t >= 19 * 60) t = 19 * 60 + 40;
+    return t;
+  }
+  function slotOf(o, now = nowMin()) {
+    const from = toMin(o.pickupFrom);
+    const to = toMin(o.pickupTo);
+    if (now >= to) return { kind: 'ended' };
+    if (now >= from) return { kind: 'now', left: to - now };
+    return { kind: 'soon', wait: from - now, hour: Math.floor(from / 60) };
+  }
+  const dur = (m) => (m < 60 ? `${m} мин` : `${Math.floor(m / 60)} ч${m % 60 ? ` ${m % 60} мин` : ''}`);
+  function whenChip(o, s) {
+    if (s.kind === 'now') return `<span class="ocard__when is-now"><i></i>Сейчас · до ${o.pickupTo}</span>`;
+    if (s.kind === 'ended') return '<span class="ocard__when is-ended">Выдача закончилась</span>';
+    return `<span class="ocard__when">${icon('clock')}${s.wait <= 180 ? `через ${dur(s.wait)}` : `с ${o.pickupFrom}`}</span>`;
+  }
+  const hh = (h) => `${String(h % 24).padStart(2, '0')}:00`;
+
+  // Пакет без фото: фирменный крафт-пакет с наклейкой категории вместо эмодзи
+  const bagArt = (o) => `
+    <span class="bagart" aria-hidden="true">
+      <svg viewBox="0 0 120 120">
+        <ellipse cx="60" cy="109" rx="36" ry="5" fill="#1b3b2b" opacity=".13"/>
+        <path d="M31 35h58l5 70H26z" fill="#f4cf9e" stroke="#1b3b2b" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M38 35l1 52-12 16" fill="none" stroke="#1b3b2b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity=".35"/>
+        <path d="M29 22h61a6.5 6.5 0 0 1 0 13H29z" fill="#e9b97f" stroke="#1b3b2b" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M82 92c-.5-8 4.5-13.5 12.5-13.7.5 8-4.5 13.5-12.5 13.7z" fill="#4c9a52"/>
+      </svg>
+      <span class="bagart__sticker">${icon(o.category in CATEGORIES ? o.category : 'bag')}</span>
+    </span>`;
+
   // ===== Избранные заведения (хранятся на этом телефоне) =====
   const FAV_KEY = `bereke_favs_${Store.mode}`;
   const favs = new Set((() => { try { return JSON.parse(localStorage.getItem(FAV_KEY)) || []; } catch (e) { return []; } })());
@@ -190,16 +231,33 @@
     if (state.pills.has('discount') && discount(o) < 60) return false;
     if (state.pills.has('last') && !(left > 0 && left <= 2)) return false;
     if (state.pills.has('fav') && !isFav(o.venueId)) return false;
+    // «Скоро выдача»: уже выдают или начнут в ближайший час
+    if (state.pills.has('soon')) { const s = slotOf(o); if (!(s.kind === 'now' || (s.kind === 'soon' && s.wait <= 60))) return false; }
     return true;
   }
 
   function renderList() {
     const all = Store.offers();
-    const total = all.reduce((sum, o) => sum + Store.available(o), 0);
-    const venuesOpen = new Set(all.filter((o) => Store.available(o)).map((o) => o.venueId)).size;
+    const now = nowMin();
+    const open = all.filter((o) => Store.available(o) && slotOf(o, now).kind !== 'ended');
+    const total = open.reduce((sum, o) => sum + Store.available(o), 0);
+    const venuesOpen = new Set(open.map((o) => o.venueId)).size;
+    // Пусто, потому что время выдачи прошло, или потому что всё разобрали
+    const ended = all.some((o) => Store.available(o) && slotOf(o, now).kind === 'ended');
+    const emptyTitle = ended ? 'Выдача на сегодня закончилась' : all.length ? 'Пакеты на сегодня разобрали' : 'Пакетов пока нет';
     $('#list-sub').textContent = total
       ? `Сегодня вечером можно забрать ${total} ${plural(total, ['пакет', 'пакета', 'пакетов'])} в ${venuesOpen} ${plural(venuesOpen, ['заведении', 'заведениях', 'заведениях'])}.`
-      : 'На сегодня все пакеты разобрали. Загляни завтра!';
+      : `${emptyTitle}. Загляни завтра!`;
+
+    // Плашка на телефоне: сколько пакетов и когда ближайшая выдача
+    const nowVenues = new Set(open.filter((o) => slotOf(o, now).kind === 'now').map((o) => o.venueId)).size;
+    const next = open.filter((o) => slotOf(o, now).kind === 'soon').sort((a, b) => toMin(a.pickupFrom) - toMin(b.pickupFrom))[0];
+    $('#today-title').textContent = total
+      ? `${total} ${plural(total, ['пакет', 'пакета', 'пакетов'])} со скидкой` : emptyTitle;
+    $('#today-sub').innerHTML = nowVenues
+      ? `<i class="today__dot"></i>Сейчас выдают в ${nowVenues} ${plural(nowVenues, ['заведении', 'заведениях', 'заведениях'])}`
+      : next ? `Ближайшая выдача в ${esc(next.pickupFrom)} · через ${dur(slotOf(next, now).wait)}`
+      : 'Новые пакеты появляются к вечеру — загляни завтра';
 
     // Счётчики в плитках категорий (видны только на компьютере)
     $$('[data-count]').forEach((el) => {
@@ -211,11 +269,39 @@
     const list = all.filter(matches).sort((a, b) =>
       (Store.available(b) > 0) - (Store.available(a) > 0)
       || (state.pills.has('near') && here ? byDistance(Store.venue(a.venueId), Store.venue(b.venueId)) : 0)
-      || (state.pills.has('soon') ? a.pickupFrom.localeCompare(b.pickupFrom) : discount(b) - discount(a)));
+      || toMin(a.pickupFrom) - toMin(b.pickupFrom) || discount(b) - discount(a));
 
     $('#list-count').textContent = list.length ? `${list.length} ${plural(list.length, ['предложение', 'предложения', 'предложений'])}` : '';
+    // Лента по времени: «можно забирать сейчас», дальше по часам, в конце — закончившиеся
+    const groups = new Map();
+    list.forEach((o) => {
+      const s = slotOf(o, now);
+      const key = s.kind === 'now' ? 'a' : s.kind === 'ended' ? 'z' : `s${String(s.hour).padStart(2, '0')}`;
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(o);
+    });
+    const keys = [...groups.keys()].sort();
+    const slotHead = (key, n) => {
+      const title = key === 'a' ? '<i class="slot__dot"></i>Можно забирать сейчас'
+        : key === 'z' ? 'Выдача на сегодня закончилась'
+        : `Выдача ${hh(+key.slice(1))}–${hh(+key.slice(1) + 1)}`;
+      return `<div class="slot${key === 'z' ? ' is-ended' : ''}" id="slot-${key}"><h3>${title}</h3><span>${n} ${plural(n, ['предложение', 'предложения', 'предложений'])}</span></div>`;
+    };
+
+    // На компьютере пустые клетки в конце группы — подсказка, что дальше (кроме последней группы)
+    const nextHint = (i) => {
+      const k = keys[i + 1];
+      const g = fillGap(groups.get(keys[i]).length);
+      if (!k || !g) return '';
+      const n = groups.get(k).length;
+      const what = k === 'z' ? 'закончившиеся' : `выдача с ${hh(+k.slice(1))}`;
+      return `<button type="button" class="slot-more" style="--span:${g}" data-jump="${k}">
+        <span class="slot-more__ico">${icon('clock')}</span>
+        <span><b>Дальше — ${what}</b>${n} ${plural(n, ['предложение', 'предложения', 'предложений'])} ниже ↓</span></button>`;
+    };
+
     // На компьютере пакеты идут в 3 колонки: пустое место в последнем ряду занимает подсказка
-    const gap = fillGap(list.length);
+    const gap = keys.length ? fillGap(groups.get(keys[keys.length - 1]).length) : 0;
     const more = gap ? `
       <div class="ocard-more" style="--span:${gap}">
         <span class="ocard-more__ico">${icon('clock')}</span>
@@ -226,7 +312,7 @@
         <button type="button" class="btn btn--small" data-go-map>${icon('map')}Открыть карту</button>
       </div>` : '';
     $('#offers').innerHTML = list.length
-      ? list.map(offerHTML).join('') + more
+      ? keys.map((k, i) => slotHead(k, groups.get(k).length) + groups.get(k).map((o) => offerHTML(o, now)).join('') + nextHint(i)).join('') + more
       : state.pills.has('fav') && !favs.size
         ? `<div class="empty">В избранном пока пусто.<br>Нажми ${icon('heart')} на карточке, чтобы следить за любимыми заведениями.</div>`
         : `<div class="empty">Ничего не нашлось.<br>Попробуй другую категорию или убери фильтры.</div>`;
@@ -234,17 +320,19 @@
     renderPartners();
   }
 
-  function offerHTML(o) {
+  function offerHTML(o, now = nowMin()) {
     const v = Store.venue(o.venueId);
     const cat = CATEGORIES[o.category];
     const left = Store.available(o);
+    const s = slotOf(o, now);
     const leftLabel = !left ? 'Разобрали' : left <= 2 ? `Осталось ${left}` : `${left} шт.`;
     return `
-      <button class="ocard${left ? '' : ' is-soldout'}" data-offer="${o.id}">
+      <button class="ocard${left && s.kind !== 'ended' ? '' : ' is-soldout'}" data-offer="${o.id}">
         <span class="ocard__img ocard__img--${o.category}">
           ${photoOf(o, v)
             ? `<img class="ocard__photo" src="${esc(photoOf(o, v))}" alt="" loading="lazy">`
-            : `<span class="ocard__emoji">${cat.emoji}</span>`}
+            : bagArt(o)}
+          ${whenChip(o, s)}
           <span class="ocard__badge">−${discount(o)}%</span>
           <span class="ocard__left${left && left <= 2 ? ' is-hot' : ''}">${leftLabel}</span>
           ${favHTML(v)}
@@ -349,6 +437,8 @@
 
   $('#offers').addEventListener('click', (e) => {
     if (e.target.closest('[data-go-map]')) { switchTab('map'); return; }
+    const jump = e.target.closest('[data-jump]');
+    if (jump) { $(`#slot-${jump.dataset.jump}`).scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
     const btn = e.target.closest('[data-offer]');
     if (btn) openOffer(btn.dataset.offer);
   });
@@ -360,11 +450,13 @@
     const cat = CATEGORIES[o.category];
     const left = Store.available(o);
     const p = Store.profile();
+    const slot = slotOf(o);
+    const canBook = left && slot.kind !== 'ended';
 
     sheetBody.innerHTML = `
       <button class="sheet__close" type="button" data-close aria-label="Закрыть">×</button>
       <div class="sheet__hero ocard__img--${o.category}">${photoOf(o, v)
-        ? `<img src="${esc(photoOf(o, v))}" alt="">` : cat.emoji}</div>
+        ? `<img src="${esc(photoOf(o, v))}" alt="">` : bagArt(o)}</div>
       <div>
         <h2>${esc(v.name)}</h2>
         <p class="hint">${esc(v.type)} · ${esc(v.district)}${v.rating ? ` · ★ ${v.rating}` : ''}</p>
@@ -372,7 +464,7 @@
       <div class="bigprice">${fmt(Store.buyerPrice(o))} <s>${fmt(o.oldPrice)}</s> <span class="pill pill--warn">−${discount(o)}%</span></div>
       <div class="kv">
         <div><span>Что внутри</span><b>${cat.label}${o.description ? ': ' + esc(o.description) : ''}</b></div>
-        <div><span>Забрать</span><b>сегодня ${o.pickupFrom}–${o.pickupTo}</b></div>
+        <div><span>Забрать</span><b>сегодня ${o.pickupFrom}–${o.pickupTo}${slot.kind === 'now' ? ' · уже можно' : slot.kind === 'soon' && slot.wait <= 180 ? ` · через ${dur(slot.wait)}` : ''}</b></div>
         <div><span>Адрес</span><b>${esc(v.address)}</b></div>
         <div><span>Осталось</span><b>${left} из ${o.qty}</b></div>
       </div>
@@ -381,7 +473,7 @@
         <div><span>На кассе, Kaspi QR</span><b>${fmt(o.price)}</b></div>
       </div>
       <p class="hint">Точный состав — сюрприз: заведение соберёт то, что осталось к вечеру.</p>
-      ${left ? `
+      ${canBook ? `
         <form class="form" id="book-form" novalidate>
           <div class="row">
             <div class="field">
@@ -400,7 +492,7 @@
           <p class="error-text" id="bk-error"></p>
           <button class="btn btn--block" type="submit">${bookLabel()}</button>
           ${Store.mode === 'demo' ? '<p class="hint center">Демо: деньги не списываются</p>' : ''}
-        </form>` : '<button class="btn btn--block" disabled>Все пакеты разобрали</button>'}
+        </form>` : `<button class="btn btn--block" disabled>${left ? 'Выдача на сегодня закончилась' : 'Все пакеты разобрали'}</button>`}
     `;
 
     const form = $('#book-form', sheetBody);
@@ -739,6 +831,10 @@
     renderImpact();
     renderMap(false);
   });
+
+  // Отсчёт «через 40 мин» и переход между часами — раз в минуту
+  setInterval(() => { if (!document.hidden) renderList(); }, 60000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) renderList(); });
 
   // ===== Старт =====
   if (Store.mode === 'live') document.body.classList.add('is-live');

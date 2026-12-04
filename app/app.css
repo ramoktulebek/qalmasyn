@@ -104,6 +104,56 @@
 .ocard__price s { font-size: 14px; font-weight: 500; color: var(--muted); }
 .ocard.is-soldout { opacity: .5; }
 
+/* Время выдачи на фото пакета */
+.ocard__when {
+  position: absolute; left: 12px; bottom: 12px; z-index: 1;
+  display: inline-flex !important; align-items: center; gap: 5px; padding: 5px 10px;
+  border-radius: 999px; background: rgba(255, 255, 255, .94); color: var(--ink);
+  font-size: 12.5px; font-weight: 800; box-shadow: 0 2px 8px rgba(27, 59, 43, .1);
+}
+.ocard__when .ico { width: 14px; height: 14px; color: var(--green); }
+.ocard__when.is-now { background: var(--ink); color: #fff; }
+.ocard__when.is-ended { background: var(--line); color: var(--muted); box-shadow: none; }
+.ocard__when i, .slot__dot, .today__dot {
+  width: 8px; height: 8px; border-radius: 50%; background: #7fd07a; flex-shrink: 0;
+  box-shadow: 0 0 0 0 rgba(127, 208, 122, .6); animation: live-dot 1.8s ease-out infinite;
+}
+@keyframes live-dot { to { box-shadow: 0 0 0 7px rgba(127, 208, 122, 0); } }
+@media (prefers-reduced-motion: reduce) { .ocard__when i, .slot__dot, .today__dot { animation: none; } }
+
+/* Заголовки ленты по времени */
+.slot { grid-column: 1 / -1; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-top: 8px; }
+.slot:first-child { margin-top: 0; }
+.slot h3 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 17px; letter-spacing: -.01em; }
+.slot span { font-size: 13px; color: var(--muted); font-weight: 600; white-space: nowrap; }
+.slot.is-ended h3 { color: var(--muted); }
+.slot__dot { background: var(--green); box-shadow: 0 0 0 0 rgba(230, 92, 58, .5); animation-name: live-dot-red; }
+@keyframes live-dot-red { to { box-shadow: 0 0 0 7px rgba(230, 92, 58, 0); } }
+
+/* Крафт-пакет вместо эмодзи */
+.bagart { position: relative; display: block; width: 112px; height: 112px; }
+.bagart svg { width: 100%; height: 100%; display: block; }
+.bagart__sticker {
+  position: absolute; left: 50%; top: 58%; transform: translate(-50%, -50%);
+  display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%;
+  background: var(--green); color: #fff; box-shadow: 0 0 0 3px #f4cf9e, 0 0 0 5px #1b3b2b;
+}
+.bagart__sticker .ico { width: 22px; height: 22px; }
+.sheet__hero .bagart { width: 100px; height: 100px; }
+
+/* Плашка «сегодня» — только на телефоне */
+.today {
+  position: relative; overflow: hidden; display: flex; align-items: center; gap: 8px;
+  margin-top: 12px; padding: 14px 0 14px 16px; border-radius: 20px; background: var(--sand);
+}
+.today__text { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.today__label { display: flex; align-items: center; gap: 4px; color: var(--green-dark); font-size: 12px; font-weight: 700; }
+.today__label .ico { width: 14px; height: 14px; }
+.today__title { font-size: 19px; font-weight: 800; letter-spacing: -.02em; line-height: 1.2; }
+.today__sub { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 13px; line-height: 1.3; }
+.today__dot { background: var(--green); animation-name: live-dot-red; }
+.today__art { width: 96px; height: 80px; flex-shrink: 0; align-self: flex-end; margin: 0 0 -14px; }
+
 /* Сердце «в избранное» */
 .fav {
   display: grid; place-items: center; width: 34px; height: 34px; flex-shrink: 0;
@@ -523,7 +573,7 @@
 /* ===== Покупатель на компьютере (широкий экран) ===== */
 .topnav { display: none; }
 .sea__art--wide { display: none; }
-.sea__how, .ocard-more, .vitem-more { display: none; }
+.sea__how, .ocard-more, .vitem-more, .slot-more { display: none; }
 /* Телефон: все категории и фильтры видны сразу, без прокрутки вбок */
 @media (max-width: 959px) {
   .cats { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 2px; overflow: visible; }
@@ -531,11 +581,17 @@
   .cat__icon { width: clamp(46px, 14vw, 58px); height: clamp(46px, 14vw, 58px); }
   .cat__label { font-size: 11.5px; line-height: 1.2; white-space: normal; text-align: center; }
   .pills { flex-wrap: wrap; gap: 6px; overflow: visible; }
+  .buyer .sea { display: none; }
+  .buyer .cats { margin-top: 12px; }
   .pills .chip { gap: 5px; padding: 7px 11px; font-size: 13px; }
   .pills .chip svg { width: 15px; height: 15px; }
 }
 
 @media (min-width: 960px) {
+  .today { display: none; }
+  .buyer .slot { margin-top: 14px; }
+  .buyer .slot:first-child { margin-top: 0; }
+  .buyer .slot h3 { font-size: 20px; }
   .buyer .appwrap { width: min(1200px, 100%); padding: 0 28px 64px; }
   .buyer .topbar .appwrap.topbar__inner { padding: 12px 28px; gap: 20px; }
   .buyer .topbar .logo { font-size: 20px; }
@@ -611,6 +667,16 @@
     border: 1.5px dashed var(--pista-dark); border-radius: 20px; background: var(--sand);
   }
   .buyer .ocard-more b { display: block; font-size: 20px; margin-bottom: 6px; }
+  .buyer .slot-more {
+    display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 12px;
+    grid-column: span var(--span, 1); padding: 24px 28px; text-align: left;
+    border: 1.5px dashed var(--line); border-radius: 20px; background: transparent;
+    font: inherit; color: var(--muted); font-size: 14px; cursor: pointer; transition: border-color .15s ease;
+  }
+  .buyer .slot-more:hover { border-color: var(--pista-dark); }
+  .buyer .slot-more b { display: block; color: var(--ink); font-size: 18px; margin-bottom: 4px; }
+  .buyer .slot-more__ico { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--pista); color: var(--ink); }
+  .buyer .slot-more__ico .ico { width: 22px; height: 22px; }
   .buyer .ocard-more p { max-width: 420px; color: var(--muted); font-size: 15px; }
   .buyer .ocard-more__ico {
     display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%;

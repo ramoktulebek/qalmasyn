@@ -8,9 +8,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
-  <link rel="icon" type="image/svg+xml" href="../img/logo.svg?v=2612041131">
-  <link rel="stylesheet" href="../styles.css?v=2612041131">
-  <link rel="stylesheet" href="app.css?v=2612041131">
+  <link rel="icon" type="image/svg+xml" href="../img/logo.svg?v=2612041224">
+  <link rel="stylesheet" href="../styles.css?v=2612041224">
+  <link rel="stylesheet" href="app.css?v=2612041224">
 </head>
 <body class="app buyer">
 
@@ -24,7 +24,7 @@
 
 <header class="topbar">
   <div class="appwrap topbar__inner">
-    <a href="../index.html" class="logo"><img class="logo__mark" src="../img/logo.svg?v=2612041131" alt="" width="34" height="34"><span>Bereke <span class="logo__accent">Box</span></span></a>
+    <a href="../index.html" class="logo"><img class="logo__mark" src="../img/logo.svg?v=2612041224" alt="" width="34" height="34"><span>Bereke <span class="logo__accent">Box</span></span></a>
     <label class="search">
       <span data-icon="search"></span>
       <input id="search" type="search" placeholder="Найти заведение" autocomplete="off">
@@ -41,6 +41,22 @@
 
 <div class="appwrap">
   <section data-view="list">
+    <!-- Телефон: вместо большого баннера — одна плашка, чтобы пакеты были видны на первом экране -->
+    <div class="today">
+      <div class="today__text">
+        <p class="today__label"><span data-icon="pin"></span>Актау · сегодня вечером</p>
+        <p class="today__title" id="today-title"></p>
+        <p class="today__sub" id="today-sub"></p>
+      </div>
+      <svg class="today__art" viewBox="0 0 96 80" aria-hidden="true">
+        <circle cx="58" cy="46" r="30" fill="#f4a58f" opacity=".35"/>
+        <circle cx="58" cy="46" r="20" fill="#e65c3a"/>
+        <path d="M0 52q12-6 24 0t24 0t24 0t24 0V80H0z" fill="#c4d99a"/>
+        <path d="M0 62q12-6 24 0t24 0t24 0t24 0V80H0z" fill="#7fa36b"/>
+        <path d="M0 72q12-5 24 0t24 0t24 0t24 0V80H0z" fill="#1b3b2b"/>
+      </svg>
+    </div>
+
     <div class="sea">
       <div class="sea__text">
         <p class="sea__label"><span data-icon="pin"></span>Актау · вечерние пакеты</p>
@@ -184,7 +200,7 @@
 
   <footer class="appfoot">
     <div class="appfoot__brand">
-      <img src="../img/logo.svg?v=2612041131" alt="" width="40" height="40">
+      <img src="../img/logo.svg?v=2612041224" alt="" width="40" height="40">
       <div>
         <b>Bereke Box</b>
         <span>Вечерние пакеты еды со скидкой. Актау.</span>
@@ -210,16 +226,16 @@
 
 <dialog class="sheet" id="sheet"><div class="sheet__inner" id="sheet-body"></div></dialog>
 
-<script src="config.js?v=2612041131"></script>
-<script src="store.js?v=2612041131"></script>
+<script src="config.js?v=2612041224"></script>
+<script src="store.js?v=2612041224"></script>
 <script>
   // Библиотека сервера нужна только в рабочем режиме (когда в config.js есть ключи)
   if ((window.QALMASYN_CONFIG || {}).supabaseUrl) {
     document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"><\/script>');
   }
 </script>
-<script src="store-remote.js?v=2612041131"></script>
-<script src="map.js?v=2612041131"></script>
-<script src="buyer.js?v=2612041131"></script>
+<script src="store-remote.js?v=2612041224"></script>
+<script src="map.js?v=2612041224"></script>
+<script src="buyer.js?v=2612041224"></script>
 </body>
 </html>
