@@ -17,8 +17,12 @@
   // Сколько колонок у сетки пакетов и заведений на компьютере (как в app.css): 4 на широком экране, иначе 3
   const WIDE = window.matchMedia('(min-width: 1400px)');
   const cols = () => (WIDE.matches ? 4 : 3);
-  const fillGap = (n) => (state.search || !(n % cols()) ? 0 : cols() - (n % cols()));
+  const fillGap = (n, c = cols()) => (state.search || !(n % c) ? 0 : c - (n % c));
   WIDE.addEventListener('change', () => renderList());
+  // Заведения на узком компьютере (960–1199) — в 2 колонки (buyer.css), иначе названия обрезаются
+  const NARROW = window.matchMedia('(min-width: 960px) and (max-width: 1199px)');
+  const vcols = () => (NARROW.matches ? 2 : cols());
+  NARROW.addEventListener('change', () => renderPartners());
 
   // ===== Поиск: «арабика» находит «Arabica», «кофейня» — все кофейни =====
   // Кириллицу (вместе с казахскими буквами) переводим в латиницу и упрощаем похожие звуки
@@ -194,6 +198,7 @@
     $$('[data-cat]').forEach((b) => b.classList.toggle('is-active', b.dataset.cat === state.category));
     renderList();
     syncUrl();
+    syncSide();
   }
 
   function setPill(key, on) {
@@ -204,6 +209,7 @@
     });
     if (key === 'near' && on && !here) locate();
     renderList();
+    syncSide();
   }
   $('#cats').addEventListener('click', (e) => {
     const btn = e.target.closest('[data-cat]');
@@ -264,9 +270,6 @@
     // Пусто, потому что время выдачи прошло, или потому что всё разобрали
     const ended = all.some((o) => Store.available(o) && slotOf(o, now).kind === 'ended');
     const emptyTitle = ended ? 'Выдача на сегодня закончилась' : all.length ? 'Пакеты на сегодня разобрали' : 'Пакетов пока нет';
-    $('#list-sub').textContent = total
-      ? `Сегодня вечером можно забрать ${total} ${plural(total, ['пакет', 'пакета', 'пакетов'])} в ${venuesOpen} ${plural(venuesOpen, ['заведении', 'заведениях', 'заведениях'])}.`
-      : `${emptyTitle}. Загляни завтра!`;
 
     // Плашка на телефоне: сколько пакетов и когда ближайшая выдача
     const nowVenues = new Set(open.filter((o) => slotOf(o, now).kind === 'now').map((o) => o.venueId)).size;
@@ -279,6 +282,15 @@
       : tgOn() && Store.CONFIG.telegramBot
         ? `<a class="today__tg" href="https://t.me/${encodeURIComponent(Store.CONFIG.telegramBot)}?start=all" target="_blank" rel="noopener">${icon('bell')}Сообщить в Telegram, когда появятся</a>`
         : 'Новые пакеты появляются к вечеру — загляни завтра';
+
+    // Карточка «Сегодня в Актау» в баннере (компьютер); при фильтре/поиске баннер прячем — сразу результаты
+    $('.hero').classList.toggle('is-off', state.category !== 'all' || Boolean(state.search) || state.pills.size > 0);
+    $('#hero-num').textContent = total;
+    $('#hero-unit').textContent = `${plural(total, ['пакет', 'пакета', 'пакетов'])} со скидкой`;
+    $('#hero-sub').textContent = total
+      ? [`в ${venuesOpen} ${plural(venuesOpen, ['заведении', 'заведениях', 'заведениях'])}`,
+        nowVenues ? 'выдача уже идёт' : next ? `ближайшая выдача в ${next.pickupFrom}` : ''].filter(Boolean).join(' · ')
+      : `${emptyTitle}. Загляни завтра!`;
 
     // Счётчики в плитках категорий (видны только на компьютере)
     $$('[data-count]').forEach((el) => {
@@ -366,7 +378,7 @@
           </span>
           <span class="ocard__title">Сюрприз-пакет · ${cat.label}</span>
           <span class="ocard__meta">${icon('clock')}Сегодня ${o.pickupFrom}–${o.pickupTo} · ${distLabel(v) || esc(v.district)}</span>
-          <span class="ocard__price">${fmt(Store.buyerPrice(o))} <s>${fmt(o.oldPrice)}</s></span>
+          <span class="ocard__price">${fmt(Store.buyerPrice(o))} <s>${fmt(o.oldPrice)}</s><span class="ocard__qty${left && left <= 2 ? ' is-hot' : ''}">${leftLabel}</span></span>
         </span>
       </button>`;
   }
@@ -417,6 +429,19 @@
     $('#partners').innerHTML = venueListHTML(venues);
     $('#tg-all').innerHTML = tgHTML(null, { wide: true });
 
+    // «Наши заведения»: круглые логотипы, сначала те, у кого есть пакеты
+    const strip = Store.venues().map((v) => [v, venueStats(v)]).sort((a, b) => b[1].left - a[1].left);
+    $('#pstrip-wrap').hidden = !strip.length || state.category !== 'all';
+    $('#pstrip').innerHTML = strip.map(([v, s]) => `
+      <button type="button" class="pcircle${s.left ? ' has-offers' : ''}" data-venue="${esc(v.name)}">
+        <span class="pcircle__logo">${logo(v)}</span>
+        <b>${esc(v.name)}</b>
+        <small>${s.slot ? `сегодня ${s.slot}` : 'сегодня без пакетов'}</small>
+      </button>`).join('');
+    const nv = Store.venues().length;
+    $('#fact-venues').textContent = nv;
+    $('#fact-venues-l').textContent = `${plural(nv, ['заведение-партнёр', 'заведения-партнёра', 'заведений-партнёров'])} в Актау`;
+
     // Под пакетами — заведения выбранной категории («Заведения: кофейни»)
     const picked = state.category !== 'all';
     $('#cat-venues-head').hidden = !picked;
@@ -429,7 +454,7 @@
 
   function venueListHTML(venues) {
     // На компьютере пустое место в последнем ряду занимает приглашение для заведений
-    const gap = fillGap(venues.length);
+    const gap = fillGap(venues.length, vcols());
     const join = gap ? `
       <a class="vitem-more" href="partner.html" style="--span:${gap}">
         <span class="vitem-more__ico">${icon('bag')}</span>
@@ -456,6 +481,7 @@
   }
   $('#partners').addEventListener('click', openVenueOffers);
   $('#cat-venues').addEventListener('click', openVenueOffers);
+  $('#pstrip').addEventListener('click', openVenueOffers);
 
   $('#offers').addEventListener('click', (e) => {
     if (e.target.closest('[data-go-map]')) { switchTab('map'); return; }
@@ -812,6 +838,7 @@
     if (tab === 'map') openMap();
     if (tab === 'impact') renderImpact();
     if (changed) syncUrl(push);
+    syncSide();
   }
   $$('[data-tab]').forEach((b) => b.addEventListener('click', () => switchTab(b.dataset.tab)));
 
@@ -831,6 +858,44 @@
     if (cat !== state.category) setCategory(cat);
   }
   window.addEventListener('popstate', readUrl);
+
+  // ===== Боковое меню (компьютер) =====
+  function syncSide() {
+    const key = tabNow !== 'list' ? tabNow
+      : state.pills.has('fav') ? 'fav' : state.category === 'all' ? 'list' : `cat:${state.category}`;
+    $$('[data-side]').forEach((b) => b.classList.toggle('is-active', b.dataset.side === key));
+  }
+  function goOffers() {
+    const head = $('#offers').previousElementSibling;
+    const top = head.getBoundingClientRect().top + window.scrollY - $('.topbar').getBoundingClientRect().bottom - 12;
+    window.scrollTo({ top, behavior: 'smooth' });
+  }
+  $('.side').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-side]');
+    if (!b) return;
+    const key = b.dataset.side;
+    if (key === 'list' || key.startsWith('cat:')) {
+      if (state.pills.has('fav')) setPill('fav', false);
+      setCategory(key === 'list' ? 'all' : key.slice(4));
+      switchTab('list');
+      if (key !== 'list') goOffers();
+    } else if (key === 'fav') {
+      switchTab('list');
+      if (!state.pills.has('fav')) setPill('fav', true);
+      goOffers();
+    } else {
+      switchTab(key);
+    }
+    syncSide();
+  });
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('[data-go-offers]')) return;
+    switchTab('list');
+    goOffers();
+  });
+  // Боковое меню прилипает под шапкой: её высота разная в демо и в рабочем режиме
+  const setHdr = () => document.body.style.setProperty('--hdr-h', `${Math.round($('.topbar').getBoundingClientRect().bottom)}px`);
+  window.addEventListener('resize', setHdr);
 
   // «Вопросы и ответы» в подвале — на вкладке «Пакеты»
   document.addEventListener('click', (e) => {
@@ -878,9 +943,16 @@
   // ===== Старт =====
   if (Store.mode === 'live') document.body.classList.add('is-live');
   readUrl();
+  setHdr();
+  syncSide();
   $('#offers').innerHTML = '<div class="empty">Загружаем пакеты…</div>';
   Store.start('buyer')
-    .then(() => { lastStatuses = statusMap(); renderList(); renderMy(); renderImpact(); openVenueFromUrl(); })
+    .then(() => {
+      lastStatuses = statusMap(); renderList(); renderMy(); renderImpact(); openVenueFromUrl();
+      const bot = Store.CONFIG.telegramBot;
+      if (bot) { $('#hdr-tg').href = `https://t.me/${encodeURIComponent(bot)}?start=all`; $('#hdr-tg').hidden = false; }
+      setHdr();
+    })
     .catch(() => {
       $('#offers').innerHTML = '<div class="empty">Не удалось загрузить пакеты.<br>Проверь интернет и обнови страницу.</div>';
     });

@@ -8,9 +8,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
-  <link rel="icon" type="image/svg+xml" href="../img/logo.svg?v=2612041342">
-  <link rel="stylesheet" href="../styles.css?v=2612041342">
-  <link rel="stylesheet" href="app.css?v=2612041342">
+  <link rel="icon" type="image/svg+xml" href="../img/logo.svg?v=2612041510">
+  <link rel="stylesheet" href="../styles.css?v=2612041510">
+  <link rel="stylesheet" href="app.css?v=2612041510">
+  <link rel="stylesheet" href="buyer.css?v=2612041510">
 </head>
 <body class="app buyer">
 
@@ -24,20 +25,41 @@
 
 <header class="topbar">
   <div class="appwrap topbar__inner">
-    <a href="../index.html" class="logo"><img class="logo__mark" src="../img/logo.svg?v=2612041342" alt="" width="34" height="34"><span>Bereke <span class="logo__accent">Box</span></span></a>
+    <a href="../index.html" class="logo"><img class="logo__mark" src="../img/logo.svg?v=2612041510" alt="" width="34" height="34"><span>Bereke <span class="logo__accent">Box</span></span></a>
     <label class="search">
       <span data-icon="search"></span>
       <input id="search" type="search" placeholder="Найти заведение" autocomplete="off">
     </label>
-    <nav class="topnav" aria-label="Разделы">
-      <button type="button" data-tab="list" class="is-active"><span data-icon="bag"></span>Пакеты</button>
-      <button type="button" data-tab="venues"><span data-icon="store"></span>Заведения</button>
-      <button type="button" data-tab="map"><span data-icon="map"></span>Карта</button>
-      <button type="button" data-tab="my"><span data-icon="ticket"></span>Мои брони<b class="tabbar__badge js-my-badge" hidden></b></button>
-      <button type="button" data-tab="impact"><span data-icon="leaf"></span>Мой вклад</button>
+    <nav class="hdr-links" aria-label="О сервисе">
+      <a href="partner.html">Для заведений</a>
+      <a href="pitch.html">Условия</a>
+      <a href="#help" data-go-help>Помощь</a>
     </nav>
+    <span class="hdr-city"><span data-icon="pin"></span>Актау</span>
+    <a class="hdr-tg" id="hdr-tg" target="_blank" rel="noopener" hidden><span data-icon="bell"></span>Telegram</a>
+    <button type="button" class="hdr-my" data-tab="my" aria-label="Мои брони"><span data-icon="ticket"></span><b class="tabbar__badge js-my-badge" hidden></b></button>
   </div>
 </header>
+
+<div class="shell">
+<aside class="side" aria-label="Разделы">
+  <nav class="side__nav">
+    <button type="button" data-side="list"><span data-icon="bag"></span>Пакеты</button>
+    <button type="button" data-side="cat:bakery"><span data-icon="bakery"></span>Пекарни</button>
+    <button type="button" data-side="cat:coffee"><span data-icon="coffee"></span>Кофейни</button>
+    <button type="button" data-side="cat:meals"><span data-icon="meals"></span>Готовая еда</button>
+    <button type="button" data-side="cat:sweets"><span data-icon="sweets"></span>Десерты</button>
+    <button type="button" data-side="venues"><span data-icon="store"></span>Заведения</button>
+    <button type="button" data-side="map"><span data-icon="map"></span>Карта</button>
+    <button type="button" data-side="fav"><span data-icon="heart"></span>Избранное</button>
+    <button type="button" data-side="my"><span data-icon="ticket"></span>Мои брони<b class="tabbar__badge js-my-badge" hidden></b></button>
+    <button type="button" data-side="impact"><span data-icon="leaf"></span>Мой вклад</button>
+  </nav>
+  <div class="side__foot">
+    <a href="partner.html" class="side__partner"><span data-icon="store"></span>Стать партнёром</a>
+    <a href="#help" data-go-help><span data-icon="help"></span>Помощь</a>
+  </div>
+</aside>
 
 <div class="appwrap">
   <section data-view="list">
@@ -57,38 +79,41 @@
       </svg>
     </div>
 
-    <div class="sea">
-      <div class="sea__text">
-        <p class="sea__label"><span data-icon="pin"></span>Актау · вечерние пакеты</p>
-        <h1 class="sea__title">Свежая еда со скидкой,<br>а не в мусор.</h1>
-        <p class="sea__sub" id="list-sub"></p>
-      </div>
-      <ol class="sea__how" aria-label="Как это работает">
-        <li><b>1</b><span><strong>Выбери пакет</strong>Остатки дня со скидкой до 70%</span></li>
-        <li><b>2</b><span><strong>Забронируй в 2 клика</strong>Пакет отложат для тебя</span></li>
-        <li><b>3</b><span><strong>Забери вечером</strong>Покажи код и оплати Kaspi QR на кассе</span></li>
-      </ol>
-      <svg class="sea__art" viewBox="0 0 400 120" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-        <circle cx="318" cy="74" r="54" fill="#f4a58f" opacity=".35"/>
-        <circle cx="318" cy="74" r="36" fill="#e65c3a"/>
-        <path d="M52 34q6-6 12 0q6-6 12 0M92 22q4-4 8 0q4-4 8 0" fill="none" stroke="#1b3b2b" stroke-width="2" stroke-linecap="round" opacity=".55"/>
-        <path d="M0 74q25-12 50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0V120H0z" fill="#c4d99a"/>
-        <path d="M0 92q25-12 50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0V120H0z" fill="#7fa36b"/>
-        <path d="M0 108q25-9 50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0V120H0z" fill="#1b3b2b"/>
-      </svg>
-      <svg class="sea__art sea__art--wide" viewBox="0 0 1200 140" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-        <circle cx="1010" cy="80" r="66" fill="#f4a58f" opacity=".35"/>
-        <circle cx="1010" cy="80" r="44" fill="#e65c3a"/>
-        <path d="M820 34q7-7 14 0q7-7 14 0M866 20q5-5 10 0q5-5 10 0" fill="none" stroke="#1b3b2b" stroke-width="2.2" stroke-linecap="round" opacity=".55"/>
-        <path d="M0 84q25-12 50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0V140H0z" fill="#c4d99a"/>
-        <path d="M0 104q25-12 50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0V140H0z" fill="#7fa36b"/>
-        <path d="M0 124q25-12 50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0V140H0z" fill="#1b3b2b"/>
-      </svg>
-    </div>
-
     <div class="filters">
       <div class="cats" id="cats"></div>
       <div class="pills" id="pills"></div>
+    </div>
+
+    <!-- Компьютер: текст слева, карточка «сегодня» справа -->
+    <div class="hero">
+      <div class="hero__text">
+        <p class="hero__label"><span data-icon="pin"></span>Актау · вечерние пакеты еды</p>
+        <h1 class="hero__title">Свежая еда со скидкой,<br>а не в мусор.</h1>
+        <p class="hero__sub">Пекарни, кофейни и кафе отдают остатки дня со скидкой до 70%. Забронируй пакет в 2 клика и забери вечером.</p>
+        <div class="hero__actions">
+          <button type="button" class="btn btn--dark" data-go-offers>Выбрать пакет <span data-icon="arrow"></span></button>
+          <a class="btn btn--soft" href="partner.html">Для заведений</a>
+        </div>
+        <ol class="hero__how" aria-label="Как это работает">
+          <li><b>1</b><strong>Выбери пакет</strong>Остатки дня до −70%</li>
+          <li><b>2</b><strong>Забронируй</strong>Пакет отложат для тебя</li>
+          <li><b>3</b><strong>Забери вечером</strong>Код и Kaspi QR на кассе</li>
+        </ol>
+      </div>
+      <div class="hero__card">
+        <p class="hero__cardlabel">Сегодня в Актау</p>
+        <p class="hero__num" id="hero-num">0</p>
+        <p class="hero__unit" id="hero-unit"></p>
+        <p class="hero__cardsub" id="hero-sub"></p>
+        <button type="button" class="btn btn--white" data-go-offers>Смотреть пакеты</button>
+        <svg class="hero__art" viewBox="0 0 400 120" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+          <circle cx="300" cy="72" r="48" fill="#e65c3a" opacity=".25"/>
+          <circle cx="300" cy="72" r="31" fill="#e65c3a"/>
+          <path d="M0 78q25-12 50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0V120H0z" fill="#2f6b45"/>
+          <path d="M0 94q25-12 50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0V120H0z" fill="#4c8a5c"/>
+          <path d="M0 108q25-12 50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0V120H0z" fill="#d8e6b8"/>
+        </svg>
+      </div>
     </div>
 
     <div class="sechead">
@@ -104,9 +129,17 @@
     </div>
     <div class="vlist" id="cat-venues" hidden></div>
 
+    <div id="pstrip-wrap" hidden>
+      <div class="sechead">
+        <h2>Наши заведения</h2>
+        <button type="button" class="sechead__link" data-tab="venues">Все заведения →</button>
+      </div>
+      <div class="pstrip" id="pstrip"></div>
+    </div>
+
     <div class="facts">
+      <div class="fact"><b id="fact-venues">—</b><span id="fact-venues-l">заведений-партнёров в Актау</span></div>
       <div class="fact"><b>до −70%</b><span>от обычной цены, скидка видна в карточке</span></div>
-      <div class="fact"><b>2 клика</b><span>чтобы забронировать пакет</span></div>
       <div class="fact"><b>Kaspi QR</b><span>оплата пакета на кассе заведения</span></div>
       <div class="fact"><b>Вечером</b><span>самовывоз в указанное время</span></div>
     </div>
@@ -122,8 +155,8 @@
       <svg class="biz__art" viewBox="0 0 220 180" aria-hidden="true">
         <circle cx="150" cy="96" r="62" fill="#e65c3a"/>
         <circle cx="150" cy="96" r="84" fill="none" stroke="#e65c3a" stroke-width="2" opacity=".35"/>
-        <path d="M70 70h64l6 86H64z" fill="#f4cf9e" stroke="#ecf1e3" stroke-width="3" stroke-linejoin="round"/>
-        <path d="M68 56h62a7 7 0 0 1 0 14H68z" fill="#e9b97f" stroke="#ecf1e3" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M70 70h64l6 86H64z" fill="#f4cf9e" stroke="#1b3b2b" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M68 56h62a7 7 0 0 1 0 14H68z" fill="#e9b97f" stroke="#1b3b2b" stroke-width="3" stroke-linejoin="round"/>
         <path d="M86 128c-1-15 9-26 25-26 1 16-9 26-25 26z" fill="#4c9a52"/>
         <path d="M89 125l17-18" stroke="#2f6b3a" stroke-width="2.5" stroke-linecap="round"/>
       </svg>
@@ -205,7 +238,7 @@
 
   <footer class="appfoot">
     <div class="appfoot__brand">
-      <img src="../img/logo.svg?v=2612041342" alt="" width="40" height="40">
+      <img src="../img/logo.svg?v=2612041510" alt="" width="40" height="40">
       <div>
         <b>Bereke Box</b>
         <span>Вечерние пакеты еды со скидкой. Актау.</span>
@@ -220,6 +253,7 @@
     <small class="appfoot__copy">© 2026 Bereke Box</small>
   </footer>
 </div>
+</div>
 
 <nav class="tabbar">
   <button type="button" data-tab="list" class="is-active"><span data-icon="bag"></span><span>Пакеты</span></button>
@@ -231,16 +265,16 @@
 
 <dialog class="sheet" id="sheet"><div class="sheet__inner" id="sheet-body"></div></dialog>
 
-<script src="config.js?v=2612041342"></script>
-<script src="store.js?v=2612041342"></script>
+<script src="config.js?v=2612041510"></script>
+<script src="store.js?v=2612041510"></script>
 <script>
   // Библиотека сервера нужна только в рабочем режиме (когда в config.js есть ключи)
   if ((window.QALMASYN_CONFIG || {}).supabaseUrl) {
     document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"><\/script>');
   }
 </script>
-<script src="store-remote.js?v=2612041342"></script>
-<script src="map.js?v=2612041342"></script>
-<script src="buyer.js?v=2612041342"></script>
+<script src="store-remote.js?v=2612041510"></script>
+<script src="map.js?v=2612041510"></script>
+<script src="buyer.js?v=2612041510"></script>
 </body>
 </html>
