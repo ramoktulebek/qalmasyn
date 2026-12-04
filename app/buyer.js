@@ -56,7 +56,68 @@
     ['discount', 'tag', 'Скидка 60%+'],
     ['soon', 'clock', 'Скоро выдача'],
     ['last', 'fire', 'Последние'],
+    ['near', 'locate', 'Рядом'],
+    ['fav', 'heart', 'Избранное'],
   ];
+
+  // ===== Избранные заведения (хранятся на этом телефоне) =====
+  const FAV_KEY = `bereke_favs_${Store.mode}`;
+  const favs = new Set((() => { try { return JSON.parse(localStorage.getItem(FAV_KEY)) || []; } catch (e) { return []; } })());
+  const isFav = (id) => favs.has(String(id));
+  const favHTML = (v) => `<span class="fav${isFav(v.id) ? ' is-on' : ''}" role="button" tabindex="0" data-fav="${esc(v.id)}"
+    aria-pressed="${isFav(v.id)}" aria-label="${isFav(v.id) ? 'Убрать из избранного' : 'В избранное'}: ${esc(v.name)}">${icon('heart')}</span>`;
+
+  function toggleFav(id) {
+    id = String(id);
+    const on = !favs.has(id);
+    on ? favs.add(id) : favs.delete(id);
+    try { localStorage.setItem(FAV_KEY, JSON.stringify([...favs])); } catch (e) { /* нет места — не страшно */ }
+    toast(on ? 'Добавили в избранное ♥' : 'Убрали из избранного');
+    renderList();
+    renderMapCard();
+  }
+  // Сердце лежит внутри карточки: перехватываем нажатие раньше, чтобы не открылась сама карточка
+  function favPress(e) {
+    const el = e.target.closest?.('[data-fav]');
+    if (!el) return;
+    if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return;
+    e.preventDefault();
+    e.stopPropagation();
+    toggleFav(el.dataset.fav);
+  }
+  document.addEventListener('click', favPress, true);
+  document.addEventListener('keydown', favPress, true);
+
+  // ===== «Рядом»: расстояние до заведения =====
+  let here = null;
+  function distKm(v) {
+    const p = here && v && Maps.pointOf(v);
+    if (!p) return null;
+    const r = Math.PI / 180;
+    const a = Math.sin(((p.lat - here.lat) * r) / 2) ** 2
+      + Math.cos(here.lat * r) * Math.cos(p.lat * r) * Math.sin(((p.lng - here.lng) * r) / 2) ** 2;
+    return { km: 12742 * Math.asin(Math.sqrt(a)), approx: p.approx };
+  }
+  const distLabel = (v) => {
+    const d = distKm(v);
+    if (!d) return '';
+    const s = d.km < 1 ? `${Math.max(100, Math.round(d.km * 10) * 100)} м`
+      : `${new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 1 }).format(d.km)} км`;
+    return (d.approx ? '≈' : '') + s;
+  };
+  const byDistance = (a, b) => (distKm(a)?.km ?? 1e9) - (distKm(b)?.km ?? 1e9);
+
+  function locate() {
+    if (!navigator.geolocation) { toast('Телефон не даёт определить место'); setPill('near', false); return; }
+    toast('Ищем, где ты…');
+    navigator.geolocation.getCurrentPosition((pos) => {
+      here = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+      renderList();
+    }, () => {
+      toast('Не получилось определить место. Разреши доступ к геолокации');
+      setPill('near', false);
+    }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 300000 });
+  }
 
   $('#cats').innerHTML = CAT_LIST.map(([key, label, ic]) => `
     <button class="cat${key === 'all' ? ' is-active' : ''}" data-cat="${key}">
@@ -69,8 +130,19 @@
 
   // Одна категория на витрине и во вкладке «Заведения»
   function setCategory(key) {
-    state.category = key;
-    $$('[data-cat]').forEach((b) => b.classList.toggle('is-active', b.dataset.cat === key));
+    state.category = VCATS[key] ? key : 'all';
+    $$('[data-cat]').forEach((b) => b.classList.toggle('is-active', b.dataset.cat === state.category));
+    renderList();
+    syncUrl();
+  }
+
+  function setPill(key, on) {
+    on ? state.pills.add(key) : state.pills.delete(key);
+    $$(`[data-pill="${key}"]`).forEach((b) => {
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-pressed', String(on));
+    });
+    if (key === 'near' && on && !here) locate();
     renderList();
   }
   $('#cats').addEventListener('click', (e) => {
@@ -80,16 +152,13 @@
   $('#vcats').addEventListener('click', (e) => {
     const btn = e.target.closest('[data-cat]');
     if (btn) setCategory(btn.dataset.cat);
+    const pill = e.target.closest('[data-pill]');
+    if (pill) setPill(pill.dataset.pill, !state.pills.has(pill.dataset.pill));
   });
 
   $('#pills').addEventListener('click', (e) => {
     const btn = e.target.closest('[data-pill]');
-    if (!btn) return;
-    const key = btn.dataset.pill;
-    state.pills.has(key) ? state.pills.delete(key) : state.pills.add(key);
-    btn.classList.toggle('is-active', state.pills.has(key));
-    btn.setAttribute('aria-pressed', String(state.pills.has(key)));
-    renderList();
+    if (btn) setPill(btn.dataset.pill, !state.pills.has(btn.dataset.pill));
   });
 
   // Результаты ниже баннера: при начале поиска прокручиваем к ним, чтобы было видно, что поиск сработал
@@ -120,6 +189,7 @@
     if (!findIn(`${venueText(v)} ${offerText(o)}`)) return false;
     if (state.pills.has('discount') && discount(o) < 60) return false;
     if (state.pills.has('last') && !(left > 0 && left <= 2)) return false;
+    if (state.pills.has('fav') && !isFav(o.venueId)) return false;
     return true;
   }
 
@@ -140,6 +210,7 @@
 
     const list = all.filter(matches).sort((a, b) =>
       (Store.available(b) > 0) - (Store.available(a) > 0)
+      || (state.pills.has('near') && here ? byDistance(Store.venue(a.venueId), Store.venue(b.venueId)) : 0)
       || (state.pills.has('soon') ? a.pickupFrom.localeCompare(b.pickupFrom) : discount(b) - discount(a)));
 
     $('#list-count').textContent = list.length ? `${list.length} ${plural(list.length, ['предложение', 'предложения', 'предложений'])}` : '';
@@ -156,7 +227,9 @@
       </div>` : '';
     $('#offers').innerHTML = list.length
       ? list.map(offerHTML).join('') + more
-      : `<div class="empty">Ничего не нашлось.<br>Попробуй другую категорию или убери фильтры.</div>`;
+      : state.pills.has('fav') && !favs.size
+        ? `<div class="empty">В избранном пока пусто.<br>Нажми ${icon('heart')} на карточке, чтобы следить за любимыми заведениями.</div>`
+        : `<div class="empty">Ничего не нашлось.<br>Попробуй другую категорию или убери фильтры.</div>`;
 
     renderPartners();
   }
@@ -174,6 +247,7 @@
             : `<span class="ocard__emoji">${cat.emoji}</span>`}
           <span class="ocard__badge">−${discount(o)}%</span>
           <span class="ocard__left${left && left <= 2 ? ' is-hot' : ''}">${leftLabel}</span>
+          ${favHTML(v)}
         </span>
         <span class="ocard__body">
           <span class="ocard__venue">
@@ -182,7 +256,7 @@
             ${v.rating ? `<span class="ocard__rating">${icon('star')}${v.rating}</span>` : ''}
           </span>
           <span class="ocard__title">Сюрприз-пакет · ${cat.label}</span>
-          <span class="ocard__meta">${icon('clock')}Сегодня ${o.pickupFrom}–${o.pickupTo} · ${esc(v.district)}</span>
+          <span class="ocard__meta">${icon('clock')}Сегодня ${o.pickupFrom}–${o.pickupTo} · ${distLabel(v) || esc(v.district)}</span>
           <span class="ocard__price">${fmt(Store.buyerPrice(o))} <s>${fmt(o.oldPrice)}</s></span>
         </span>
       </button>`;
@@ -199,7 +273,7 @@
   function venueItemHTML(v, clickable = true) {
     const { left, slot } = venueStats(v);
     const tag = clickable ? 'button' : 'div';
-    const meta = [v.type, v.address].filter(Boolean).map(esc).join(' · ');
+    const meta = [v.type, v.address, distLabel(v)].filter(Boolean).map(esc).join(' · ');
     return `
       <${tag} class="vitem${left ? '' : ' is-empty'}"${clickable ? ` type="button" data-venue="${esc(v.name)}"` : ''}>
         <span class="vitem__logo">${logo(v)}</span>
@@ -208,19 +282,25 @@
           <span class="vitem__meta">${meta}</span>
           <span class="vitem__meta">${slot ? `${icon('clock')}сегодня ${slot}` : 'сегодня без пакетов'}</span>
         </span>
+        ${favHTML(v)}
         <span class="vitem__side"><b>${left}</b><small>${plural(left, ['пакет', 'пакета', 'пакетов'])}</small></span>
       </${tag}>`;
   }
 
-  const venuesOf = (key) => Store.venues().filter((v) => inCat(v, key) && venueFound(v))
-    .map((v) => [v, venueStats(v).left]).sort((a, b) => b[1] - a[1]).map(([v]) => v);
+  const venuesOf = (key) => Store.venues()
+    .filter((v) => inCat(v, key) && venueFound(v) && (!state.pills.has('fav') || isFav(v.id)))
+    .map((v) => [v, venueStats(v).left])
+    .sort((a, b) => (state.pills.has('near') && here ? byDistance(a[0], b[0]) : 0) || b[1] - a[1])
+    .map(([v]) => v);
 
   function renderPartners() {
     // Чипы категорий во вкладке «Заведения» — с числом заведений
     $('#vcats').innerHTML = CAT_LIST.map(([key, label]) => {
       const n = Store.venues().filter((v) => inCat(v, key)).length;
       return `<button type="button" class="chip${key === state.category ? ' is-active' : ''}" data-cat="${key}">${label}<small>${n}</small></button>`;
-    }).join('');
+    }).join('') + `<span class="vchips__sep" aria-hidden="true"></span>`
+      + [['near', 'locate', 'Рядом'], ['fav', 'heart', `Избранные<small>${favs.size}</small>`]].map(([key, ic, label]) =>
+        `<button type="button" class="chip chip--line${state.pills.has(key) ? ' is-active' : ''}" data-pill="${key}" aria-pressed="${state.pills.has(key)}">${icon(ic)}${label}</button>`).join('');
 
     const venues = venuesOf(state.category);
     $('#venues-count').textContent = venues.length
@@ -249,6 +329,7 @@
     return venues.length
       ? venues.map((v) => venueItemHTML(v)).join('') + join
       : state.search ? '<div class="empty">Такого заведения пока нет.<br>Проверь название или очисти поиск.</div>'
+      : state.pills.has('fav') ? `<div class="empty">Здесь будут избранные заведения.<br>Нажми ${icon('heart')} на заведении, чтобы добавить.</div>`
       : state.category !== 'all' ? '<div class="empty">Заведений этого типа пока нет.</div>'
       : '<div class="empty">Скоро здесь появятся заведения.</div>';
   }
@@ -603,14 +684,45 @@
   });
 
   // ===== Вкладки =====
-  function switchTab(tab) {
+  const TABS = ['list', 'venues', 'map', 'my', 'impact'];
+  let tabNow = 'list';
+  function switchTab(tab, { push = true } = {}) {
+    if (!TABS.includes(tab)) tab = 'list';
+    const changed = tab !== tabNow;
+    tabNow = tab;
     $$('[data-tab]').forEach((b) => b.classList.toggle('is-active', b.dataset.tab === tab));
     $$('[data-view]').forEach((v) => { v.hidden = v.dataset.view !== tab; });
     window.scrollTo(0, 0);
     if (tab === 'map') openMap();
     if (tab === 'impact') renderImpact();
+    if (changed) syncUrl(push);
   }
   $$('[data-tab]').forEach((b) => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+  // Ссылкой можно поделиться: ?cat=coffee — категория, #venues — вкладка
+  function syncUrl(push = false) {
+    const u = new URL(location.href);
+    if (state.category === 'all') u.searchParams.delete('cat'); else u.searchParams.set('cat', state.category);
+    u.hash = tabNow === 'list' ? '' : tabNow;
+    const url = u.href.replace(/#$/, '').replace(/([?&][a-z]+)=(?=&|#|$)/g, '$1');
+    if (url === location.href) return;
+    history[push ? 'pushState' : 'replaceState'](null, '', url);
+  }
+  function readUrl() {
+    const cat = new URLSearchParams(location.search).get('cat') || 'all';
+    const tab = location.hash.slice(1) || 'list';   // читаем до setCategory: она переписывает адрес
+    switchTab(tab, { push: false });
+    if (cat !== state.category) setCategory(cat);
+  }
+  window.addEventListener('popstate', readUrl);
+
+  // «Вопросы и ответы» в подвале — на вкладке «Пакеты»
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('[data-go-help]')) return;
+    e.preventDefault();
+    switchTab('list');
+    $('#help').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
 
   // ===== Обновления из панели заведения (в другой вкладке) =====
   function statusMap() {
@@ -630,6 +742,7 @@
 
   // ===== Старт =====
   if (Store.mode === 'live') document.body.classList.add('is-live');
+  readUrl();
   $('#offers').innerHTML = '<div class="empty">Загружаем пакеты…</div>';
   Store.start('buyer')
     .then(() => { lastStatuses = statusMap(); renderList(); renderMy(); renderImpact(); })

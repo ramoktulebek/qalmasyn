@@ -103,6 +103,22 @@
 .ocard__price { margin-top: 6px; font-size: 20px; font-weight: 800; color: var(--green); align-items: baseline !important; }
 .ocard__price s { font-size: 14px; font-weight: 500; color: var(--muted); }
 .ocard.is-soldout { opacity: .5; }
+
+/* Сердце «в избранное» */
+.fav {
+  display: grid; place-items: center; width: 34px; height: 34px; flex-shrink: 0;
+  border-radius: 50%; background: #fff; color: var(--muted); cursor: pointer;
+  box-shadow: 0 2px 8px rgba(27, 59, 43, .12); transition: color .15s ease, transform .15s ease;
+}
+.fav .ico { width: 18px; height: 18px; }
+.fav:hover { color: var(--green); }
+.fav:active { transform: scale(.88); }
+.fav:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.fav.is-on { color: var(--green); }
+.fav.is-on .ico { fill: currentColor; }
+.ocard__img .fav { position: absolute; right: 12px; bottom: 12px; z-index: 1; }
+.vitem .fav { box-shadow: none; background: var(--bg); }
+.empty .ico { width: 16px; height: 16px; vertical-align: -3px; color: var(--green); }
 .ocard.is-soldout .ocard__img { filter: grayscale(1); }
 
 .partners-row { display: flex; gap: 10px; overflow-x: auto; margin: 0 -16px; padding: 0 16px 6px; scrollbar-width: none; }
@@ -121,11 +137,63 @@
 .fact { padding: 16px; border: 1px solid var(--line); border-radius: 18px; }
 .fact b { display: block; font-size: 20px; font-weight: 800; letter-spacing: -.02em; }
 .fact span { font-size: 12px; color: var(--muted); }
+/* Для заведений */
+.biz {
+  position: relative; overflow: hidden; display: grid; margin-top: 28px;
+  padding: 26px 22px 150px; border-radius: 26px; background: var(--ink); color: #fff;
+}
+.biz__label { color: var(--pista); font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 8px; }
+.biz__title { color: #fff; font-size: 26px; line-height: 1.15; letter-spacing: -.02em; margin: 0 0 10px; }
+.biz__sub { color: rgba(255, 255, 255, .78); font-size: 15px; margin-bottom: 18px; }
+.biz__btn { justify-self: start; background: var(--green); color: #fff; }
+.biz__btn:hover { background: var(--green-dark); }
+.biz__art { position: absolute; right: -10px; bottom: -14px; width: 210px; height: auto; }
+
+/* Вопросы и ответы */
+.faq { margin-top: 36px; scroll-margin-top: 90px; }
+.faq__head h2 { font-size: 22px; margin: 0 0 4px; }
+.faq__head p { color: var(--muted); font-size: 14px; margin-bottom: 14px; }
+.faq__list { display: grid; gap: 8px; }
+.faq details { background: #fff; border: 1px solid var(--line); border-radius: 16px; }
+.faq details[open] { border-color: var(--pista-dark); }
+.faq summary {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  padding: 14px 16px; font-weight: 700; font-size: 15px; cursor: pointer; list-style: none;
+}
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after {
+  content: "+"; display: grid; place-items: center; width: 26px; height: 26px; flex-shrink: 0;
+  border-radius: 50%; background: var(--pista); font-size: 18px; font-weight: 600; line-height: 1;
+  transition: transform .2s ease;
+}
+.faq details[open] summary::after { transform: rotate(45deg); }
+.faq details p { padding: 0 16px 16px; color: var(--muted); font-size: 14px; line-height: 1.55; }
+.faq details a { color: var(--green-dark); font-weight: 700; }
+
+/* Подвал */
+.appfoot {
+  display: grid; gap: 14px; margin-top: 40px; padding: 22px 20px;
+  border-radius: 22px; background: var(--sand);
+}
+.appfoot__brand { display: flex; align-items: center; gap: 12px; }
+.appfoot__brand div { display: grid; }
+.appfoot__brand b { font-size: 17px; }
+.appfoot__brand span { color: var(--muted); font-size: 13px; }
+.appfoot__links { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.appfoot__links a { color: var(--ink); font-size: 14px; font-weight: 600; text-decoration: none; }
+.appfoot__links a:hover { color: var(--green-dark); text-decoration: underline; }
+.appfoot__copy { color: var(--muted); font-size: 12px; }
+
 .appbar { display: flex; justify-content: space-between; align-items: center; padding: 14px 0; }
 .appbar__city { font-size: 14px; font-weight: 600; color: var(--muted); }
 .apptitle { font-size: 26px; line-height: 1.2; letter-spacing: -.01em; margin: 6px 0 4px; }
 .appsub { margin-bottom: 16px; font-size: 15px; color: var(--muted); }
 .app .chips.vchips { flex-wrap: wrap; overflow: visible; }
+.vchips__sep { width: 1px; align-self: stretch; margin: 4px 2px; background: var(--line); }
+.chip.chip--line { background: #fff; box-shadow: inset 0 0 0 1px var(--line); }
+.chip.chip--line:hover { box-shadow: inset 0 0 0 1px var(--ink); }
+.chip.chip--line.is-active { background: var(--ink); color: #fff; box-shadow: none; }
+.chip.chip--line small { margin-left: 2px; font-size: 12px; font-weight: 800; opacity: .55; }
 .vchips .chip small { margin-left: 2px; font-size: 12px; font-weight: 800; opacity: .55; }
 .sechead__link { padding: 0; border: 0; background: none; color: var(--green-dark); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; white-space: nowrap; }
 .sechead__link:hover { text-decoration: underline; }
@@ -462,7 +530,9 @@
   .cat { width: auto; min-width: 0; }
   .cat__icon { width: clamp(46px, 14vw, 58px); height: clamp(46px, 14vw, 58px); }
   .cat__label { font-size: 11.5px; line-height: 1.2; white-space: normal; text-align: center; }
-  .pills { flex-wrap: wrap; overflow: visible; }
+  .pills { flex-wrap: wrap; gap: 6px; overflow: visible; }
+  .pills .chip { gap: 5px; padding: 7px 11px; font-size: 13px; }
+  .pills .chip svg { width: 15px; height: 15px; }
 }
 
 @media (min-width: 960px) {
@@ -513,7 +583,7 @@
   .sea__how strong { font-size: 15px; color: var(--ink); }
 
   /* Категории — плитки на всю ширину со счётчиком пакетов, фильтры — колонкой справа */
-  .buyer .filters { display: grid; grid-template-columns: minmax(0, 1fr) 220px; gap: 14px; align-items: stretch; margin-top: 22px; }
+  .buyer .filters { display: grid; gap: 12px; margin-top: 22px; }
   .buyer .cats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; overflow: visible; }
   .buyer .cat {
     width: auto; min-width: 0; justify-content: center; gap: 10px; padding: 16px 8px 14px;
@@ -526,8 +596,7 @@
   .buyer .cat__text { display: grid; justify-items: center; gap: 2px; min-width: 0; }
   .buyer .cat__label { font-size: 15px; font-weight: 700; }
   .buyer .cat__count { display: block; font-size: 13px; color: var(--muted); white-space: nowrap; }
-  .buyer .pills { display: grid; align-content: center; gap: 8px; margin: 0; padding: 0; overflow: visible; }
-  .buyer .pills .chip { justify-content: flex-start; width: 100%; }
+  .buyer .pills { flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; overflow: visible; }
 
   .buyer .sechead { margin-top: 36px; }
   .buyer .sechead h2 { font-size: 26px; }
@@ -566,6 +635,21 @@
   .buyer .vitem-more__ico .ico { width: 24px; height: 24px; }
   .buyer .vitem-more__go { margin-left: auto; color: var(--green-dark); font-weight: 700; font-size: 14px; white-space: nowrap; }
   .buyer .facts { grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 36px; }
+
+  /* Для заведений: текст слева, рисунок справа */
+  .buyer .biz { margin-top: 36px; padding: 44px 48px; grid-template-columns: minmax(0, 620px); }
+  .buyer .biz__title { font-size: 36px; }
+  .buyer .biz__sub { font-size: 16px; }
+  .buyer .biz__art { right: 6%; top: 50%; bottom: auto; width: 280px; transform: translateY(-50%); }
+
+  /* Вопросы: заголовок слева, ответы справа в две колонки */
+  .buyer .faq { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 28px; margin-top: 48px; }
+  .buyer .faq__head h2 { font-size: 26px; }
+  .buyer .faq__list { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 10px; }
+
+  /* Подвал строкой */
+  .buyer .appfoot { grid-template-columns: auto 1fr auto; align-items: center; gap: 28px; margin-top: 56px; padding: 24px 32px; }
+  .buyer .appfoot__links { justify-content: center; gap: 8px 28px; }
 
   .buyer .apptitle { font-size: 34px; margin-top: 28px; }
 
@@ -619,7 +703,8 @@
   .sea__title { font-size: 44px; }
   .sea__how { right: 28px; }
   .sea__how span { font-size: 12px; }
-  .buyer .filters { grid-template-columns: minmax(0, 1fr) 190px; }
   .buyer .cats { gap: 8px; }
+  .buyer .biz__art { width: 220px; right: 3%; }
+  .buyer .faq { grid-template-columns: 1fr; gap: 4px; }
   .buyer .cat__label { font-size: 13px; }
 }

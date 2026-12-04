@@ -8,9 +8,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
-  <link rel="icon" type="image/svg+xml" href="../img/logo.svg?v=2612041047">
-  <link rel="stylesheet" href="../styles.css?v=2612041047">
-  <link rel="stylesheet" href="app.css?v=2612041047">
+  <link rel="icon" type="image/svg+xml" href="../img/logo.svg?v=2612041131">
+  <link rel="stylesheet" href="../styles.css?v=2612041131">
+  <link rel="stylesheet" href="app.css?v=2612041131">
 </head>
 <body class="app buyer">
 
@@ -24,7 +24,7 @@
 
 <header class="topbar">
   <div class="appwrap topbar__inner">
-    <a href="../index.html" class="logo"><img class="logo__mark" src="../img/logo.svg?v=2612041047" alt="" width="34" height="34"><span>Bereke <span class="logo__accent">Box</span></span></a>
+    <a href="../index.html" class="logo"><img class="logo__mark" src="../img/logo.svg?v=2612041131" alt="" width="34" height="34"><span>Bereke <span class="logo__accent">Box</span></span></a>
     <label class="search">
       <span data-icon="search"></span>
       <input id="search" type="search" placeholder="Найти заведение" autocomplete="off">
@@ -94,6 +94,62 @@
       <div class="fact"><b>Kaspi QR</b><span>оплата пакета на кассе заведения</span></div>
       <div class="fact"><b>Вечером</b><span>самовывоз в указанное время</span></div>
     </div>
+
+    <!-- Для заведений -->
+    <aside class="biz">
+      <div class="biz__text">
+        <p class="biz__label">Для заведений Актау</p>
+        <h2 class="biz__title">Остатки дня — в выручку, а не в мусор</h2>
+        <p class="biz__sub">Выставьте пакет за минуту: фото, цена и время выдачи. Брони сразу видны в панели заведения, оплату гость делает по вашему Kaspi QR. Подключение бесплатно.</p>
+        <a class="btn biz__btn" href="partner.html">Подключить заведение →</a>
+      </div>
+      <svg class="biz__art" viewBox="0 0 220 180" aria-hidden="true">
+        <circle cx="150" cy="96" r="62" fill="#e65c3a"/>
+        <circle cx="150" cy="96" r="84" fill="none" stroke="#e65c3a" stroke-width="2" opacity=".35"/>
+        <path d="M70 70h64l6 86H64z" fill="#f4cf9e" stroke="#ecf1e3" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M68 56h62a7 7 0 0 1 0 14H68z" fill="#e9b97f" stroke="#ecf1e3" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M86 128c-1-15 9-26 25-26 1 16-9 26-25 26z" fill="#4c9a52"/>
+        <path d="M89 125l17-18" stroke="#2f6b3a" stroke-width="2.5" stroke-linecap="round"/>
+      </svg>
+    </aside>
+
+    <!-- Вопросы и ответы -->
+    <section class="faq" id="help" aria-labelledby="faq-title">
+      <div class="faq__head">
+        <h2 id="faq-title">Вопросы и ответы</h2>
+        <p>Коротко о том, как работает Bereke Box.</p>
+      </div>
+      <div class="faq__list">
+        <details>
+          <summary>Что будет в пакете?</summary>
+          <p>Сюрприз из того, что осталось у заведения к вечеру. Тип еды указан в карточке — выпечка, готовая еда или десерты, а точный состав заведение собирает само.</p>
+        </details>
+        <details>
+          <summary>Как оплатить?</summary>
+          <p>Сам пакет оплачиваешь на кассе заведения по Kaspi QR. Цена, скидка и сбор сервиса указаны в карточке пакета до брони.</p>
+        </details>
+        <details>
+          <summary>Как забрать пакет?</summary>
+          <p>Приходи в указанное время и покажи код брони на кассе. Код всегда есть во вкладке «Мои брони».</p>
+        </details>
+        <details>
+          <summary>Не успеваю — что делать?</summary>
+          <p>Отмени бронь во вкладке «Мои брони». Пакет сразу достанется другому человеку, и еда не пропадёт.</p>
+        </details>
+        <details>
+          <summary>Сколько пакетов можно забронировать?</summary>
+          <p>До трёх броней в день на один номер телефона — чтобы пакетов хватило всем.</p>
+        </details>
+        <details>
+          <summary>У меня аллергия. Можно узнать состав?</summary>
+          <p>Состав заранее неизвестен, поэтому при аллергии спроси о нём на кассе до оплаты.</p>
+        </details>
+        <details>
+          <summary>Я владелец заведения. Как подключиться?</summary>
+          <p>Заполните короткую анкету на <a href="partner.html">странице для заведений</a>. После проверки можно выставлять пакеты.</p>
+        </details>
+      </div>
+    </section>
   </section>
 
   <section data-view="venues" hidden>
@@ -125,6 +181,23 @@
     <p class="appsub">Покажи код на кассе и оплати пакет по Kaspi QR заведения.</p>
     <div id="my-list"></div>
   </section>
+
+  <footer class="appfoot">
+    <div class="appfoot__brand">
+      <img src="../img/logo.svg?v=2612041131" alt="" width="40" height="40">
+      <div>
+        <b>Bereke Box</b>
+        <span>Вечерние пакеты еды со скидкой. Актау.</span>
+      </div>
+    </div>
+    <nav class="appfoot__links" aria-label="Ссылки">
+      <a href="partner.html">Для заведений</a>
+      <a href="pitch.html">Условия</a>
+      <a href="#help" data-go-help>Вопросы и ответы</a>
+      <a href="../index.html">О проекте</a>
+    </nav>
+    <small class="appfoot__copy">© 2026 Bereke Box</small>
+  </footer>
 </div>
 
 <nav class="tabbar">
@@ -137,16 +210,16 @@
 
 <dialog class="sheet" id="sheet"><div class="sheet__inner" id="sheet-body"></div></dialog>
 
-<script src="config.js?v=2612041047"></script>
-<script src="store.js?v=2612041047"></script>
+<script src="config.js?v=2612041131"></script>
+<script src="store.js?v=2612041131"></script>
 <script>
   // Библиотека сервера нужна только в рабочем режиме (когда в config.js есть ключи)
   if ((window.QALMASYN_CONFIG || {}).supabaseUrl) {
     document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"><\/script>');
   }
 </script>
-<script src="store-remote.js?v=2612041047"></script>
-<script src="map.js?v=2612041047"></script>
-<script src="buyer.js?v=2612041047"></script>
+<script src="store-remote.js?v=2612041131"></script>
+<script src="map.js?v=2612041131"></script>
+<script src="buyer.js?v=2612041131"></script>
 </body>
 </html>
