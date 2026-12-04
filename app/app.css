@@ -585,6 +585,18 @@
   .buyer .impact-stats { margin-top: 0; }
   .buyer #impact > .btn, .buyer .impact-note { grid-column: 1 / -1; }
 }
+/* Широкий экран (от 1400px): контент шире, пакеты и заведения — в 4 колонки, чтобы по бокам не было пустоты */
+@media (min-width: 1400px) {
+  .buyer .appwrap { width: min(1480px, 100%); padding-inline: 40px; }
+  .buyer .topbar .appwrap.topbar__inner { padding-inline: 40px; }
+  .buyer .search { flex-basis: 460px; }
+  .sea__text { padding: 48px 56px 168px; }
+  .sea__title { font-size: 60px; }
+  .sea__sub { font-size: 17px; }
+  .sea__how { top: 44px; right: 48px; width: min(380px, 32%); }
+  .buyer .ocards { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
+  .buyer .vlist { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+}
 @media (min-width: 960px) and (max-width: 1100px) {
   .topnav button { padding: 10px 12px; }
   .sea__title { font-size: 44px; }

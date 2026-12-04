@@ -14,6 +14,12 @@
 
   const state = { category: 'all', search: '', pills: new Set() };
 
+  // Сколько колонок у сетки пакетов и заведений на компьютере (как в app.css): 4 на широком экране, иначе 3
+  const WIDE = window.matchMedia('(min-width: 1400px)');
+  const cols = () => (WIDE.matches ? 4 : 3);
+  const fillGap = (n) => (state.search || !(n % cols()) ? 0 : cols() - (n % cols()));
+  WIDE.addEventListener('change', () => renderList());
+
   // ===== Поиск: «арабика» находит «Arabica», «кофейня» — все кофейни =====
   // Кириллицу (вместе с казахскими буквами) переводим в латиницу и упрощаем похожие звуки
   const TRANSLIT = {
@@ -114,7 +120,7 @@
 
     $('#list-count').textContent = list.length ? `${list.length} ${plural(list.length, ['предложение', 'предложения', 'предложений'])}` : '';
     // На компьютере пакеты идут в 3 колонки: пустое место в последнем ряду занимает подсказка
-    const gap = !state.search && list.length % 3 ? 3 - (list.length % 3) : 0;
+    const gap = fillGap(list.length);
     const more = gap ? `
       <div class="ocard-more" style="--span:${gap}">
         <span class="ocard-more__ico">${icon('clock')}</span>
@@ -188,7 +194,7 @@
     $('#venues-count').textContent = venues.length
       ? `${venues.length} ${plural(venues.length, ['заведение', 'заведения', 'заведений'])}` : '';
     // На компьютере заведения идут в 3 колонки: пустое место занимает приглашение для заведений
-    const gap = !state.search && venues.length % 3 ? 3 - (venues.length % 3) : 0;
+    const gap = fillGap(venues.length);
     const join = gap ? `
       <a class="vitem-more" href="partner.html" style="--span:${gap}">
         <span class="vitem-more__ico">${icon('bag')}</span>
