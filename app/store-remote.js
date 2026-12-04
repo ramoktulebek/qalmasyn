@@ -75,6 +75,7 @@
     const s = check(await sb.rpc('app_settings'));
     CONFIG.buyerFee = Number(s.buyer_fee);
     CONFIG.minDiscount = Number(s.min_discount);
+    CONFIG.telegramBot = s.telegram_bot || null;   // имя бота для «🔔 Сообщить в Telegram»
   }
 
   async function loadBuyer() {

@@ -234,6 +234,23 @@
 .appfoot__links a:hover { color: var(--green-dark); text-decoration: underline; }
 .appfoot__copy { color: var(--muted); font-size: 12px; }
 
+/* Кнопка «Сообщить в Telegram» */
+.tgbtn {
+  display: flex; align-items: center; gap: 12px; padding: 12px 14px;
+  border: 1px solid var(--line); border-radius: 16px; background: #fff;
+  color: var(--ink); text-decoration: none; transition: border-color .15s ease;
+}
+.tgbtn:hover { border-color: #2aabee; }
+.tgbtn__ico { display: grid; place-items: center; width: 40px; height: 40px; flex-shrink: 0; border-radius: 50%; background: #2aabee; color: #fff; }
+.tgbtn__ico .ico { width: 21px; height: 21px; }
+.tgbtn__text { display: grid; gap: 1px; min-width: 0; }
+.tgbtn__text b { font-size: 14px; line-height: 1.3; }
+.tgbtn__text small { font-size: 12px; color: var(--muted); line-height: 1.3; }
+.tgbtn--wide { margin-bottom: 12px; background: #eef8fd; border-color: #cfe9f7; }
+#map-card .tgbtn { margin-top: 10px; }
+.today__tg { display: inline-flex; align-items: center; gap: 5px; color: #1d8fcf; font-weight: 700; text-decoration: none; }
+.today__tg .ico { width: 15px; height: 15px; }
+
 .appbar { display: flex; justify-content: space-between; align-items: center; padding: 14px 0; }
 .appbar__city { font-size: 14px; font-weight: 600; color: var(--muted); }
 .apptitle { font-size: 26px; line-height: 1.2; letter-spacing: -.01em; margin: 6px 0 4px; }

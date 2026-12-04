@@ -129,6 +129,25 @@
   document.addEventListener('click', favPress, true);
   document.addEventListener('keydown', favPress, true);
 
+  // ===== Telegram: «Сообщить, когда выложат» =====
+  // Имя бота приходит с сервера (app_settings). В демо кнопка есть, но только показывает подсказку.
+  const tgOn = () => Store.mode === 'demo' || Boolean(Store.CONFIG.telegramBot);
+  function tgHTML(v, { wide = false } = {}) {
+    if (!tgOn()) return '';
+    const bot = Store.CONFIG.telegramBot;
+    const href = bot ? `https://t.me/${encodeURIComponent(bot)}?start=${v ? `v_${v.id}` : 'all'}` : '';
+    const text = v ? `Сообщать о новых пакетах «${esc(v.name)}»` : 'Сообщать о новых пакетах всех заведений';
+    return `<a class="tgbtn${wide ? ' tgbtn--wide' : ''}" ${href ? `href="${esc(href)}" target="_blank" rel="noopener"` : 'href="#" data-tg-demo'}>
+      <span class="tgbtn__ico">${icon('bell')}</span>
+      <span class="tgbtn__text"><b>${text}</b><small>${v ? 'Бот напишет в Telegram, когда заведение выложит пакеты' : 'Бот напишет в Telegram — не чаще раза в день от каждого'}</small></span>
+    </a>`;
+  }
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('[data-tg-demo]')) return;
+    e.preventDefault();
+    toast('В демо Telegram не подключён — в рабочей версии откроется бот Bereke Box');
+  });
+
   // ===== «Рядом»: расстояние до заведения =====
   let here = null;
   function distKm(v) {
@@ -257,7 +276,9 @@
     $('#today-sub').innerHTML = nowVenues
       ? `<i class="today__dot"></i>Сейчас выдают в ${nowVenues} ${plural(nowVenues, ['заведении', 'заведениях', 'заведениях'])}`
       : next ? `Ближайшая выдача в ${esc(next.pickupFrom)} · через ${dur(slotOf(next, now).wait)}`
-      : 'Новые пакеты появляются к вечеру — загляни завтра';
+      : tgOn() && Store.CONFIG.telegramBot
+        ? `<a class="today__tg" href="https://t.me/${encodeURIComponent(Store.CONFIG.telegramBot)}?start=all" target="_blank" rel="noopener">${icon('bell')}Сообщить в Telegram, когда появятся</a>`
+        : 'Новые пакеты появляются к вечеру — загляни завтра';
 
     // Счётчики в плитках категорий (видны только на компьютере)
     $$('[data-count]').forEach((el) => {
@@ -394,6 +415,7 @@
     $('#venues-count').textContent = venues.length
       ? `Сейчас: ${venues.length} ${plural(venues.length, ['заведение', 'заведения', 'заведений'])}.` : '';
     $('#partners').innerHTML = venueListHTML(venues);
+    $('#tg-all').innerHTML = tgHTML(null, { wide: true });
 
     // Под пакетами — заведения выбранной категории («Заведения: кофейни»)
     const picked = state.category !== 'all';
@@ -473,6 +495,7 @@
         <div><span>На кассе, Kaspi QR</span><b>${fmt(o.price)}</b></div>
       </div>
       <p class="hint">Точный состав — сюрприз: заведение соберёт то, что осталось к вечеру.</p>
+      ${!canBook ? tgHTML(v) : ''}
       ${canBook ? `
         <form class="form" id="book-form" novalidate>
           <div class="row">
@@ -492,7 +515,8 @@
           <p class="error-text" id="bk-error"></p>
           <button class="btn btn--block" type="submit">${bookLabel()}</button>
           ${Store.mode === 'demo' ? '<p class="hint center">Демо: деньги не списываются</p>' : ''}
-        </form>` : `<button class="btn btn--block" disabled>${left ? 'Выдача на сегодня закончилась' : 'Все пакеты разобрали'}</button>`}
+        </form>
+        ${tgHTML(v)}` : `<button class="btn btn--block" disabled>${left ? 'Выдача на сегодня закончилась' : 'Все пакеты разобрали'}</button>`}
     `;
 
     const form = $('#book-form', sheetBody);
@@ -673,8 +697,8 @@
     const route = p && !p.approx
       ? `<a class="btn btn--light btn--block" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}">${icon('arrow')}Как добраться</a>` : '';
     $('#map-card').innerHTML = venueItemHTML(v, false)
-      + (offers.length ? offers.map(offerHTML).join('') : '<div class="empty">Сегодня пакетов нет. Загляни завтра!</div>')
-      + route;
+      + (offers.length ? offers.map((o) => offerHTML(o)).join('') : '<div class="empty">Сегодня пакетов нет. Загляни завтра!</div>')
+      + route + tgHTML(v);
   }
 
   $('#map-card').addEventListener('click', (e) => {
@@ -836,12 +860,27 @@
   setInterval(() => { if (!document.hidden) renderList(); }, 60000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) renderList(); });
 
+  function openVenueFromUrl() {
+    const u = new URL(location.href);
+    const id = u.searchParams.get('venue');
+    if (!id) return;
+    u.searchParams.delete('venue');
+    history.replaceState(null, '', u.href.replace(/([?&][a-z]+)=(?=&|#|$)/g, '$1'));
+    const v = Store.venue(id);
+    if (!v) { toast('Заведение не найдено — посмотри другие пакеты'); return; }
+    $('#search').value = v.name;
+    state.search = norm(v.name);
+    switchTab('list', { push: false });
+    renderList();
+    showResults();
+  }
+
   // ===== Старт =====
   if (Store.mode === 'live') document.body.classList.add('is-live');
   readUrl();
   $('#offers').innerHTML = '<div class="empty">Загружаем пакеты…</div>';
   Store.start('buyer')
-    .then(() => { lastStatuses = statusMap(); renderList(); renderMy(); renderImpact(); })
+    .then(() => { lastStatuses = statusMap(); renderList(); renderMy(); renderImpact(); openVenueFromUrl(); })
     .catch(() => {
       $('#offers').innerHTML = '<div class="empty">Не удалось загрузить пакеты.<br>Проверь интернет и обнови страницу.</div>';
     });

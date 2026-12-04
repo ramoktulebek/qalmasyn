@@ -8,9 +8,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
-  <link rel="icon" type="image/svg+xml" href="../img/logo.svg?v=2612041224">
-  <link rel="stylesheet" href="../styles.css?v=2612041224">
-  <link rel="stylesheet" href="app.css?v=2612041224">
+  <link rel="icon" type="image/svg+xml" href="../img/logo.svg?v=2612041318">
+  <link rel="stylesheet" href="../styles.css?v=2612041318">
+  <link rel="stylesheet" href="app.css?v=2612041318">
 </head>
 <body class="app buyer">
 
@@ -24,7 +24,7 @@
 
 <header class="topbar">
   <div class="appwrap topbar__inner">
-    <a href="../index.html" class="logo"><img class="logo__mark" src="../img/logo.svg?v=2612041224" alt="" width="34" height="34"><span>Bereke <span class="logo__accent">Box</span></span></a>
+    <a href="../index.html" class="logo"><img class="logo__mark" src="../img/logo.svg?v=2612041318" alt="" width="34" height="34"><span>Bereke <span class="logo__accent">Box</span></span></a>
     <label class="search">
       <span data-icon="search"></span>
       <input id="search" type="search" placeholder="Найти заведение" autocomplete="off">
@@ -161,6 +161,10 @@
           <p>Состав заранее неизвестен, поэтому при аллергии спроси о нём на кассе до оплаты.</p>
         </details>
         <details>
+          <summary>Как узнать, что заведение выложило пакеты?</summary>
+          <p>Нажми «🔔 Сообщить в Telegram» в карточке пакета или на карте — бот Bereke Box напишет, когда заведение выставит пакеты, не чаще раза в день. Бот хранит только номер Telegram-чата и подписки; отписаться — команда /stop.</p>
+        </details>
+        <details>
           <summary>Я владелец заведения. Как подключиться?</summary>
           <p>Заполните короткую анкету на <a href="partner.html">странице для заведений</a>. После проверки можно выставлять пакеты.</p>
         </details>
@@ -172,6 +176,7 @@
     <h1 class="apptitle">Заведения</h1>
     <p class="appsub">Пекарни, кофейни и кафе Актау, которые вечером отдают остатки дня со скидкой. <span id="venues-count"></span></p>
     <div class="chips vchips" id="vcats"></div>
+    <div id="tg-all"></div>
     <div class="vlist" id="partners"></div>
   </section>
 
@@ -200,7 +205,7 @@
 
   <footer class="appfoot">
     <div class="appfoot__brand">
-      <img src="../img/logo.svg?v=2612041224" alt="" width="40" height="40">
+      <img src="../img/logo.svg?v=2612041318" alt="" width="40" height="40">
       <div>
         <b>Bereke Box</b>
         <span>Вечерние пакеты еды со скидкой. Актау.</span>
@@ -226,16 +231,16 @@
 
 <dialog class="sheet" id="sheet"><div class="sheet__inner" id="sheet-body"></div></dialog>
 
-<script src="config.js?v=2612041224"></script>
-<script src="store.js?v=2612041224"></script>
+<script src="config.js?v=2612041318"></script>
+<script src="store.js?v=2612041318"></script>
 <script>
   // Библиотека сервера нужна только в рабочем режиме (когда в config.js есть ключи)
   if ((window.QALMASYN_CONFIG || {}).supabaseUrl) {
     document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"><\/script>');
   }
 </script>
-<script src="store-remote.js?v=2612041224"></script>
-<script src="map.js?v=2612041224"></script>
-<script src="buyer.js?v=2612041224"></script>
+<script src="store-remote.js?v=2612041318"></script>
+<script src="map.js?v=2612041318"></script>
+<script src="buyer.js?v=2612041318"></script>
 </body>
 </html>
