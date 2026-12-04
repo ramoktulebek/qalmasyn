@@ -14,11 +14,11 @@
 }
 .demobar__tag {
   margin-right: 6px; padding: 2px 8px; border-radius: 6px;
-  background: var(--orange); color: var(--ink); font-size: 11px; font-weight: 800; letter-spacing: .05em;
+  background: var(--orange); color: #fff; font-size: 11px; font-weight: 800; letter-spacing: .05em;
 }
 .demobar a { padding: 5px 10px; border-radius: 999px; color: var(--muted); font-weight: 600; text-decoration: none; }
 .demobar a:hover { color: var(--ink); }
-.demobar a.is-active { background: #fff; color: var(--ink); box-shadow: 0 1px 3px rgba(28, 28, 30, .08); }
+.demobar a.is-active { background: #fff; color: var(--ink); box-shadow: 0 1px 3px rgba(27, 59, 43, .08); }
 .demobar button {
   margin-left: auto; padding: 4px 10px; border-radius: 999px;
   border: 1px solid var(--line); background: #fff; color: var(--ink);
@@ -29,7 +29,7 @@
 .appwrap { width: min(560px, 100%); margin-inline: auto; padding: 0 16px 110px; }
 .ico { width: 20px; height: 20px; flex-shrink: 0; }
 
-.topbar { position: sticky; top: 44px; z-index: 25; background: rgba(247, 247, 245, .94); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+.topbar { position: sticky; top: 44px; z-index: 25; background: rgba(246, 248, 244, .94); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
 .topbar .appwrap.topbar__inner { display: flex; align-items: center; gap: 12px; padding: 10px 16px; }
 .topbar .logo { font-size: 18px; gap: 8px; flex-shrink: 0; }
 .topbar .logo__mark { width: 30px; height: 30px; }
@@ -48,11 +48,11 @@
 }
 .cat__icon {
   display: grid; place-items: center; width: 58px; height: 58px; border-radius: 50%;
-  background: var(--bg); color: var(--ink); transition: background-color .15s ease, color .15s ease;
+  background: var(--pista); color: var(--ink); transition: background-color .15s ease, color .15s ease;
 }
 .cat__icon .ico { width: 28px; height: 28px; }
 .cat__label { font-size: 12px; font-weight: 600; white-space: nowrap; }
-.cat:hover .cat__icon { background: var(--line); }
+.cat:hover .cat__icon { background: var(--pista-dark); }
 .cat.is-active .cat__icon { background: var(--green); color: #fff; }
 
 .pills { display: flex; gap: 8px; overflow-x: auto; margin: 12px -16px 0; padding: 0 16px 4px; scrollbar-width: none; }
@@ -86,7 +86,7 @@
 .ocard__badge, .ocard__left {
   position: absolute; top: 12px; padding: 5px 10px; border-radius: 999px; font-size: 13px; font-weight: 800;
 }
-.ocard__badge { left: 12px; background: var(--orange); color: var(--ink); }
+.ocard__badge { left: 12px; background: var(--orange); color: #fff; }
 .ocard__left { right: 12px; background: #fff; color: var(--olive); }
 .ocard__left.is-hot { background: var(--green-soft); color: var(--green-dark); }
 .ocard__body { display: grid !important; gap: 4px; padding: 14px 16px 16px; }
@@ -154,7 +154,7 @@
   background: var(--green-soft); color: var(--green-dark);
   font-size: 12px; font-weight: 700; white-space: nowrap;
 }
-.pill--warn { background: var(--orange-soft); color: #854d0e; }
+.pill--warn { background: var(--orange-soft); color: var(--green-dark); }
 .pill--muted { background: var(--line); color: var(--muted); }
 .pill--done { background: var(--olive-soft); color: var(--olive); }
 
@@ -178,7 +178,7 @@
 .tabbar__badge {
   position: absolute; top: 2px; left: calc(50% + 8px);
   display: grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px;
-  border-radius: 999px; background: var(--orange); color: var(--ink); font-size: 11px;
+  border-radius: 999px; background: var(--orange); color: #fff; font-size: 11px;
 }
 
 /* Нижняя шторка / окно */
@@ -188,7 +188,7 @@
 }
 .sheet--center { margin: auto; border-radius: 24px; width: min(480px, calc(100% - 24px)); }
 @media (min-width: 600px) { .sheet { margin: auto; border-radius: 24px; } }
-.sheet::backdrop { background: rgba(28, 28, 30, .5); }
+.sheet::backdrop { background: rgba(27, 59, 43, .5); }
 .sheet__inner { position: relative; display: grid; gap: 14px; padding: 20px 20px 24px; }
 .sheet__close {
   position: absolute; top: 12px; right: 12px; z-index: 1;
@@ -391,24 +391,24 @@
 
 /* Карта */
 .mapbox { position: relative; margin-bottom: 8px; }
-.map { height: min(58vh, 460px); min-height: 300px; border-radius: 22px; overflow: hidden; background: #efefec; border: 1px solid var(--line); z-index: 0; }
+.map { height: min(58vh, 460px); min-height: 300px; border-radius: 22px; overflow: hidden; background: #e9f0da; border: 1px solid var(--line); z-index: 0; }
 .map__me {
   position: absolute; right: 12px; bottom: 12px; z-index: 500;
   display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px;
   border: 0; border-radius: 999px; background: #fff; color: var(--ink);
-  font-size: 13px; font-weight: 700; box-shadow: 0 2px 10px rgba(28, 28, 30, .2); cursor: pointer;
+  font-size: 13px; font-weight: 700; box-shadow: 0 2px 10px rgba(27, 59, 43, .2); cursor: pointer;
 }
 .map__me .ico { width: 16px; height: 16px; color: var(--green); }
 .pin {
   display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50% 50% 50% 4px;
   transform: rotate(-45deg); background: var(--green); border: 3px solid #fff;
-  box-shadow: 0 3px 10px rgba(28, 28, 30, .3);
+  box-shadow: 0 3px 10px rgba(27, 59, 43, .3);
 }
 .pin > span { transform: rotate(45deg); color: #fff; font-weight: 800; font-size: 15px; }
 .pin.is-empty { background: #9fb0b5; }
 .pin.is-approx { border-style: dashed; }
 .pin.is-active { background: var(--orange); }
-.pin.is-active > span { color: var(--ink); }
+.pin.is-active > span { color: #fff; }
 .me-dot { width: 16px; height: 16px; border-radius: 50%; background: #2f7bf6; border: 3px solid #fff; box-shadow: 0 0 0 6px rgba(47, 123, 246, .2); }
 #map-card { display: grid; gap: 12px; margin-top: 12px; }
 #map-card .vitem { cursor: default; }
@@ -431,7 +431,7 @@
 .level__name { font-weight: 800; }
 .level__next { font-size: 13px; color: var(--muted); }
 .level__bar { height: 10px; margin-top: 10px; border-radius: 999px; background: var(--bg); overflow: hidden; }
-.level__bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--green), #ffb29e); }
+.level__bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--olive), var(--pista)); }
 .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .badge-item { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 999px; background: var(--olive-soft); color: var(--olive); font-size: 13px; font-weight: 700; }
 .badge-item.is-locked { background: var(--bg); color: var(--muted); }

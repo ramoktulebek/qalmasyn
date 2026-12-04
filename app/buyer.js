@@ -465,9 +465,9 @@
           ? `${plural(n, ['пакет', 'пакета', 'пакетов'])} еды ты спас от мусора`
           : 'Забери первый пакет — и здесь появится твой вклад'}</div>
         <svg class="impact-hero__wave" viewBox="0 0 180 60" aria-hidden="true">
-          <circle cx="120" cy="30" r="20" fill="#fde047"/>
-          <path d="M0 36q15-8 30 0t30 0t30 0t30 0t30 0t30 0V60H0z" fill="#ffb29e"/>
-          <path d="M0 46q15-8 30 0t30 0t30 0t30 0t30 0t30 0V60H0z" fill="#ff5a36"/>
+          <circle cx="120" cy="30" r="20" fill="#e65c3a"/>
+          <path d="M0 36q15-8 30 0t30 0t30 0t30 0t30 0t30 0V60H0z" fill="#c4d99a"/>
+          <path d="M0 46q15-8 30 0t30 0t30 0t30 0t30 0t30 0V60H0z" fill="#7fa36b"/>
         </svg>
       </div>
       <div class="impact-stats">
