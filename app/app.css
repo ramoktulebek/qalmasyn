@@ -8,19 +8,20 @@
 .demobar {
   position: sticky; top: 0; z-index: 30;
   display: flex; align-items: center; gap: 4px; height: 44px;
-  padding: 0 12px; background: var(--ink); color: #fff;
+  padding: 0 12px; background: var(--sand); color: var(--ink);
+  border-bottom: 1px solid var(--line);
   font-size: 13px; overflow-x: auto; white-space: nowrap;
 }
 .demobar__tag {
   margin-right: 6px; padding: 2px 8px; border-radius: 6px;
-  background: var(--orange); font-size: 11px; font-weight: 800; letter-spacing: .05em;
+  background: var(--orange); color: #fff; font-size: 11px; font-weight: 800; letter-spacing: .05em;
 }
-.demobar a { padding: 5px 10px; border-radius: 999px; color: rgba(255, 255, 255, .75); text-decoration: none; }
-.demobar a:hover { color: #fff; }
-.demobar a.is-active { background: rgba(255, 255, 255, .16); color: #fff; }
+.demobar a { padding: 5px 10px; border-radius: 999px; color: var(--muted); font-weight: 600; text-decoration: none; }
+.demobar a:hover { color: var(--ink); }
+.demobar a.is-active { background: #fff; color: var(--ink); box-shadow: 0 1px 3px rgba(28, 42, 74, .08); }
 .demobar button {
   margin-left: auto; padding: 4px 10px; border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, .3); background: none; color: #fff;
+  border: 1px solid var(--line); background: #fff; color: var(--ink);
   font-size: 12px; cursor: pointer;
 }
 
