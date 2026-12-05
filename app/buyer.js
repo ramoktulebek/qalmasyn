@@ -425,6 +425,41 @@
       </${tag}>`;
   }
 
+  // Сеть: точки с одинаковым названием (у каждой свой аккаунт) показываем одним брендом
+  function brandsOf(venues) {
+    const map = new Map();
+    venues.forEach((v) => {
+      const k = norm(v.name) || v.id;
+      if (!map.has(k)) map.set(k, []);
+      map.get(k).push(v);
+    });
+    return [...map.values()];
+  }
+  const pointsLabel = (n) => L(`${n} ${plural(n, ['точка', 'точки', 'точек'])}`, `${n} филиал`);
+  const brandLogo = (group) => logo(group.find((v) => Store.photoUrl(v.photo)) || group[0]);
+  function brandStats(group) {
+    const st = group.map(venueStats);
+    const slots = [...new Set(st.map((s) => s.slot).filter(Boolean))].sort();
+    return { left: st.reduce((sum, s) => sum + s.left, 0), slot: slots[0] || '', more: slots.length > 1 };
+  }
+
+  function brandItemHTML(group) {
+    if (group.length === 1) return venueItemHTML(group[0]);
+    const { left, slot, more } = brandStats(group);
+    const places = group.map((v) => v.district || v.address).filter(Boolean);
+    const meta = `${L('Сеть', 'Желі')} · ${pointsLabel(group.length)}${places.length ? ': ' + places.join(', ') : ''}`;
+    return `
+      <button class="vitem${left ? '' : ' is-empty'}" type="button" data-venue="${esc(group[0].name)}">
+        <span class="vitem__logo">${brandLogo(group)}</span>
+        <span class="vitem__body">
+          <span class="vitem__name">${esc(group[0].name)}</span>
+          <span class="vitem__meta">${esc(meta)}</span>
+          <span class="vitem__meta">${slot ? `${icon('clock')}${L('сегодня', 'бүгін')} ${slot}${more ? L(' и позже', ' және кейін') : ''}` : L('сегодня без пакетов', 'бүгін пакет жоқ')}</span>
+        </span>
+        <span class="vitem__side"><b>${left}</b><small>${L(plural(left, ['пакет', 'пакета', 'пакетов']), 'пакет')}</small></span>
+      </button>`;
+  }
+
   const venuesOf = (key) => Store.venues()
     .filter((v) => inCat(v, key) && venueFound(v) && (!state.pills.has('fav') || isFav(v.id)))
     .map((v) => [v, venueStats(v).left])
@@ -441,19 +476,20 @@
         `<button type="button" class="chip chip--line${state.pills.has(key) ? ' is-active' : ''}" data-pill="${key}" aria-pressed="${state.pills.has(key)}">${icon(ic)}${label}</button>`).join('');
 
     const venues = venuesOf(state.category);
-    $('#venues-count').textContent = venues.length
-      ? L(`Сейчас: ${venues.length} ${plural(venues.length, ['заведение', 'заведения', 'заведений'])}.`, `Қазір: ${venues.length} мекеме.`) : '';
+    const nb = brandsOf(venues).length;
+    $('#venues-count').textContent = nb
+      ? L(`Сейчас: ${nb} ${plural(nb, ['заведение', 'заведения', 'заведений'])}.`, `Қазір: ${nb} мекеме.`) : '';
     $('#partners').innerHTML = venueListHTML(venues);
     $('#tg-all').innerHTML = tgHTML(null, { wide: true });
 
     // «Наши заведения»: круглые логотипы, сначала те, у кого есть пакеты
-    const strip = Store.venues().map((v) => [v, venueStats(v)]).sort((a, b) => b[1].left - a[1].left);
+    const strip = brandsOf(Store.venues()).map((g) => [g, brandStats(g)]).sort((a, b) => b[1].left - a[1].left);
     $('#pstrip-wrap').hidden = !strip.length || state.category !== 'all';
-    $('#pstrip').innerHTML = strip.map(([v, s]) => `
-      <button type="button" class="pcircle${s.left ? ' has-offers' : ''}" data-venue="${esc(v.name)}">
-        <span class="pcircle__logo">${logo(v)}</span>
-        <b>${esc(v.name)}</b>
-        <small>${s.slot ? `${L('сегодня', 'бүгін')} ${s.slot}` : L('сегодня без пакетов', 'бүгін пакет жоқ')}</small>
+    $('#pstrip').innerHTML = strip.map(([g, s]) => `
+      <button type="button" class="pcircle${s.left ? ' has-offers' : ''}" data-venue="${esc(g[0].name)}">
+        <span class="pcircle__logo">${brandLogo(g)}</span>
+        <b>${esc(g[0].name)}</b>
+        <small>${g.length > 1 ? pointsLabel(g.length) : s.slot ? `${L('сегодня', 'бүгін')} ${s.slot}` : L('сегодня без пакетов', 'бүгін пакет жоқ')}</small>
       </button>`).join('');
     const nv = Store.venues().length;
     $('#fact-venues').textContent = nv;
@@ -471,7 +507,8 @@
 
   function venueListHTML(venues) {
     // На компьютере пустое место в последнем ряду занимает приглашение для заведений
-    const gap = fillGap(venues.length, vcols());
+    const groups = brandsOf(venues);
+    const gap = fillGap(groups.length, vcols());
     const join = gap ? `
       <a class="vitem-more" href="partner.html" style="--span:${gap}">
         <span class="vitem-more__ico">${icon('bag')}</span>
@@ -479,7 +516,7 @@
         <span class="vitem-more__go">${L('Подключиться →', 'Қосылу →')}</span>
       </a>` : '';
     return venues.length
-      ? venues.map((v) => venueItemHTML(v)).join('') + join
+      ? groups.map(brandItemHTML).join('') + join
       : state.search ? `<div class="empty">${L('Такого заведения пока нет.<br>Проверь название или очисти поиск.', 'Әзірге мұндай мекеме жоқ.<br>Атауын тексер немесе іздеуді тазала.')}</div>`
       : state.pills.has('fav') ? `<div class="empty">${L(`Здесь будут избранные заведения.<br>Нажми ${icon('heart')} на заведении, чтобы добавить.`, `Мұнда таңдаулы мекемелер болады.<br>Қосу үшін мекемедегі ${icon('heart')} белгісін бас.`)}</div>`
       : state.category !== 'all' ? `<div class="empty">${L('Заведений этого типа пока нет.', 'Бұл түрдегі мекемелер әзірге жоқ.')}</div>`
