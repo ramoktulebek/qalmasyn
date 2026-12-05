@@ -474,3 +474,18 @@ button.today__tg { padding: 0; border: 0; background: none; font: inherit; font-
 @media (min-width: 560px) and (max-width: 959px) {
   .buyer .pills { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+
+/* Фильтры во вкладке «Заведения»: каждый ряд тянется на всю ширину, «Рядом» и «Избранные» — отдельным рядом пополам */
+.buyer .vchips { gap: 8px; }
+.buyer .vchips .chip { flex: 1 1 auto; justify-content: center; }
+.buyer .vchips .chip.chip--line { flex: 1 1 0; }
+.buyer .vchips__sep { flex: 0 0 100%; width: auto; height: 0; margin: 0 0 -8px; background: none; }
+@media (max-width: 959px) {
+  .buyer .vchips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .buyer .vchips .chip { min-width: 0; }
+  .buyer .vchips .chip[data-cat="all"] { grid-column: 1 / -1; }
+  .buyer .vchips__sep { display: none; }
+}
+@media (min-width: 960px) {
+  .buyer .vchips .chip.chip--line { flex: 0 0 auto; padding-left: 20px; padding-right: 20px; }
+}
