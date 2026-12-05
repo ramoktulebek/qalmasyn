@@ -142,7 +142,9 @@
   const offer = (id) => state.offers.find((o) => o.id === id);
   const booking = (id) => state.bookings.find((b) => b.id === id);
   const activeBookingsOf = (offerId) => state.bookings.filter((b) => b.offerId === offerId && b.status !== 'cancelled');
-  const available = (o) => Math.max(0, o.qty - activeBookingsOf(o.id).length);
+  // забронировано пакетов (в одной брони может быть несколько)
+  const takenOf = (offerId) => activeBookingsOf(offerId).reduce((s, b) => s + (b.qty || 1), 0);
+  const available = (o) => Math.max(0, o.qty - takenOf(o.id));
   const nowMin = () => { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); };
   const toMin = (hm) => { const [h, m] = String(hm || '0:0').split(':').map(Number); return h * 60 + m; };
   // Выдача по пакету уже закончилась — можно отметить «Не пришёл»
@@ -213,11 +215,11 @@
     buyerPrice: (o) => o.price + CONFIG.buyerFee,
     // Максимальная цена заведения, при которой скидка для покупателя ≥ minDiscount
     maxVenuePrice: (oldPrice) => Math.floor((oldPrice * (1 - CONFIG.minDiscount) - CONFIG.buyerFee) / 10) * 10,
-    bookedCount: (o) => activeBookingsOf(o.id).length,
+    bookedCount: (o) => takenOf(o.id),
     async saveOffer(data) {
       if (data.id) {
         const existing = offer(data.id);
-        if (data.qty < activeBookingsOf(data.id).length) throw new Error('qty_below_booked');
+        if (data.qty < takenOf(data.id)) throw new Error('qty_below_booked');
         Object.assign(existing, data);
       } else {
         data = { ...data, id: uid('o'), createdAt: Date.now() };
@@ -235,14 +237,16 @@
     // Брони
     booking,
     bookingsOf: (venueId) => state.bookings.filter((b) => b.venueId === venueId),
-    async book(offerId, { name, phone }) {
+    async book(offerId, { name, phone, qty = 1 }) {
       const o = offer(offerId);
       const since = Date.now() - CONFIG.noShowDays * 864e5;
       if (noShows().filter((x) => x.phone === phone && x.at >= since).length >= CONFIG.maxNoShows) throw new Error('blocked');
       if (!o || available(o) <= 0) throw new Error('sold_out');
+      if (!(qty >= 1 && qty <= 5)) throw new Error('bad_qty');
+      if (qty > available(o)) throw new Error('not_enough');
       if (state.bookings.filter((x) => x.phone === phone && x.status === 'booked').length >= CONFIG.maxBookingsPerPhone) throw new Error('limit');
       const b = { id: uid('b'), code: makeCode(state.bookings), offerId, venueId: o.venueId,
-        name, phone, fee: CONFIG.buyerFee, status: 'booked', createdAt: Date.now() };
+        name, phone, qty, fee: CONFIG.buyerFee * qty, status: 'booked', createdAt: Date.now() };
       state.bookings.push(b);
       localStorage.setItem(MY_KEY, JSON.stringify([...myIds(), b.id]));
       commit();
@@ -285,15 +289,17 @@
           const r = rnd();
           const status = r < 0.82 ? 'picked' : r < 0.92 ? 'no_show' : 'cancelled';
           const at = new Date(y, m - 1, d, 20, 30 + Math.floor(rnd() * 30)).getTime();
-          rows.push({ day, code: 'Q-' + (100 + Math.floor(rnd() * 900)), status, category: base.category,
-            price: base.price, oldPrice: base.oldPrice, createdAt: at - 3600000, pickedAt: status === 'picked' ? at : null });
+          const q = rnd() < 0.15 ? 2 : 1;
+          rows.push({ day, code: 'Q-' + (100 + Math.floor(rnd() * 900)), status, category: base.category, qty: q,
+            price: base.price * q, oldPrice: base.oldPrice * q, createdAt: at - 3600000, pickedAt: status === 'picked' ? at : null });
         }
       }
       if (month === t.slice(0, 7)) {
         state.bookings.filter((b) => b.venueId === venueId).forEach((b) => {
           const o = offer(b.offerId);
-          rows.push({ day: t, code: b.code, status: b.status, category: o ? o.category : 'mixed',
-            price: o ? o.price : 0, oldPrice: o ? o.oldPrice : 0, createdAt: b.createdAt, pickedAt: b.pickedAt || null });
+          const q = b.qty || 1;
+          rows.push({ day: t, code: b.code, status: b.status, category: o ? o.category : 'mixed', qty: q,
+            price: o ? o.price * q : 0, oldPrice: o ? o.oldPrice * q : 0, createdAt: b.createdAt, pickedAt: b.pickedAt || null });
         });
       }
       return rows;

@@ -283,3 +283,35 @@ body.buyer { background: #fff; }
   .buyer .minimap__btn { left: 16px; bottom: 16px; padding: 11px 18px; font-size: 15px; }
   .buyer .minimap__btn--map { left: auto; right: 16px; }
 }
+
+/* ---------- Окно пакета: название, заведение, закреплённая кнопка брони ---------- */
+.osheet__head { display: grid; gap: 8px; }
+.osheet__head h2 { font-size: 23px; line-height: 1.2; }
+.osheet__venue { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 6px; margin: 0; font-size: 14px; color: var(--muted); }
+.osheet__venue b { color: var(--ink); }
+.osheet__venue .ocard__logo { width: 24px; height: 24px; font-size: 14px; }
+.osheet__desc { margin: 0; font-size: 15px; line-height: 1.45; color: var(--ink); }
+.osheet__chip {
+  justify-self: start; padding: 5px 12px; border-radius: 999px; background: var(--green-soft, #e7f3ea);
+  font-size: 13px; font-weight: 600; color: var(--ink);
+}
+.bookbar {
+  position: sticky; bottom: 0; z-index: 2; display: grid; gap: 10px;
+  margin: 4px -20px -24px; padding: 12px 20px calc(16px + env(safe-area-inset-bottom));
+  background: #fff; border-top: 1px solid var(--line); box-shadow: 0 -10px 24px rgba(20, 40, 30, .08);
+}
+.bookbar__info { display: flex; align-items: flex-start; gap: 6px; margin: 0; font-size: 13px; line-height: 1.4; color: var(--muted); }
+.bookbar__info b { color: var(--ink); }
+.bookbar__info .ico { flex-shrink: 0; width: 15px; height: 15px; margin-top: 2px; color: var(--green); }
+.bookbar .error-text:empty { display: none; }
+.bookbar__row { display: flex; gap: 10px; }
+.bookbar__btn { flex: 1; min-width: 0; }
+.stepper {
+  display: flex; align-items: center; flex-shrink: 0; border: 1px solid var(--line); border-radius: 999px; background: #fff;
+}
+.stepper button {
+  width: 42px; height: 46px; border: 0; background: none; color: var(--ink); font: inherit; font-size: 22px; cursor: pointer;
+}
+.stepper button:disabled { color: var(--line); cursor: default; }
+.stepper output { min-width: 22px; text-align: center; font-size: 17px; font-weight: 800; }
+.qty-badge { color: var(--green); font-weight: 800; }

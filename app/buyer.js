@@ -638,25 +638,27 @@
     const p = Store.profile();
     const slot = slotOf(o);
     const canBook = left && slot.kind !== 'ended';
+    const maxQty = Math.min(left, MAX_QTY);
 
     sheetBody.innerHTML = `
       <button class="sheet__close" type="button" data-close aria-label="${L('Закрыть', 'Жабу')}">×</button>
       <div class="sheet__hero ocard__img--${o.category}">${photoOf(o, v)
         ? `<img src="${esc(photoOf(o, v))}" alt="">` : bagArt(o)}</div>
-      <div>
-        <h2>${esc(v.name)}</h2>
-        <p class="hint">${esc(typeLabel(v.type))} · ${esc(v.district)}${v.rating ? ` · ★ ${v.rating}` : ''}</p>
+      <div class="osheet__head">
+        <h2>${o.title ? esc(o.title) : `${L('Сюрприз-пакет', 'Тосынсый-пакет')} · ${cat.label}`}</h2>
+        <p class="osheet__venue"><span class="ocard__logo">${logo(v)}</span><b>${esc(v.name)}</b> · ${esc(typeLabel(v.type))} · ${esc(v.district)}${v.rating ? ` · ★ ${v.rating}` : ''}</p>
+        ${o.description ? `<p class="osheet__desc">${esc(o.description)}</p>` : ''}
+        ${o.title ? `<span class="osheet__chip">${cat.emoji} ${cat.label}</span>` : ''}
       </div>
       <div class="bigprice">${fmt(Store.buyerPrice(o))} <s>${fmt(o.oldPrice)}</s> <span class="pill pill--warn">−${discount(o)}%</span></div>
       <div class="kv">
-        <div><span>${L('Что внутри', 'Ішінде не бар')}</span><b>${offerName(o)}${o.description ? ': ' + esc(o.description) : ''}</b></div>
         <div><span>${L('Забрать', 'Алып кету')}</span><b>${L('сегодня', 'бүгін')} ${o.pickupFrom}–${o.pickupTo}${slot.kind === 'now' ? L(' · уже можно', ' · қазір болады') : slot.kind === 'soon' && slot.wait <= 180 ? L(` · через ${dur(slot.wait)}`, ` · ${dur(slot.wait)} кейін`) : ''}</b></div>
         <div><span>${L('Адрес', 'Мекенжай')}</span><b>${esc(v.address)}</b></div>
         <div><span>${L('Осталось', 'Қалды')}</span><b>${L(`${left} из ${o.qty}`, `${o.qty} ішінен ${left}`)}</b></div>
       </div>
       <div class="kv">
         <div><span>${L('Сбор сервиса', 'Сервистік алым')}</span><b>${feeHTML(Store.CONFIG.buyerFee)}</b></div>
-        <div><span>${L('На кассе, Kaspi QR', 'Кассада, Kaspi QR')}</span><b>${fmt(o.price)}</b></div>
+        <div><span>${L('На кассе, Kaspi QR', 'Кассада, Kaspi QR')}</span><b id="bk-cash">${fmt(o.price)}</b></div>
       </div>
       <p class="hint">${L('Точный состав — сюрприз: заведение соберёт то, что осталось к вечеру.', 'Нақты құрамы — тосынсый: мекеме кешке қарай қалған тағамнан жинайды.')}</p>
       ${!canBook ? tgHTML(v) : ''}
@@ -677,19 +679,45 @@
             <span>${L('Согласен с <a href="terms.html" target="_blank">правилами</a> и <a href="privacy.html" target="_blank">обработкой данных</a>: имя и телефон передаются заведению для выдачи пакета',
               '<a href="terms.html" target="_blank">Ережелермен</a> және <a href="privacy.html" target="_blank">деректерді өңдеумен</a> келісемін: пакетті беру үшін атың мен телефоның мекемеге беріледі')}</span>
           </label>
-          <p class="error-text" id="bk-error"></p>
-          <button class="btn btn--block" type="submit">${bookLabel()}</button>
           ${Store.mode === 'demo' ? `<p class="hint center">${L('Демо: деньги не списываются', 'Демо: ақша алынбайды')}</p>` : ''}
         </form>
-        ${tgHTML(v)}` : `<button class="btn btn--block" disabled>${left ? L('Выдача на сегодня закончилась', 'Бүгінгі беру аяқталды') : L('Все пакеты разобрали', 'Барлық пакет таусылды')}</button>`}
+        ${tgHTML(v)}` : ''}
+      <div class="bookbar">
+        <p class="bookbar__info">${icon('pin')}<span><b>${esc(v.name)}</b> · ${esc(v.address)} · ${L('забрать', 'алу')} ${o.pickupFrom}–${o.pickupTo}</span></p>
+        ${canBook ? `
+        <p class="error-text" id="bk-error"></p>
+        <div class="bookbar__row">
+          ${maxQty > 1 ? `<div class="stepper" role="group" aria-label="${L('Сколько пакетов', 'Неше пакет')}">
+            <button type="button" data-step="-1" aria-label="${L('Меньше', 'Азырақ')}">−</button>
+            <output id="bk-qty" aria-live="polite">1</output>
+            <button type="button" data-step="1" aria-label="${L('Больше', 'Көбірек')}">+</button>
+          </div>` : ''}
+          <button class="btn bookbar__btn" type="submit" form="book-form" id="bk-submit">${bookLabel(o, 1)}</button>
+        </div>` : `<button class="btn btn--block" disabled>${left ? L('Выдача на сегодня закончилась', 'Бүгінгі беру аяқталды') : L('Все пакеты разобрали', 'Барлық пакет таусылды')}</button>`}
+      </div>
     `;
 
     const form = $('#book-form', sheetBody);
     if (form) form.addEventListener('submit', (e) => { e.preventDefault(); submitBooking(o.id, form); });
+    // − / + : сколько пакетов
+    sheetBody.querySelectorAll('[data-step]').forEach((btn) => btn.addEventListener('click', () => {
+      const out = $('#bk-qty', sheetBody);
+      const q = Math.min(maxQty, Math.max(1, Number(out.value || out.textContent) + Number(btn.dataset.step)));
+      out.value = q; out.textContent = q;
+      $('#bk-submit', sheetBody).textContent = bookLabel(o, q);
+      $('#bk-cash', sheetBody).textContent = fmt(o.price * q);
+      sheetBody.querySelector('[data-step="-1"]').disabled = q <= 1;
+      sheetBody.querySelector('[data-step="1"]').disabled = q >= maxQty;
+    }));
+    const minus = sheetBody.querySelector('[data-step="-1"]');
+    if (minus) minus.disabled = true;
     if (!sheet.open) sheet.showModal();
   }
 
+  const MAX_QTY = 5;   // пакетов в одной брони
   const BOOK_ERRORS = {
+    not_enough: L('Столько пакетов уже не осталось — уменьши количество', 'Мұнша пакет қалмады — санын азайт'),
+    bad_qty: L('Можно взять от 1 до 5 пакетов', '1-ден 5-ке дейін пакет алуға болады'),
     sold_out: L('Пока ты заполнял форму, пакеты закончились 😔', 'Сен форманы толтырып жатқанда пакеттер таусылып қалды 😔'),
     limit: L('На один номер можно держать не больше 3 броней в день', 'Бір нөмірге күніне 3 броньнан артық ұстауға болмайды'),
     too_many: L('Слишком много броней с этого интернета. Попробуй позже', 'Бұл интернеттен брондау тым көп. Кейінірек қайталап көр'),
@@ -701,9 +729,8 @@
     network: L('Нет связи с сервером. Проверь интернет и попробуй ещё раз', 'Сервермен байланыс жоқ. Интернетті тексеріп, қайта көр'),
   };
 
-  // Пока онлайн-оплаты нет, в рабочем режиме не пишем «200 ₸ сейчас»
-  const bookLabel = () => Store.mode === 'demo' && Store.CONFIG.buyerFee > 0
-    ? L(`Забронировать — ${fmt(Store.CONFIG.buyerFee)} сейчас`, `Брондау — қазір ${fmt(Store.CONFIG.buyerFee)}`) : L('Забронировать', 'Брондау');
+  // Кнопка брони с итоговой суммой: «Забронировать · 2 000 ₸»
+  const bookLabel = (o, q = 1) => `${L('Забронировать', 'Брондау')} · ${fmt(Store.buyerPrice(o) * q)}`;
 
   // Сбор сервиса: на старте 0 ₸ — показываем обычный сбор зачёркнутым
   function feeHTML(fee, paid = false) {
@@ -717,22 +744,23 @@
     const phoneInput = $('#bk-phone', form);
     const name = nameInput.value.trim();
     const phone = Store.normalizePhone(phoneInput.value);
-    const error = $('#bk-error', form);
+    const error = $('#bk-error', sheetBody);
+    const qty = Number($('#bk-qty', sheetBody)?.textContent || 1);
     if (!name) { error.textContent = L('Напиши имя — по нему тебя узнают на кассе', 'Атыңды жаз — кассада сені сол арқылы таниды'); nameInput.focus(); return; }
     if (!phone) { error.textContent = L('Проверь номер телефона: нужно 11 цифр, например +7 701 123 45 67', 'Телефон нөмірін тексер: 11 цифр керек, мысалы +7 701 123 45 67'); phoneInput.focus(); return; }
     if (!$('#bk-consent', form).checked) { error.textContent = L('Отметь согласие — без телефона заведение не сможет выдать пакет', 'Келісіміңді белгіле — телефонсыз мекеме пакетті бере алмайды'); return; }
 
-    const btn = $('[type=submit]', form);
+    const btn = $('#bk-submit', sheetBody);
     btn.disabled = true;
     btn.textContent = L('Бронируем…', 'Брондап жатырмыз…');
     try {
-      const b = await Store.book(offerId, { name, phone });
+      const b = await Store.book(offerId, { name, phone, qty });
       Store.saveProfile({ name, phone, consent: true });
       showBooked(b);
     } catch (err) {
       error.textContent = BOOK_ERRORS[err.message] || L('Не получилось забронировать. Попробуй ещё раз', 'Брондау мүмкін болмады. Қайта көр');
       btn.disabled = false;
-      btn.textContent = bookLabel();
+      btn.textContent = bookLabel(Store.offer(offerId), qty);
       renderList();
     }
   }
@@ -752,7 +780,8 @@
         <div><span>${L('Где', 'Қайда')}</span><b>${esc(v.name)}, ${esc(v.address)}</b></div>
         <div><span>${L('Когда', 'Қашан')}</span><b>${L('сегодня', 'бүгін')} ${o.pickupFrom}–${o.pickupTo}</b></div>
         <div><span>${L('Сбор сервиса', 'Сервистік алым')}</span><b>${feeHTML(b.fee, true)}</b></div>
-        <div><span>${L('На кассе', 'Кассада')}</span><b>${fmt(o.price)} ${L('по Kaspi QR', 'Kaspi QR арқылы')}</b></div>
+        ${(b.qty || 1) > 1 ? `<div><span>${L('Пакетов', 'Пакет саны')}</span><b>${b.qty}</b></div>` : ''}
+        <div><span>${L('На кассе', 'Кассада')}</span><b>${fmt(o.price * (b.qty || 1))} ${L('по Kaspi QR', 'Kaspi QR арқылы')}</b></div>
       </div>
       <button class="btn btn--block" type="button" data-close>${L('Готово', 'Дайын')}</button>
       <button class="btn btn--light btn--block" type="button" data-go-my>${L('Мои брони', 'Менің броньдарым')}</button>
@@ -794,7 +823,7 @@
           </div>
           <div class="rowitem__title">${esc(v.name)}</div>
           <div class="rowitem__meta">${o ? `${L('Сегодня', 'Бүгін')} ${o.pickupFrom}–${o.pickupTo} · ` : ''}${esc(v.address)}</div>
-          ${o ? `<div class="rowitem__meta">${offerName({ ...o, title: o.title || Store.offer(b.offerId)?.title })} · ${fmt(o.price)}${b.status === 'booked' ? L(' — оплатить на кассе', ' — кассада төлеу') : ''}</div>` : ''}
+          ${o ? `<div class="rowitem__meta">${offerName({ ...o, title: o.title || Store.offer(b.offerId)?.title })}${(b.qty || 1) > 1 ? ` × ${b.qty}` : ''} · ${fmt(o.price * (b.qty || 1))}${b.status === 'booked' ? L(' — оплатить на кассе', ' — кассада төлеу') : ''}</div>` : ''}
           <div class="ticket__foot">
             ${b.status === 'booked' ? `<button class="btn btn--danger btn--tiny" data-cancel="${b.id}">${L('Отменить бронь', 'Броньды болдырмау')}</button>` : '<span></span>'}
             <span class="ticket__more">${L('Подробнее', 'Толығырақ')} ${icon('arrow')}</span>
@@ -858,7 +887,8 @@
     const p = v.id ? Maps.pointOf(v) : null;
     const route = p && !p.approx
       ? `<a class="btn btn--light btn--block" target="_blank" rel="noopener" href="${routeUrl(p)}">${icon('arrow')}${L('Как добраться в 2ГИС', '2ГИС-те жол табу')}</a>` : '';
-    const saved = o && o.oldPrice ? Math.max(0, o.oldPrice - o.price - (b.fee || 0)) : 0;
+    const q = b.qty || 1;
+    const saved = o && o.oldPrice ? Math.max(0, (o.oldPrice - o.price) * q - (b.fee || 0)) : 0;
     const active = b.status === 'booked';
 
     sheetBody.innerHTML = `
@@ -876,12 +906,13 @@
         <div><span>${L('Когда', 'Қашан')}</span><b>${L('сегодня', 'бүгін')} ${o ? `${o.pickupFrom}–${o.pickupTo}` : '—'}</b></div>
         <div><span>${L('Адрес', 'Мекенжай')}</span><b>${esc(v.address || '—')}</b></div>
         ${cat ? `<div><span>${L('Что внутри', 'Ішінде не бар')}</span><b>${cat.emoji} ${offerName({ ...o, title: (live && live.title) || o.title })}${desc ? ': ' + esc(desc) : ''}</b></div>` : ''}
+        ${q > 1 ? `<div><span>${L('Пакетов', 'Пакет саны')}</span><b>${q}</b></div>` : ''}
         ${b.name ? `<div><span>${L('На имя', 'Кімнің атына')}</span><b>${esc(b.name)}${b.phone ? `, ${esc(b.phone)}` : ''}</b></div>` : ''}
       </div>
       ${o ? `<div class="kv">
-        <div><span>${active ? L('Оплатить на кассе', 'Кассада төлеу') : L('Цена пакета', 'Пакет бағасы')}</span><b>${fmt(o.price)}${active ? L(' по Kaspi QR', ' Kaspi QR арқылы') : ''}</b></div>
+        <div><span>${active ? L('Оплатить на кассе', 'Кассада төлеу') : L('Цена пакета', 'Пакет бағасы')}</span><b>${fmt(o.price * q)}${active ? L(' по Kaspi QR', ' Kaspi QR арқылы') : ''}</b></div>
         <div><span>${L('Сбор сервиса', 'Сервистік алым')}</span><b>${feeHTML(b.fee || 0, true)}</b></div>
-        ${o.oldPrice ? `<div><span>${L('Обычная цена', 'Әдеттегі баға')}</span><b><s>${fmt(o.oldPrice)}</s></b></div>` : ''}
+        ${o.oldPrice ? `<div><span>${L('Обычная цена', 'Әдеттегі баға')}</span><b><s>${fmt(o.oldPrice * q)}</s></b></div>` : ''}
         ${saved ? `<div><span>${L('Твоя экономия', 'Сенің үнемің')}</span><b class="mybk__save">${fmt(saved)}</b></div>` : ''}
       </div>` : ''}
       ${active ? `<ol class="mybk__steps">
@@ -1014,8 +1045,9 @@
     Store.myBookings().forEach((b) => {
       if (b.status !== 'picked' || t[b.id]) return;
       const o = b.offer || Store.offer(b.offerId) || {};
-      const paid = (o.price || 0) + (b.fee || 0);
-      t[b.id] = { at: b.pickedAt || Date.now(), saved: o.oldPrice ? Math.max(0, o.oldPrice - paid) : 0 };
+      const q = b.qty || 1;
+      const paid = (o.price || 0) * q + (b.fee || 0);
+      t[b.id] = { at: b.pickedAt || Date.now(), n: q, saved: o.oldPrice ? Math.max(0, o.oldPrice * q - paid) : 0 };
       changed = true;
     });
     if (changed) {
@@ -1026,7 +1058,7 @@
 
   function renderImpact() {
     const list = Object.values(trackImpact());
-    const n = list.length;
+    const n = list.reduce((s, x) => s + (x.n || 1), 0);
     const saved = list.reduce((s, x) => s + (x.saved || 0), 0);
     const kg = n * KG_PER_BOX;
     const num = (x) => new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 1 }).format(x);

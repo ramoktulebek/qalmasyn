@@ -44,12 +44,12 @@
   const mapBooking = (r) => ({
     id: r.id, code: r.code, offerId: r.offer_id, venueId: r.venue_id, name: r.name, phone: r.phone,
     fee: r.fee, status: r.status, createdAt: Date.parse(r.created_at),
-    pickedAt: r.picked_at ? Date.parse(r.picked_at) : null,
+    pickedAt: r.picked_at ? Date.parse(r.picked_at) : null, qty: r.qty || 1,
   });
 
   // Понятные коды ошибок из сообщений базы
   const KNOWN = ['sold_out', 'limit', 'bad_name', 'bad_phone', 'not_found', 'discount_too_small',
-    'qty_below_booked', 'not_allowed', 'has_bookings', 'photo_path', 'blocked', 'too_early', 'too_many'];
+    'qty_below_booked', 'not_allowed', 'has_bookings', 'photo_path', 'blocked', 'too_early', 'too_many', 'not_enough', 'bad_qty'];
   function toError(e) {
     const msg = (e && (e.message || e.error_description || e.msg)) || String(e);
     if (/invalid login credentials/i.test(msg)) return new Error('bad_login');
@@ -89,7 +89,7 @@
       cache.my = rows.map((r) => ({
         ...mapBooking(r), token: r.token,
         // снимок пакета и заведения: бронь видна, даже если пакет уже снят с витрины
-        offer: { category: r.category, price: r.price, oldPrice: r.old_price, pickupFrom: r.pickup_from, pickupTo: r.pickup_to },
+        offer: { category: r.category, title: r.title || '', price: r.price, oldPrice: r.old_price, pickupFrom: r.pickup_from, pickupTo: r.pickup_to },
         venue: { name: r.venue_name, address: r.venue_address },
       }));
     } else {
@@ -120,15 +120,19 @@
     cache.session = { venueId: v.id, active: v.active, email: user.email };
 
     const day = today();
-    const [offers, bookings] = await Promise.all([
+    const bq = (cols) => sb.from('bookings').select(cols)
+      .eq('venue_id', v.id).eq('day', day).order('created_at', { ascending: false });
+    const BCOLS = 'id,code,offer_id,venue_id,name,phone,fee,status,created_at,picked_at';
+    let [offers, bookings] = await Promise.all([
       sb.from('offers').select('*').eq('venue_id', v.id).eq('day', day).order('created_at'),
-      sb.from('bookings').select('id,code,offer_id,venue_id,name,phone,fee,status,created_at,picked_at')
-        .eq('venue_id', v.id).eq('day', day).order('created_at', { ascending: false }),
+      bq(BCOLS + ',qty'),
     ]);
+    // база ещё без колонки «количество» (booking_qty.sql не запущен)
+    if (bookings.error && /qty/.test(bookings.error.message || '')) bookings = await bq(BCOLS);
     cache.bookings = check(bookings).map(mapBooking);
     cache.offers = check(offers).map((r) => {
       const o = mapOffer(r);
-      o.booked = cache.bookings.filter((b) => b.offerId === o.id && b.status !== 'cancelled').length;
+      o.booked = cache.bookings.filter((b) => b.offerId === o.id && b.status !== 'cancelled').reduce((s, b) => s + b.qty, 0);
       return o;
     });
   }
@@ -233,11 +237,13 @@
       if (digits.length < 3 || digits.length > 4) return null;
       return cache.bookings.find((b) => b.code === 'Q-' + digits) || null;
     },
-    async book(offerId, { name, phone }) {
-      const r = check(await sb.rpc('book_offer', { p_offer_id: offerId, p_name: name, p_phone: phone }));
+    async book(offerId, { name, phone, qty = 1 }) {
+      // p_qty шлём только когда пакетов больше одного: так бронь работает и до запуска booking_qty.sql
+      const args = { p_offer_id: offerId, p_name: name, p_phone: phone, ...(qty > 1 ? { p_qty: qty } : {}) };
+      const r = check(await sb.rpc('book_offer', args));
       saveTokens([...myTokens(), { id: r.id, token: r.token }]);
       await refresh();
-      return { id: r.id, code: r.code, fee: r.fee, offerId: r.offer_id, venueId: r.venue_id };
+      return { id: r.id, code: r.code, fee: r.fee, qty: r.qty || 1, offerId: r.offer_id, venueId: r.venue_id };
     },
     async cancel(id) {
       const t = myTokens().find((x) => x.id === id);
@@ -253,17 +259,22 @@
       const [y, m] = month.split('-').map(Number);
       const next = m === 12 ? `${y + 1}-01-01` : `${y}-${String(m + 1).padStart(2, '0')}-01`;
       const rows = [];
+      let cols = 'code,day,status,created_at,picked_at,qty,offer:offers(price,old_price,category)';
       for (let from = 0; ; from += 1000) {   // сервер отдаёт не больше 1000 строк за раз
-        const page = check(await sb.from('bookings')
-          .select('code,day,status,created_at,picked_at,offer:offers(price,old_price,category)')
+        const get = () => sb.from('bookings').select(cols)
           .eq('venue_id', venueId).gte('day', `${month}-01`).lt('day', next)
-          .order('day').order('created_at').range(from, from + 999));
+          .order('day').order('created_at').range(from, from + 999);
+        let res = await get();
+        if (res.error && /qty/.test(res.error.message || '')) { cols = cols.replace(',qty', ''); res = await get(); }
+        const page = check(res);
         rows.push(...page);
         if (page.length < 1000) break;
       }
       return rows.map((r) => ({
         day: r.day, code: r.code, status: r.status, category: (r.offer && r.offer.category) || 'mixed',
-        price: (r.offer && r.offer.price) || 0, oldPrice: (r.offer && r.offer.old_price) || 0,
+        qty: r.qty || 1,
+        // суммы за всю бронь (пакетов может быть несколько)
+        price: ((r.offer && r.offer.price) || 0) * (r.qty || 1), oldPrice: ((r.offer && r.offer.old_price) || 0) * (r.qty || 1),
         createdAt: Date.parse(r.created_at), pickedAt: r.picked_at ? Date.parse(r.picked_at) : null,
       }));
     },

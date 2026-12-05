@@ -2,7 +2,7 @@
 (function () {
   // Перевод (lang.js). Берём сразу: Leaflet при загрузке карты тоже займёт window.L
   const L = window.L || ((ru) => ru);
-  const { $, $$, fmt, esc, time, discount, toast, typeLabel } = UI;
+  const { $, $$, fmt, esc, time, discount, toast, typeLabel, plural } = UI;
   const { CATEGORIES, TYPES, TYPE_DEFAULTS, CONFIG } = Store;
   const LIVE = Store.mode === 'live';
 
@@ -212,13 +212,14 @@
     const bookings = Store.bookingsOf(venueId);
     const active = bookings.filter((b) => b.status !== 'cancelled');
     const picked = bookings.filter((b) => b.status === 'picked');
-    const revenue = picked.reduce((sum, b) => sum + (Store.offer(b.offerId)?.price || 0), 0);
+    const packs = (list) => list.reduce((s, b) => s + (b.qty || 1), 0);
+    const revenue = picked.reduce((sum, b) => sum + (Store.offer(b.offerId)?.price || 0) * (b.qty || 1), 0);
     const total = offers.reduce((sum, o) => sum + o.qty, 0);
 
     $('#stats').innerHTML = `
       <div class="stat"><b>${total}</b><span>${L('пакетов выставлено', 'пакет ұсынылды')}</span></div>
-      <div class="stat"><b>${active.length}</b><span>${L('забронировано', 'брондалды')}</span></div>
-      <div class="stat"><b>${picked.length}</b><span>${L('выдано', 'берілді')}</span></div>
+      <div class="stat"><b>${packs(active)}</b><span>${L('забронировано', 'брондалды')}</span></div>
+      <div class="stat"><b>${packs(picked)}</b><span>${L('выдано', 'берілді')}</span></div>
       <div class="stat"><b>${fmt(revenue)}</b><span>${L('ваша выручка', 'сіздің түсіміңіз')}</span>
         <small>${L('комиссия 0% — все деньги ваши', 'комиссия 0% — барлық ақша сіздікі')}</small></div>`;
 
@@ -266,8 +267,8 @@
       return `
         <div class="rowitem">
           <div class="rowitem__main">
-            <div class="rowitem__title">${b.code} · ${esc(b.name)}</div>
-            <div class="rowitem__meta">${esc(b.phone)} · ${o ? (o.title ? esc(o.title) : CATEGORIES[o.category].label) + ', ' + fmt(o.price) : ''} · ${L('бронь в', 'бронь уақыты')} ${time(b.createdAt)}</div>
+            <div class="rowitem__title">${b.code} · ${esc(b.name)}${(b.qty || 1) > 1 ? ` · <span class="qty-badge">×${b.qty}</span>` : ''}</div>
+            <div class="rowitem__meta">${esc(b.phone)} · ${o ? (o.title ? esc(o.title) : CATEGORIES[o.category].label) + ((b.qty || 1) > 1 ? ` × ${b.qty}` : '') + ', ' + fmt(o.price * (b.qty || 1)) : ''} · ${L('бронь в', 'бронь уақыты')} ${time(b.createdAt)}</div>
           </div>
           <div class="rowitem__actions">
             <span class="pill ${cls}">${label}</span>
@@ -305,7 +306,8 @@
       <div class="kv">
         <div><span>${L('Клиент', 'Клиент')}</span><b>${esc(b.name)}, ${esc(b.phone)}</b></div>
         <div><span>${L('Пакет', 'Пакет')}</span><b>${o ? (o.title ? esc(o.title) : CATEGORIES[o.category].label) : '—'}</b></div>
-        <div><span>${L('Получить оплату', 'Алынатын төлем')}</span><b>${o ? fmt(o.price) : '—'}</b></div>
+        <div><span>${L('Количество', 'Саны')}</span><b${(b.qty || 1) > 1 ? ' class="qty-badge"' : ''}>${b.qty || 1} ${L(plural(b.qty || 1, ['пакет', 'пакета', 'пакетов']), 'пакет')}</b></div>
+        <div><span>${L('Получить оплату', 'Алынатын төлем')}</span><b>${o ? fmt(o.price * (b.qty || 1)) : '—'}</b></div>
       </div>`;
     const payBtn = L('Оплачено, выдать пакет', 'Төленді, пакетті беру');
     if (b.status === 'booked') {
@@ -640,7 +642,7 @@ ${CONFIG.maxNoShows || 2} рет келмей қалғаннан кейін ${b.
     const revenue = picked.reduce((s, r) => s + r.price, 0);
     const full = picked.reduce((s, r) => s + r.oldPrice, 0);
     const count = (st) => rows.filter((r) => r.status === st).length;
-    return { picked, revenue, full, discount: full - revenue,
+    return { picked, packs: picked.reduce((s, r) => s + (r.qty || 1), 0), revenue, full, discount: full - revenue,
       noShow: count('no_show'), cancelled: count('cancelled'), waiting: count('booked') };
   }
 
@@ -652,11 +654,11 @@ ${CONFIG.maxNoShows || 2} рет келмей қалғаннан кейін ${b.
     }
     const t = reportTotals(reportRows);
     const lines = t.picked.map((r) => `
-          <tr><td>${ddmm(r.day)}</td><td class="rp-time">${r.pickedAt ? time(r.pickedAt) : ''}</td><td>${esc(r.code)}</td>
+          <tr><td>${ddmm(r.day)}</td><td class="rp-time">${r.pickedAt ? time(r.pickedAt) : ''}</td><td>${esc(r.code)}${(r.qty || 1) > 1 ? ` ×${r.qty}` : ''}</td>
             <td class="num">${num(r.oldPrice)}</td><td class="num">${num(r.price)}</td><td class="num">−${num(r.oldPrice - r.price)}</td></tr>`).join('');
     $('#rp-body').innerHTML = `
       <div class="stats stats--report">
-        <div class="stat"><b>${t.picked.length}</b><span>${L('пакетов выдано', 'пакет берілді')}</span></div>
+        <div class="stat"><b>${t.packs}</b><span>${L('пакетов выдано', 'пакет берілді')}</span></div>
         <div class="stat"><b>${fmt(t.revenue)}</b><span>${L('выручка по вашим ценам', 'сіздің бағаңызбен түсім')}</span></div>
         <div class="stat"><b>${fmt(t.full)}</b><span>${L('по обычным ценам', 'әдеттегі бағамен')}</span></div>
         <div class="stat"><b>${fmt(t.discount)}</b><span>${L('скидка «Bereke Box»', '«Bereke Box» жеңілдігі')}</span></div>
@@ -676,13 +678,13 @@ ${CONFIG.maxNoShows || 2} рет келмей қалғаннан кейін ${b.
     const t = reportTotals(reportRows);
     const cell = (v) => { const s = String(v == null ? '' : v); return /[;"\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
     const head = L(
-      ['Дата', 'Время выдачи', 'Код брони', 'Статус', 'Что в пакете', 'Обычная стоимость, ₸', 'Цена пакета, ₸', 'Скидка Bereke Box, ₸'],
-      ['Күні', 'Берілген уақыты', 'Бронь коды', 'Мәртебесі', 'Пакетте не бар', 'Әдеттегі құны, ₸', 'Пакет бағасы, ₸', 'Bereke Box жеңілдігі, ₸']);
+      ['Дата', 'Время выдачи', 'Код брони', 'Статус', 'Что в пакете', 'Пакетов', 'Обычная стоимость, ₸', 'Цена, ₸', 'Скидка Bereke Box, ₸'],
+      ['Күні', 'Берілген уақыты', 'Бронь коды', 'Мәртебесі', 'Пакетте не бар', 'Пакет саны', 'Әдеттегі құны, ₸', 'Бағасы, ₸', 'Bereke Box жеңілдігі, ₸']);
     const body = reportRows.map((r) => [
       `${ddmm(r.day)}.${r.day.slice(0, 4)}`, r.pickedAt ? time(r.pickedAt) : '', r.code,
-      (STATUS[r.status] || [r.status])[0], (CATEGORIES[r.category] || {}).label || '',
+      (STATUS[r.status] || [r.status])[0], (CATEGORIES[r.category] || {}).label || '', r.qty || 1,
       r.oldPrice, r.price, r.status === 'picked' ? r.oldPrice - r.price : 0]);
-    const total = [L('Итого выдано', 'Барлығы берілді'), '', t.picked.length, '', '', t.full, t.revenue, t.discount];
+    const total = [L('Итого выдано', 'Барлығы берілді'), '', '', '', '', t.packs, t.full, t.revenue, t.discount];
     const csv = '\ufeff' + [head, ...body, [], total].map((row) => row.map(cell).join(';')).join('\r\n');
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
