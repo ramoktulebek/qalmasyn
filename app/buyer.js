@@ -59,10 +59,12 @@
     meals: { label: L('Готовая еда', 'Дайын тағам'), icon: 'meals', types: ['Кафе / столовая', 'Кулинария'], of: L('кафе и кулинарии', 'кафелер мен аспаздық дүкендер') },
     sweets: { label: L('Десерты', 'Десерттер'), icon: 'sweets', types: ['Кондитерская'], of: L('кондитерские', 'кондитерлік дүкендер') },
   };
+  const CHEAP = 2000;   // фильтр «До 2 000 ₸» — цена для покупателя
   const inCat = (v, key) => key === 'all' || Boolean(v && VCATS[key]?.types.includes(v.type));
   const CAT_LIST = [['all', L('Все', 'Барлығы'), 'all'], ...Object.entries(VCATS).map(([k, c]) => [k, c.label, c.icon])];
   const PILLS = [
     ['discount', 'tag', L('Скидка 60%+', 'Жеңілдік 60%+')],
+    ['cheap', 'tenge', L('До 2 000 ₸', '2 000 ₸ дейін')],
     ['soon', 'clock', L('Скоро выдача', 'Беру жақында')],
     ['last', 'fire', L('Последние', 'Соңғылары')],
     ['near', 'locate', L('Рядом', 'Жақын маңда')],
@@ -200,7 +202,7 @@
 
   $('#cats').innerHTML = CAT_LIST.map(([key, label, ic]) => `
     <button class="cat${key === 'all' ? ' is-active' : ''}" data-cat="${key}">
-      <span class="cat__icon cat__icon--${key}">${icon(ic)}</span>
+      <span class="cat__icon cat__icon--${key}"><img src="img/cats/${key}.svg" alt="" width="64" height="64"></span>
       <span class="cat__text"><span class="cat__label">${label}</span><span class="cat__count" data-count="${key}"></span></span>
     </button>`).join('');
 
@@ -269,6 +271,7 @@
     if (!inCat(v, state.category)) return false;
     if (!findIn(`${venueText(v)} ${offerText(o)}`)) return false;
     if (state.pills.has('discount') && discount(o) < 60) return false;
+    if (state.pills.has('cheap') && Store.buyerPrice(o) > CHEAP) return false;
     if (state.pills.has('last') && !(left > 0 && left <= 2)) return false;
     if (state.pills.has('fav') && !isFav(o.venueId)) return false;
     if (state.pills.has('near') && here && !isNear(v)) return false;
@@ -375,7 +378,58 @@
         : `<div class="empty">${L('Ничего не нашлось.<br>Попробуй другую категорию или убери фильтры.', 'Ештеңе табылмады.<br>Басқа санатты таңдап көр немесе сүзгілерді алып таста.')}</div>`;
 
     renderPartners();
+    renderMini();
   }
+
+  // ===== Мини-карта на главной: точки заведений с числом пакетов. Карта грузится, только когда блок виден =====
+  let mini = null;
+  let miniMarkers = [];
+  function renderMini() {
+    const venues = Store.venues().filter((v) => Maps.pointOf(v));
+    const show = state.category === 'all' && !state.search && venues.length > 0;
+    $('#minimap').hidden = !show;
+    if (!show || !mini) return;
+    const LF = Maps.lib();
+    miniMarkers.forEach((m) => m.remove());
+    miniMarkers = venues.map((v) => {
+      const p = Maps.pointOf(v);
+      const { left } = venueStats(v);
+      return LF.marker([p.lat, p.lng], {
+        interactive: false, keyboard: false,
+        icon: LF.divIcon({ className: '', html: `<div class="pin pin--mini${left ? '' : ' is-empty'}"><span>${left}</span></div>`, iconSize: [30, 30], iconAnchor: [15, 36] }),
+      }).addTo(mini);
+    });
+    const pts = venues.map((v) => { const p = Maps.pointOf(v); return [p.lat, p.lng]; });
+    mini.invalidateSize();
+    // полоска низкая — не вписываем все точки, а показываем центр города заведений
+    mini.setView(LF.latLngBounds(pts).getCenter(), 13);
+  }
+  async function startMini() {
+    if (mini) return;
+    try { await Maps.load(); } catch (e) { $('#minimap').hidden = true; return; }
+    if (mini) return;
+    mini = Maps.create($('#minimap-map'), Maps.AKTAU, 13, {
+      zoomControl: false, dragging: false, touchZoom: false, scrollWheelZoom: false,
+      doubleClickZoom: false, boxZoom: false, keyboard: false,
+    });
+    renderMini();
+  }
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) { io.disconnect(); startMini(); }
+    }, { rootMargin: '200px' });
+    io.observe($('#minimap'));
+  } else {
+    startMini();
+  }
+  $('#minimap-near').addEventListener('click', () => {
+    setPill('near', true);
+    // после перерисовки списка — к пакетам (с учётом закреплённой шапки)
+    setTimeout(() => {
+      const top = $('#list-count').closest('.sechead').getBoundingClientRect().top + window.scrollY - ($('.topbar')?.offsetHeight || 0) - 12;
+      window.scrollTo({ top, behavior: 'smooth' });
+    }, 120);
+  });
 
   // «Рядом» ничего нет — подсказываем, где ближайший пакет
   function nearEmpty(all) {

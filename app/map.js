@@ -93,9 +93,9 @@
     return loading;
   }
 
-  function create(el, center = AKTAU, zoom = 13) {
+  function create(el, center = AKTAU, zoom = 13, opts = {}) {
     const L = leaflet;
-    const map = L.map(el, { zoomControl: true, attributionControl: true }).setView(center, zoom);
+    const map = L.map(el, { zoomControl: true, attributionControl: true, ...opts }).setView(center, zoom);
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>',

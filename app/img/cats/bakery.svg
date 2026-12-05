@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
+  <defs>
+    <linearGradient id="cr" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FAD38C"/>
+      <stop offset=".5" stop-color="#E9A04B"/>
+      <stop offset="1" stop-color="#B8662A"/>
+    </linearGradient>
+    <linearGradient id="crTip" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#EDAE5E"/>
+      <stop offset="1" stop-color="#A9591F"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="48" cy="76" rx="36" ry="5" fill="#5a3a1a" opacity=".14"/>
+  <!-- кончики -->
+  <path d="M9 63c-3-7 1-15 9-17 5 5 6 13 2 20-4 2-9 1-11-3z" fill="url(#crTip)"/>
+  <path d="M87 63c3-7-1-15-9-17-5 5-6 13-2 20 4 2 9 1 11-3z" fill="url(#crTip)"/>
+  <!-- боковые дольки -->
+  <path d="M17 52c-1-12 8-19 17-19 5 10 4 25-3 36-8 1-14-6-14-17z" fill="url(#cr)"/>
+  <path d="M79 52c1-12-8-19-17-19-5 10-4 25 3 36 8 1 14-6 14-17z" fill="url(#cr)"/>
+  <!-- центр -->
+  <path d="M33 34c3-12 27-12 30 0 3 15-2 30-15 38-13-8-18-23-15-38z" fill="url(#cr)"/>
+  <!-- линии слоёв -->
+  <path d="M35 37c8-4 18-4 26 0M34 47c9-4 19-4 28 0M37 58c7-3 15-3 22 0" stroke="#A9591F" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".55"/>
+  <path d="M21 44c4-1 8 0 11 2M20 56c4-1 8 0 11 2M75 44c-4-1-8 0-11 2M76 56c-4-1-8 0-11 2" stroke="#A9591F" stroke-width="1.5" fill="none" stroke-linecap="round" opacity=".5"/>
+  <!-- блики -->
+  <path d="M40 31c5-3 11-3 16 0" stroke="#FFF1C9" stroke-width="3" fill="none" stroke-linecap="round" opacity=".85"/>
+  <path d="M22 39c3-2 6-3 9-3M74 39c-3-2-6-3-9-3" stroke="#FFF1C9" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".7"/>
+</svg>

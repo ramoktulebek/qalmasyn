@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
+  <defs>
+    <clipPath id="front"><path d="M14 46l42 10v24L14 70z"/></clipPath>
+    <linearGradient id="side" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#7A3E2A"/>
+      <stop offset="1" stop-color="#5A2A1B"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="50" cy="82" rx="36" ry="5" fill="#5a2a1b" opacity=".14"/>
+  <!-- тарелка -->
+  <ellipse cx="50" cy="78" rx="38" ry="7" fill="#FFFFFF"/>
+  <ellipse cx="50" cy="77" rx="30" ry="4.6" fill="#F4EEF0"/>
+  <!-- боковая грань (шоколад) -->
+  <path d="M56 56l28-17v24L56 80z" fill="url(#side)"/>
+  <!-- передний срез: слои -->
+  <g clip-path="url(#front)">
+    <rect x="10" y="40" width="50" height="44" fill="#E7B46E"/>
+    <path d="M10 50l50 12v5L10 55z" fill="#FFF6EA"/>
+    <path d="M10 61l50 12v5L10 66z" fill="#F29BB0"/>
+    <path d="M10 43l50 12v4L10 47z" fill="#6E3523"/>
+  </g>
+  <!-- верх -->
+  <path d="M14 46l42 10 28-17-40-8z" fill="#7F412C"/>
+  <path d="M20 45.5l36 8.5" stroke="#9C5A3F" stroke-width="1.4" opacity=".7"/>
+  <!-- крем -->
+  <ellipse cx="56" cy="40" rx="9" ry="4.5" fill="#FFFDF8"/>
+  <path d="M49 39c2-5 12-5 14 0-3 3-11 3-14 0z" fill="#fff"/>
+  <!-- клубника -->
+  <path d="M50 37c-2-8 3-13 7-13s9 5 7 13c-2 4-5 6-7 6s-5-2-7-6z" fill="#E0373C"/>
+  <path d="M53 29c1-2 3-3 5-3" stroke="#FF8A8A" stroke-width="2" fill="none" stroke-linecap="round" opacity=".9"/>
+  <g fill="#FFE08A">
+    <circle cx="55" cy="33" r=".9"/><circle cx="59" cy="31" r=".9"/><circle cx="61" cy="35" r=".9"/>
+    <circle cx="56" cy="38" r=".9"/><circle cx="60" cy="39" r=".9"/>
+  </g>
+  <path d="M52 25c2-4 4-2 5-1 1-2 4-4 6 0-3 0-4 1-5 2-2-1-4-1-6-1z" fill="#3E9A4E"/>
+  <!-- блик на шоколаде -->
+  <path d="M62 66l16-10" stroke="#B26B4E" stroke-width="2.2" stroke-linecap="round" opacity=".6"/>
+</svg>

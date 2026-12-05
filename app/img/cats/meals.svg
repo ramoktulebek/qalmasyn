@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
+  <defs>
+    <linearGradient id="bowl" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3F9467"/>
+      <stop offset="1" stop-color="#22603F"/>
+    </linearGradient>
+    <radialGradient id="rice" cx=".45" cy=".35" r=".7">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#EDE6D6"/>
+    </radialGradient>
+  </defs>
+  <ellipse cx="48" cy="84" rx="30" ry="4" fill="#1b3b2b" opacity=".15"/>
+  <!-- пар -->
+  <path d="M36 22c-3-4 3-6 0-10M48 20c-3-4 3-6 0-10M60 22c-3-4 3-6 0-10" stroke="#B9C8BE" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".75"/>
+  <!-- еда -->
+  <ellipse cx="48" cy="46" rx="31" ry="8" fill="#F3EDE0"/>
+  <path d="M22 46c0-10 12-16 26-16s26 6 26 16z" fill="url(#rice)"/>
+  <!-- зелень -->
+  <path d="M24 44c2-8 10-11 16-8-3 6-9 10-16 8z" fill="#5DAF4C"/>
+  <path d="M29 41c3-2 6-3 9-4" stroke="#2F7A2A" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+  <path d="M33 45c4-7 11-8 15-4-4 5-10 7-15 4z" fill="#7CC25A"/>
+  <!-- помидоры -->
+  <circle cx="62" cy="38" r="6.5" fill="#E2483A"/>
+  <circle cx="62" cy="38" r="4" fill="#F27A5E"/>
+  <circle cx="70" cy="44" r="5" fill="#D93A2F"/>
+  <circle cx="70" cy="44" r="3" fill="#F06E55"/>
+  <!-- яйцо -->
+  <ellipse cx="50" cy="35" rx="8" ry="6" fill="#fff" stroke="#EDE6D6" stroke-width="1"/>
+  <circle cx="51" cy="35.5" r="3.6" fill="#F6B526"/>
+  <!-- миска -->
+  <path d="M15 46h66c0 20-15 34-33 34S15 66 15 46z" fill="url(#bowl)"/>
+  <path d="M15 46h66c0 2 0 3-.2 4.5H15.2C15 49 15 48 15 46z" fill="#2E7A52"/>
+  <path d="M24 56c4 9 12 15 22 16" stroke="#7CC79C" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/>
+  <rect x="38" y="79" width="20" height="4" rx="2" fill="#1C5136"/>
+</svg>

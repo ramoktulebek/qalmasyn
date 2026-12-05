@@ -245,3 +245,41 @@ body.buyer { background: #fff; }
   .buyer .pcard { width: auto; }
   .buyer .pcard__img { height: 160px; }
 }
+
+/* ---------- Категории: картинки еды ---------- */
+.buyer .cat__icon--all { --cat-bg: #FFF1E6; }
+.buyer .cat__icon--bakery { --cat-bg: #FFF4DF; }
+.buyer .cat__icon--coffee { --cat-bg: #F3ECE4; }
+.buyer .cat__icon--meals { --cat-bg: #E7F3EA; }
+.buyer .cat__icon--sweets { --cat-bg: #FDECF1; }
+.buyer .cat .cat__icon, .buyer .cat:hover .cat__icon, .buyer .cat.is-active .cat__icon {
+  background: var(--cat-bg, var(--soft)); overflow: hidden; transition: box-shadow .15s ease;
+}
+.buyer .cat__icon img { width: 88%; height: 88%; object-fit: contain; transition: transform .2s ease; }
+.buyer .cat:hover .cat__icon img { transform: scale(1.07) rotate(-4deg); }
+.buyer .cat.is-active .cat__icon { box-shadow: 0 0 0 2.5px #fff, 0 0 0 4.5px var(--green); }
+.buyer .cat.is-active .cat__label { color: var(--green); }
+
+/* ---------- Мини-карта на главной ---------- */
+.minimap {
+  position: relative; height: 116px; margin-top: 14px; overflow: hidden; isolation: isolate;
+  border: 1px solid var(--line); border-radius: 20px; background: #e9f0da;
+}
+.minimap[hidden] { display: none; }
+.minimap__map { position: absolute; inset: 0; z-index: 0; }
+.minimap__map .leaflet-control-attribution { font-size: 9px; background: rgba(255, 255, 255, .7); }
+.minimap__hit { position: absolute; inset: 0; z-index: 500; padding: 0; border: 0; background: transparent; cursor: pointer; }
+.minimap__btn {
+  position: absolute; left: 10px; bottom: 10px; z-index: 600; display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 13px; border: 0; border-radius: 999px; background: #fff; color: var(--ink);
+  font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; box-shadow: 0 4px 14px rgba(20, 40, 30, .16);
+}
+.minimap__btn .ico { width: 16px; height: 16px; color: var(--green); }
+.minimap__btn--map { left: auto; right: 10px; }
+.pin.pin--mini { width: 30px; height: 30px; border-width: 2px; }
+.pin.pin--mini > span { font-size: 12px; }
+@media (min-width: 960px) {
+  .buyer .minimap { height: 220px; margin-top: 20px; border-radius: 24px; }
+  .buyer .minimap__btn { left: 16px; bottom: 16px; padding: 11px 18px; font-size: 15px; }
+  .buyer .minimap__btn--map { left: auto; right: 16px; }
+}
