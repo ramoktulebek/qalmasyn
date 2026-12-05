@@ -241,7 +241,7 @@
           </div>
           <div class="rowitem__actions">
             <button class="btn btn--light btn--tiny" data-edit="${o.id}">${L('Изменить', 'Өзгерту')}</button>
-            <button class="btn btn--danger btn--tiny" data-remove="${o.id}">${L('Снять', 'Алып тастау')}</button>
+            ${!booked || Store.available(o) > 0 ? `<button class="btn btn--danger btn--tiny" data-remove="${o.id}">${L('Снять', 'Алып тастау')}</button>` : ''}
           </div>
         </div>`;
     }).join('') : `<div class="empty">${L('Сегодня пакетов нет. Нажмите «Выставить пакеты», когда поймёте, что останется к вечеру.', 'Бүгін пакет жоқ. Кешке не қалатынын білгенде «Пакеттерді ұсыну» батырмасын басыңыз.')}</div>`;
@@ -361,8 +361,22 @@ ${CONFIG.maxNoShows || 2} рет келмей қалғаннан кейін ${b.
     if (edit) openOfferForm(edit.dataset.edit);
     if (remove) {
       const o = Store.offer(remove.dataset.remove);
-      if (Store.bookedCount(o)) {
-        toast(ERRORS.has_bookings);
+      const active = Store.bookedCount(o);
+      if (active >= o.qty) {
+        toast(L('Все пакеты уже забронированы — новых броней не будет. Брони остаются в силе.', 'Барлық пакет брондалып қойған — жаңа бронь болмайды. Броньдар күшінде қалады.'));
+        return;
+      }
+      // Есть брони: удалить пакет нельзя (брони к нему привязаны) — закрываем продажу остатка
+      if (active) {
+        const left = o.qty - active;
+        if (!confirm(L(`Снять с продажи оставшиеся пакеты (${left})?\n\nБрони (${active}) остаются — выдайте их как обычно.`,
+          `Қалған пакеттерді (${left}) сатылымнан алу керек пе?\n\nБроньдар (${active}) күшінде қалады — оларды әдеттегідей беріңіз.`))) return;
+        try {
+          await Store.saveOffer({ id: o.id, venueId: o.venueId, category: o.category, description: o.description, qty: active,
+            price: o.price, oldPrice: o.oldPrice, pickupFrom: o.pickupFrom, pickupTo: o.pickupTo, photo: o.photo });
+          toast(L('Остальные пакеты сняты с продажи', 'Қалған пакеттер сатылымнан алынды'));
+          show();
+        } catch (ex) { toast(errText(ex)); }
         return;
       }
       if (!confirm(L('Снять пакеты с продажи?', 'Пакеттерді сатылымнан алу керек пе?'))) return;

@@ -188,7 +188,10 @@
     async removeOffer(id) {
       const o = offer(id);
       if (o && o.booked) throw new Error('has_bookings');
-      check(await sb.from('offers').delete().eq('id', id));
+      const r = await sb.rpc('remove_offer', { p_id: id });
+      // база ещё без функции remove_offer — удаляем напрямую, как раньше
+      if (r.error && /remove_offer|PGRST202/i.test(`${r.error.code} ${r.error.message}`)) check(await sb.from('offers').delete().eq('id', id));
+      else check(r);
       await refresh();
     },
 
