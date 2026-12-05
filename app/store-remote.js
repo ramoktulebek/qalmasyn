@@ -178,6 +178,11 @@
     pushRemove: async (endpoint, venue) => check(await sb.rpc('push_unsubscribe', {
       p_endpoint: endpoint, p_venue: venue || null,
     })),
+    // Push заведению о бронях (нужен вход в кабинет: сервер берёт заведение владельца)
+    pushPartnerSave: async (endpoint, p256dh, auth, lang) => check(await sb.rpc('push_partner_subscribe', {
+      p_endpoint: endpoint, p_p256dh: p256dh, p_auth: auth, p_lang: lang,
+    })),
+    pushPartnerRemove: async (endpoint) => check(await sb.rpc('push_partner_unsubscribe', { p_endpoint: endpoint })),
 
     // Заведения
     venues: () => cache.venues,

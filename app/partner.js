@@ -180,15 +180,89 @@
 
   $('#logout').addEventListener('click', async () => {
     lookupId = null;
+    // вышли из кабинета — этот телефон больше не получает брони заведения
+    if (window.BBPush && window.BBPush.partnerOn()) await window.BBPush.disablePartner().catch(() => {});
     await Store.logout();
     show();
   });
+
+  // ===== Push: «Уведомления о бронях» на телефон =====
+  // Карточку создаём здесь, а не в partner.html: она нужна, только если сервер и браузер умеют push.
+  const pushTip = document.createElement('div');
+  pushTip.className = 'result result--tip push-tip';
+  pushTip.hidden = true;
+  $('#stats').before(pushTip);
+  // стили карточки — здесь же, рядом с ней (включено — спокойная, без оранжевого фона)
+  document.head.insertAdjacentHTML('beforeend', `<style>
+    .push-tip .btn { justify-self: start; }
+    .push-tip--on { background: var(--bg); grid-template-columns: 1fr auto; align-items: center; column-gap: 12px; }
+    .push-tip--on .hint { grid-column: 1; }
+    .push-tip--on .btn { grid-column: 2; grid-row: 1 / span 2; }
+  </style>`);
+  const pushOn = () => Boolean(window.BBPush) && (!LIVE || Boolean(CONFIG.pushKey))
+    && (window.BBPush.supported() || window.BBPush.needsInstall());
+  const PUSH_ERR = {
+    denied: () => L('Уведомления запрещены в настройках браузера. Разрешите их для berekebox.kz и попробуйте снова.',
+      'Браузер баптауында хабарландыруға тыйым салынған. berekebox.kz үшін рұқсат беріп, қайталап көріңіз.'),
+    ios_install: () => L('На iPhone уведомления работают из приложения: «Поделиться» → «На экран „Домой“», затем откройте кабинет с экрана.',
+      'iPhone-да хабарландыру қосымшадан жұмыс істейді: «Бөлісу» → «Басты экранға», содан кейін кабинетті экраннан ашыңыз.'),
+    unsupported: () => L('Этот браузер не умеет уведомления. Откройте кабинет в Chrome или Safari.',
+      'Бұл браузер хабарландыруды қолдамайды. Кабинетті Chrome немесе Safari-де ашыңыз.'),
+  };
+  let pushBusy = false;
+  function renderPushTip(isActive) {
+    pushTip.hidden = !pushOn();
+    if (pushTip.hidden) return;
+    const on = window.BBPush.partnerOn();
+    const html = on
+      ? `<b>${L('🔔 Уведомления о бронях включены', '🔔 Бронь хабарландыруы қосулы')}</b>
+        <span class="hint">${L('Телефон сообщит о новой брони и отмене, даже если кабинет закрыт.', 'Кабинет жабық болса да, телефон жаңа бронь мен болдырмау туралы хабарлайды.')}</span>
+        <button class="btn btn--light btn--small" type="button" data-push-partner="off">${L('Отключить', 'Өшіру')}</button>`
+      : `<b>${L('🔔 Уведомления о бронях на телефон', '🔔 Бронь туралы хабарландыру телефонға')}</b>
+        <span class="hint">${isActive
+          ? L('Телефон сам скажет о новой брони и отмене — кабинет можно не держать открытым.', 'Жаңа бронь мен болдырмау туралы телефон өзі хабарлайды — кабинетті ашық ұстаудың қажеті жоқ.')
+          : L('Сразу узнаете, когда мы включим заведение, а потом — о каждой брони.', 'Мекемені іске қосқанымызды бірден білесіз, кейін — әр бронь туралы.')}</span>
+        <button class="btn btn--small" type="button" data-push-partner="on">${L('Включить', 'Қосу')}</button>`;
+    // кабинет перерисовывается каждые 15 секунд — карточку трогаем, только если она изменилась
+    if (pushTip.dataset.html !== html) { pushTip.innerHTML = html; pushTip.dataset.html = html; }
+    pushTip.classList.toggle('push-tip--on', on);
+  }
+  pushTip.addEventListener('click', async (e) => {
+    const btn = e.target.closest('[data-push-partner]');
+    if (!btn || pushBusy) return;
+    if (!LIVE) {
+      toast(L('В демо уведомления не подключены — в рабочей версии придут на телефон', 'Демода хабарландыру қосылмаған — жұмыс нұсқасында телефонға келеді'));
+      return;
+    }
+    pushBusy = true;
+    btn.disabled = true;
+    try {
+      if (btn.dataset.pushPartner === 'on') {
+        await window.BBPush.enablePartner();
+        toast(L('Готово! Сейчас придёт проверочное уведомление', 'Дайын! Қазір тексеру хабарландыруы келеді'));
+      } else {
+        await window.BBPush.disablePartner();
+        toast(L('Уведомления о бронях отключены', 'Бронь хабарландыруы өшірілді'));
+      }
+    } catch (err) {
+      const msg = PUSH_ERR[err && err.code];
+      toast(msg ? msg() : L('Не получилось. Проверьте интернет и попробуйте ещё раз.', 'Болмады. Интернетті тексеріп, қайталап көріңіз.'));
+    }
+    pushBusy = false;
+    pushTip.dataset.html = '';
+    if (venueId) renderDash();
+  });
+  if (window.BBPush) {
+    const before = window.BBPush.partnerOn();
+    window.BBPush.sync().then(() => { if (window.BBPush.partnerOn() !== before && venueId) { pushTip.dataset.html = ''; renderDash(); } }).catch(() => {});
+  }
 
   // ===== Кабинет =====
   function renderDash() {
     const v = Store.venue(venueId);
     const isActive = Store.session()?.active !== false;
     $('#pending').hidden = isActive;
+    renderPushTip(isActive);
     const wa = ((window.QALMASYN_CONFIG || {}).adminWhatsapp || '').replace(/\D/g, '');
     $('#pending-wa').hidden = !wa;
     if (wa) {

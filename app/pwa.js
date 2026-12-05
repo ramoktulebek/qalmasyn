@@ -22,16 +22,21 @@
   const iOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const iosSafari = iOS && /Safari\//.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS|YaBrowser|GSA\//.test(ua);
 
-  // ===== Push-уведомления «Новые пакеты»: подписка этого телефона =====
-  // Публичный ключ приходит с сервера (Store.CONFIG.pushKey). Список заведений, на которые подписан телефон
-  // ('all' — все), хранится и на сервере, и здесь — чтобы кнопки сразу показывали «включено».
+  // ===== Push-уведомления: подписка этого телефона =====
+  // Публичный ключ приходит с сервера (Store.CONFIG.pushKey). У телефона одна push-подписка на весь сайт,
+  // а на сервере два списка: покупатель («Новые пакеты», заведения или 'all') и заведение («Брони»).
+  // Здесь помним, что включено, — чтобы кнопки сразу показывали состояние. Подписку браузера удаляем,
+  // только когда выключено и то и другое.
   const PUSH_LIST = 'bb_push_venues';
+  const PUSH_PARTNER = 'bb_push_partner';
   const fromB64u = (s) => {
     const t = s.replace(/-/g, '+').replace(/_/g, '/');
     return Uint8Array.from(atob(t + '='.repeat((4 - (t.length % 4)) % 4)), (c) => c.charCodeAt(0));
   };
   const sameBytes = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
-  const saveList = (list) => { try { localStorage.setItem(PUSH_LIST, JSON.stringify(list || [])); } catch (e) { /* ничего */ } return list || []; };
+  const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* ничего */ } return v; };
+  const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
+  const saveList = (list) => store(PUSH_LIST, list || []);
   const fail = (code) => { const e = new Error(code); e.code = code; return e; };
   async function swReg() {
     const reg = await navigator.serviceWorker.getRegistration('./')
@@ -39,48 +44,75 @@
     await navigator.serviceWorker.ready;
     return reg;
   }
+  // Разрешение + подписка браузера (общая для покупателя и заведения)
+  async function pushSub(saveFn) {
+    const Store = window.Store;
+    const pub = Store && Store.CONFIG && Store.CONFIG.pushKey;
+    if (!window.BBPush.supported()) throw fail(iOS ? 'ios_install' : 'unsupported');
+    if (window.BBPush.needsInstall()) throw fail('ios_install');
+    if (!pub || !saveFn) throw fail('off');
+    if (Notification.permission === 'denied') throw fail('denied');
+    if (Notification.permission !== 'granted' && await Notification.requestPermission() !== 'granted') throw fail('denied');
+    const reg = await swReg();
+    const want = fromB64u(pub);
+    let sub = await reg.pushManager.getSubscription();
+    const had = sub && sub.options && sub.options.applicationServerKey;
+    if (sub && had && !sameBytes(new Uint8Array(had), want)) { await sub.unsubscribe().catch(() => {}); sub = null; }
+    if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: want });
+    return sub.toJSON();
+  }
+  async function currentSub() {
+    const reg = 'serviceWorker' in navigator ? await navigator.serviceWorker.getRegistration('./') : null;
+    return reg ? reg.pushManager.getSubscription() : null;
+  }
+  async function dropIfUnused(sub) {
+    if (sub && !window.BBPush.list().length && !window.BBPush.partnerOn()) await sub.unsubscribe().catch(() => {});
+  }
   window.BBPush = {
     // браузер умеет push (в Telegram и других встроенных браузерах — обычно нет)
     supported: () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window,
     // на iPhone push работает только в установленном приложении (с экрана «Домой»)
     needsInstall: () => iOS && !standalone,
     iosSafari: () => iosSafari,
-    list: () => { try { return JSON.parse(localStorage.getItem(PUSH_LIST)) || []; } catch (e) { return []; } },
+    list: () => read(PUSH_LIST, []),
     has: (key) => window.BBPush.list().includes(key),
+    partnerOn: () => read(PUSH_PARTNER, false) === true,
+
+    // Покупатель: «Новые пакеты» (key — id заведения или 'all')
     async enable(key) {
-      const Store = window.Store;
-      const pub = Store && Store.CONFIG && Store.CONFIG.pushKey;
-      if (!window.BBPush.supported()) throw fail(iOS ? 'ios_install' : 'unsupported');
-      if (window.BBPush.needsInstall()) throw fail('ios_install');
-      if (!pub || !Store.pushSave) throw fail('off');
-      if (Notification.permission === 'denied') throw fail('denied');
-      if (Notification.permission !== 'granted' && await Notification.requestPermission() !== 'granted') throw fail('denied');
-      const reg = await swReg();
-      const want = fromB64u(pub);
-      let sub = await reg.pushManager.getSubscription();
-      const had = sub && sub.options && sub.options.applicationServerKey;
-      if (sub && had && !sameBytes(new Uint8Array(had), want)) { await sub.unsubscribe().catch(() => {}); sub = null; }
-      if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: want });
-      const j = sub.toJSON();
-      const res = await Store.pushSave(j.endpoint, j.keys.p256dh, j.keys.auth, key, window.LANG || 'ru');
+      const j = await pushSub(window.Store && window.Store.pushSave);
+      const res = await window.Store.pushSave(j.endpoint, j.keys.p256dh, j.keys.auth, key, window.LANG || 'ru');
       return saveList(res && res.venues);
     },
     async disable(key) {
-      const reg = 'serviceWorker' in navigator ? await navigator.serviceWorker.getRegistration('./') : null;
-      const sub = reg && await reg.pushManager.getSubscription();
+      const sub = await currentSub();
       if (!sub || !window.Store || !window.Store.pushRemove) return saveList([]);
       const res = await window.Store.pushRemove(sub.endpoint, key);
-      const left = (res && res.venues) || [];
-      if (!left.length) await sub.unsubscribe().catch(() => {});
-      return saveList(left);
+      const left = saveList((res && res.venues) || []);
+      await dropIfUnused(sub);
+      return left;
     },
-    // если уведомления запретили в настройках или подписка пропала — забываем список
+
+    // Заведение: «Новая бронь», «Бронь отменена», «Заведение включено»
+    async enablePartner() {
+      const j = await pushSub(window.Store && window.Store.pushPartnerSave);
+      await window.Store.pushPartnerSave(j.endpoint, j.keys.p256dh, j.keys.auth, window.LANG || 'ru');
+      return store(PUSH_PARTNER, true);
+    },
+    async disablePartner() {
+      const sub = await currentSub();
+      store(PUSH_PARTNER, false);
+      if (sub && window.Store && window.Store.pushPartnerRemove) await window.Store.pushPartnerRemove(sub.endpoint);
+      await dropIfUnused(sub);
+      return false;
+    },
+
+    // если уведомления запретили в настройках или подписка пропала — забываем, что было включено
     async sync() {
-      if (!window.BBPush.supported() || !window.BBPush.list().length) return window.BBPush.list();
-      if (Notification.permission !== 'granted') return saveList([]);
-      const reg = await navigator.serviceWorker.getRegistration('./');
-      const sub = reg && await reg.pushManager.getSubscription();
-      return sub ? window.BBPush.list() : saveList([]);
+      if (!window.BBPush.supported() || (!window.BBPush.list().length && !window.BBPush.partnerOn())) return window.BBPush.list();
+      const sub = Notification.permission === 'granted' ? await currentSub() : null;
+      if (!sub) { store(PUSH_PARTNER, false); return saveList([]); }
+      return window.BBPush.list();
     },
   };
 
