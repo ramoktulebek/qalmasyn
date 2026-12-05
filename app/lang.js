@@ -38,7 +38,9 @@
     try { localStorage.setItem(KEY, next); } catch (e) { /* ничего */ }
     const url = new URL(location.href);
     if (url.searchParams.has('lang')) url.searchParams.set('lang', next);
-    location.replace(url.toString());
+    // Адрес с #вкладкой (#venues, #map…) при том же адресе браузер не перезагружает — тогда перезагружаем сами
+    if (url.toString() === location.href) location.reload();
+    else location.replace(url.toString());
   }
   window.setLang = setLang;
 
