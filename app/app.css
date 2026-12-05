@@ -642,6 +642,7 @@ html[lang="kk"] [data-only="ru"], html:not([lang="kk"]) [data-only="kk"] { displ
 /* Панель: выбор точки на карте */
 .map--pick { height: 340px; }
 .result--tip .map-tip__btn { justify-self: start; }
+.vb-links { display: flex; flex-wrap: wrap; gap: 4px 14px; }
 .vb-maplink { margin-top: 2px; padding: 0; border: 0; background: none; color: var(--green-dark); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
 .vitem__meta .ico { width: 13px; height: 13px; vertical-align: -2px; margin-right: 3px; }
 

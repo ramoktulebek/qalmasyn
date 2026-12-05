@@ -8,10 +8,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
-  <link rel="icon" type="image/svg+xml" href="../img/logo.svg?v=2612061700">
-  <link rel="stylesheet" href="../styles.css?v=2612061700">
-  <link rel="stylesheet" href="app.css?v=2612061700">
-  <script src="lang.js?v=2612061700"></script>
+  <link rel="icon" type="image/svg+xml" href="../img/logo.svg?v=2612061900">
+  <link rel="stylesheet" href="../styles.css?v=2612061900">
+  <link rel="stylesheet" href="app.css?v=2612061900">
+  <script src="lang.js?v=2612061900"></script>
   <style>
     /* Переключатель языка над входом и кабинетом */
     .langbar { width: min(920px, 100%); margin-inline: auto; padding: 10px 16px 0; display: flex; justify-content: flex-end; }
@@ -34,7 +34,7 @@
 
 <!-- Вход -->
 <div class="login" id="login" hidden>
-  <a href="index.html" class="logo"><img class="logo__mark" src="../img/logo.svg?v=2612061700" alt="" width="34" height="34"><span>Bereke <span class="logo__accent">Box</span></span></a>
+  <a href="index.html" class="logo"><img class="logo__mark" src="../img/logo.svg?v=2612061900" alt="" width="34" height="34"><span>Bereke <span class="logo__accent">Box</span></span></a>
   <div>
     <h1 data-kk="Мекеме панелі">Панель заведения</h1>
     <p class="hint" data-kk="Кешке пакеттерді ұсынып, оларды код бойынша беріңіз.">Выставляйте пакеты на вечер и выдавайте их по коду.</p>
@@ -125,7 +125,10 @@
     <div>
       <h1 id="vb-name"></h1>
       <p id="vb-meta"></p>
-      <button type="button" class="vb-maplink" data-pick-point data-kk="📍 Картадағы нүкте">📍 Точка на карте</button>
+      <span class="vb-links">
+        <button type="button" class="vb-maplink" data-pick-point data-kk="📍 Картадағы нүкте">📍 Точка на карте</button>
+        <button type="button" class="vb-maplink" id="edit-venue" data-kk="✏️ Деректерді өзгерту">✏️ Изменить данные</button>
+      </span>
     </div>
     <button class="btn btn--light btn--small" type="button" id="logout" data-kk="Шығу">Выйти</button>
   </div>
@@ -196,6 +199,40 @@
   </div>
 </dialog>
 
+<dialog class="sheet sheet--center" id="venue-dialog">
+  <div class="sheet__inner">
+    <button class="sheet__close" type="button" data-close-venue aria-label="Закрыть" data-kk-aria-label="Жабу">×</button>
+    <form class="form" id="venue-form" novalidate>
+      <h2 data-kk="Мекеме деректері">Данные заведения</h2>
+      <div class="field">
+        <label for="vf-name" data-kk="Атауы">Название</label>
+        <input id="vf-name" maxlength="80" required>
+        <span class="hint" data-kk="Атауды сатып алушылар көреді. Желінің барлық филиалдарында атау бірдей болуы керек.">Название видят покупатели. У всех точек сети оно должно быть одинаковым.</span>
+      </div>
+      <div class="row">
+        <div class="field">
+          <label for="vf-type" data-kk="Түрі">Тип</label>
+          <select id="vf-type"></select>
+        </div>
+        <div class="field">
+          <label for="vf-district" data-kk="Шағын аудан">Микрорайон</label>
+          <input id="vf-district" maxlength="40" required>
+        </div>
+      </div>
+      <div class="field">
+        <label for="vf-address" data-kk="Мекенжай">Адрес</label>
+        <input id="vf-address" maxlength="120" required>
+      </div>
+      <div class="field">
+        <label for="vf-phone" data-kk="Байланыс телефоны / WhatsApp">Телефон / WhatsApp для связи</label>
+        <input id="vf-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+7 701 123 45 67">
+      </div>
+      <p class="error-text" id="vf-error"></p>
+      <button class="btn btn--block" type="submit" data-kk="Сақтау">Сохранить</button>
+    </form>
+  </div>
+</dialog>
+
 <dialog class="sheet sheet--center" id="offer-dialog">
   <div class="sheet__inner">
     <button class="sheet__close" type="button" data-close aria-label="Закрыть" data-kk-aria-label="Жабу">×</button>
@@ -260,16 +297,16 @@
 </dialog>
 
 <script>applyLang()</script>
-<script src="config.js?v=2612061700"></script>
-<script src="store.js?v=2612061700"></script>
+<script src="config.js?v=2612061900"></script>
+<script src="store.js?v=2612061900"></script>
 <script>
   // Библиотека сервера нужна только в рабочем режиме (когда в config.js есть ключи)
   if ((window.QALMASYN_CONFIG || {}).supabaseUrl) {
     document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha256-Qdi7c0qBLEG4dqVb60EP6Be185EO/6LAyuUZnv3R5HQ=" crossorigin="anonymous"><\/script>'); // версия закреплена, браузер проверяет контрольную сумму
   }
 </script>
-<script src="store-remote.js?v=2612061700"></script>
-<script src="map.js?v=2612061700"></script>
-<script src="partner.js?v=2612061700"></script>
+<script src="store-remote.js?v=2612061900"></script>
+<script src="map.js?v=2612061900"></script>
+<script src="partner.js?v=2612061900"></script>
 </body>
 </html>

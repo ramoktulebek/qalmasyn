@@ -188,6 +188,7 @@
       const before = { ...v };
       if ('photo' in patch) v.photo = patch.photo || null;
       if ('lat' in patch) { v.lat = patch.lat; v.lng = patch.lng; }
+      ['name', 'type', 'district', 'address', 'phone', 'emoji'].forEach((k) => { if (k in patch) v[k] = patch[k]; }); // данные заведения
       try { commit(); } catch (e) { Object.assign(v, before); throw new Error('too_big'); }
     },
 

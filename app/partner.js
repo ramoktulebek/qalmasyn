@@ -524,6 +524,52 @@ ${CONFIG.maxNoShows || 2} рет келмей қалғаннан кейін ${b.
   });
   $('#add-offer').addEventListener('click', () => openOfferForm());
 
+  // ===== Данные заведения: название, тип, адрес, телефон =====
+  const venueDialog = $('#venue-dialog');
+  $('#vf-type').innerHTML = TYPES.map((t) => `<option value="${t}">${typeLabel(t)}</option>`).join('');
+
+  $('#edit-venue').addEventListener('click', () => {
+    const v = Store.venue(venueId);
+    if (!v) return;
+    $('#vf-name').value = v.name || '';
+    $('#vf-type').value = TYPES.includes(v.type) ? v.type : 'Другое';
+    $('#vf-district').value = v.district || '';
+    $('#vf-address').value = v.address || '';
+    $('#vf-phone').value = v.phone || '';
+    $('#vf-error').textContent = '';
+    venueDialog.showModal();
+  });
+  venueDialog.addEventListener('click', (e) => {
+    if (e.target === venueDialog || e.target.closest('[data-close-venue]')) venueDialog.close();
+  });
+
+  $('#venue-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const v = Store.venue(venueId);
+    const error = $('#vf-error');
+    error.textContent = '';
+    const data = {
+      name: $('#vf-name').value.trim().replace(/\s+/g, ' '),
+      type: $('#vf-type').value,
+      district: $('#vf-district').value.trim(),
+      address: $('#vf-address').value.trim(),
+      phone: Store.normalizePhone($('#vf-phone').value),
+    };
+    if (!data.name || !data.district || !data.address) { error.textContent = L('Заполните название, микрорайон и адрес', 'Атауын, шағын ауданын және мекенжайын толтырыңыз'); return; }
+    if (!data.phone) { error.textContent = L('Укажите телефон для связи: 11 цифр, например +7 701 123 45 67', 'Байланыс телефонын көрсетіңіз: 11 цифр, мысалы +7 701 123 45 67'); return; }
+    // Сменили тип — меняем и значок (если стоял значок прежнего типа)
+    const oldDef = TYPE_DEFAULTS[v.type] || TYPE_DEFAULTS['Другое'];
+    if (data.type !== v.type && (!v.emoji || v.emoji === oldDef.emoji)) data.emoji = (TYPE_DEFAULTS[data.type] || TYPE_DEFAULTS['Другое']).emoji;
+    try {
+      await busy($('[type=submit]', e.target), L('Сохраняем…', 'Сақтап жатырмыз…'), () => Store.saveVenue(venueId, data));
+      venueDialog.close();
+      renderDash();
+      toast(L('Данные заведения сохранены', 'Мекеме деректері сақталды'));
+    } catch (ex) {
+      error.textContent = errText(ex);
+    }
+  });
+
   // ===== Отчёт для бухгалтерии: брони за месяц и выгрузка в Excel =====
   const MONTHS = L(
     ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'],
