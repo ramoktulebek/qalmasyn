@@ -465,3 +465,12 @@ button.today__tg { padding: 0; border: 0; background: none; font: inherit; font-
   .bbm *, .bbm-body, .bbm-shadow, .bpin svg, .bt *, .impact-hero__hint { animation: none !important; }
   .bpin { transition: none; }
 }
+
+/* Быстрые фильтры на телефоне — ровная сетка одинаковых кнопок вместо рваных рядов */
+@media (max-width: 959px) {
+  .buyer .pills { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .buyer .pills .chip { justify-content: center; min-width: 0; padding: 9px 8px; font-size: 13.5px; }
+}
+@media (min-width: 560px) and (max-width: 959px) {
+  .buyer .pills { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
