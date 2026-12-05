@@ -11,6 +11,67 @@
   };
   const { CATEGORIES } = Store;
 
+  // ===== Объёмный крафт-пакет: точки на карте, пустые экраны, загрузка, дерево «Вклада» =====
+  // Градиенты и сам пакет лежат один раз в начале страницы, рисунки ссылаются на них через <use>.
+  document.body.insertAdjacentHTML('afterbegin', `
+    <svg class="bbm-defs" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden">
+      <defs>
+        <linearGradient id="bbm-front" x1="0" x2="1"><stop offset="0" stop-color="#fbdcb0"/><stop offset=".55" stop-color="#f1c48c"/><stop offset="1" stop-color="#dba567"/></linearGradient>
+        <linearGradient id="bbm-side" x1="0" x2="1"><stop offset="0" stop-color="#c88f50"/><stop offset="1" stop-color="#a87138"/></linearGradient>
+        <linearGradient id="bbm-fold" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#f3c88e"/><stop offset="1" stop-color="#d29a59"/></linearGradient>
+        <radialGradient id="bbm-leaf" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#a6e095"/><stop offset=".6" stop-color="#4c9a52"/><stop offset="1" stop-color="#2c6534"/></radialGradient>
+        <radialGradient id="bbm-crown" cx="35%" cy="28%" r="80%"><stop offset="0" stop-color="#8fd27f"/><stop offset=".55" stop-color="#4f9c4f"/><stop offset="1" stop-color="#2d6a33"/></radialGradient>
+        <radialGradient id="bbm-crown-back" cx="40%" cy="30%" r="80%"><stop offset="0" stop-color="#5fae5c"/><stop offset="1" stop-color="#245a2b"/></radialGradient>
+        <linearGradient id="bbm-trunk" x1="0" x2="1"><stop offset="0" stop-color="#a87444"/><stop offset=".5" stop-color="#8a5a32"/><stop offset="1" stop-color="#5e3a1c"/></linearGradient>
+        <radialGradient id="bbm-tom" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#ffa184"/><stop offset=".5" stop-color="#e65c3a"/><stop offset="1" stop-color="#a5301a"/></radialGradient>
+        <radialGradient id="bbm-sun" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#ff9a7a"/><stop offset=".7" stop-color="#e65c3a"/><stop offset="1" stop-color="#c8462a"/></radialGradient>
+        <symbol id="bbm-bag" viewBox="0 0 76 77">
+          <path d="M56 18l9-4 4 56-9 6z" fill="url(#bbm-side)" stroke="#7c4e20" stroke-opacity=".35" stroke-linejoin="round"/>
+          <path d="M9 18h47l4 58H5z" fill="url(#bbm-front)" stroke="#a06a30" stroke-opacity=".35" stroke-linejoin="round"/>
+          <path d="M15 18l.6 40-8 13" fill="none" stroke="#b47a3b" stroke-width="1.6" stroke-linecap="round" opacity=".35"/>
+          <path d="M7 10h51v8H7a4 4 0 0 1 0-8z" fill="url(#bbm-fold)" stroke="#a06a30" stroke-opacity=".35"/>
+          <path d="M58 10l9-4v8l-9 4z" fill="#b97e40"/>
+          <path d="M10 12.5h40" stroke="#fff" stroke-width="1.3" stroke-linecap="round" opacity=".55"/>
+        </symbol>
+      </defs>
+    </svg>`);
+
+  // Пакет с настроением для пустых экранов: sleep — спит (пакетов нет), search — ищет (ничего не нашлось),
+  // heart — избранное, ticket — брони, error — нет связи, load — прыгает, пока грузится
+  const FACE = '#6b4420';
+  const MOODS = {
+    sleep: `<path d="M42 58q4 3 8 0M58 58q4 3 8 0" stroke="${FACE}" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+      <ellipse cx="54" cy="67" rx="2" ry="2.4" fill="${FACE}" opacity=".7"/>
+      <path d="M101 9a9 9 0 1 0 7 15 7 7 0 1 1-7-15z" fill="#f5c451"/>
+      <text class="bbm-z bbm-z--1" x="84" y="40" font-size="13" font-weight="800" fill="#7f9c86">z</text>
+      <text class="bbm-z bbm-z--2" x="92" y="32" font-size="10" font-weight="800" fill="#7f9c86">z</text>`,
+    search: `<circle cx="48" cy="58" r="2.6" fill="${FACE}"/><circle cx="62" cy="58" r="2.6" fill="${FACE}"/>
+      <path d="M50 67h8" stroke="${FACE}" stroke-width="2" stroke-linecap="round"/>
+      <g class="bbm-glass"><circle cx="93" cy="60" r="10" fill="rgba(255,255,255,.55)" stroke="#1b3b2b" stroke-width="3.2"/>
+        <path d="M100 68l8 9" stroke="#1b3b2b" stroke-width="4.5" stroke-linecap="round"/>
+        <path d="M88 55q3-3 7-2" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></g>`,
+    heart: `<path d="M43 60l3-3.4 3 3.4M59 60l3-3.4 3 3.4" stroke="${FACE}" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M49 65q5 4.5 10 0" stroke="${FACE}" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+      <path class="bbm-heart" d="M92 30c-4-6-14-3-12 5 1 5 12 11 12 11s11-6 12-11c2-8-8-11-12-5z" fill="#e65c3a"/>`,
+    ticket: `<circle cx="48" cy="58" r="2.6" fill="${FACE}"/><circle cx="62" cy="58" r="2.6" fill="${FACE}"/>
+      <path d="M49 65q5 4 10 0" stroke="${FACE}" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+      <g class="bbm-ticket"><path d="M82 46h24v8a4 4 0 0 0 0 8v8H82v-8a4 4 0 0 0 0-8z" fill="#fff" stroke="#e65c3a" stroke-width="2.2" stroke-linejoin="round"/>
+        <path d="M88 54h12M88 60h8" stroke="#e65c3a" stroke-width="2" stroke-linecap="round"/></g>`,
+    error: `<path d="M44 56l5 2M64 56l-5 2" stroke="${FACE}" stroke-width="2.2" stroke-linecap="round"/>
+      <circle cx="48" cy="60" r="2.2" fill="${FACE}"/><circle cx="60" cy="60" r="2.2" fill="${FACE}"/>
+      <path d="M48 68q3-3 6 0t6 0" stroke="${FACE}" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <path d="M86 32a8 8 0 0 1 15-3 6 6 0 0 1 2 12H88a5 5 0 0 1-2-9z" fill="#dfe7e1"/>
+      <path d="M87 26l18 18" stroke="#e65c3a" stroke-width="2.6" stroke-linecap="round"/>`,
+    load: `<circle cx="48" cy="58" r="2.6" fill="${FACE}"/><circle cx="62" cy="58" r="2.6" fill="${FACE}"/>
+      <path d="M49 65q5 4 10 0" stroke="${FACE}" stroke-width="2.2" fill="none" stroke-linecap="round"/>`,
+  };
+  const bagMood = (mood) => `
+    <svg class="bbm bbm--${mood}" viewBox="0 0 120 106" aria-hidden="true">
+      <ellipse class="bbm-shadow" cx="60" cy="99" rx="26" ry="4.5" fill="#1b3b2b" opacity=".13"/>
+      <g class="bbm-body"><use href="#bbm-bag" x="22" y="20" width="76" height="77"/>${MOODS[mood] || ''}</g>
+    </svg>`;
+  const emptyHTML = (mood, html) => `<div class="empty empty--art">${bagMood(mood)}<p>${html}</p></div>`;
+
   // Статичные иконки в разметке: <span data-icon="search">
   $$('[data-icon]').forEach((el) => { el.outerHTML = icon(el.dataset.icon); });
 
@@ -445,10 +506,12 @@
     $('#offers').innerHTML = list.length
       ? keys.map((k, i) => slotHead(k, groups.get(k).length) + groups.get(k).map((o) => offerHTML(o, now)).join('') + nextHint(i)).join('') + more
       : state.pills.has('fav') && !favs.size
-        ? `<div class="empty">${L(`В избранном пока пусто.<br>Нажми ${icon('heart')} на карточке, чтобы следить за любимыми заведениями.`,
-          `Таңдаулыларда әзірге ештеңе жоқ.<br>Сүйікті мекемелеріңді бақылау үшін карточкадағы ${icon('heart')} белгісін бас.`)}</div>`
+        ? emptyHTML('heart', L(`В избранном пока пусто.<br>Нажми ${icon('heart')} на карточке, чтобы следить за любимыми заведениями.`,
+          `Таңдаулыларда әзірге ештеңе жоқ.<br>Сүйікті мекемелеріңді бақылау үшін карточкадағы ${icon('heart')} белгісін бас.`))
         : state.pills.has('near') && here ? nearEmpty(all)
-        : `<div class="empty">${L('Ничего не нашлось.<br>Попробуй другую категорию или убери фильтры.', 'Ештеңе табылмады.<br>Басқа санатты таңдап көр немесе сүзгілерді алып таста.')}</div>`;
+        : !all.length && !state.search && state.category === 'all' && !state.pills.size
+          ? emptyHTML('sleep', L('Сегодня пакетов пока нет.<br>Заведения выкладывают остатки к вечеру — загляни позже.', 'Бүгін әзірге пакет жоқ.<br>Мекемелер қалған тағамды кешке қарай салады — кейінірек кіріп көр.'))
+          : emptyHTML('search', L('Ничего не нашлось.<br>Попробуй другую категорию или убери фильтры.', 'Ештеңе табылмады.<br>Басқа санатты таңдап көр немесе сүзгілерді алып таста.'));
 
     renderPartners();
     renderMini();
@@ -469,7 +532,7 @@
       const { left } = venueStats(v);
       return LF.marker([p.lat, p.lng], {
         interactive: false, keyboard: false,
-        icon: LF.divIcon({ className: '', html: `<div class="pin pin--mini${left ? '' : ' is-empty'}"><span>${left}</span></div>`, iconSize: [30, 30], iconAnchor: [15, 36] }),
+        icon: LF.divIcon({ className: '', html: `<div class="bpin bpin--mini${left ? '' : ' is-empty'}"><svg viewBox="0 0 76 77" aria-hidden="true"><use href="#bbm-bag"/></svg><span>${left}</span></div>`, iconSize: [30, 34], iconAnchor: [15, 32] }),
       }).addTo(mini);
     });
     const pts = venues.map((v) => { const p = Maps.pointOf(v); return [p.lat, p.lng]; });
@@ -509,7 +572,7 @@
     const nearest = [...new Set(all.filter((o) => Store.available(o) > 0).map((o) => Store.venue(o.venueId)))]
       .filter((v) => v && distKm(v)).sort(byDistance)[0];
     const hint = nearest ? L(`<br>Ближайшее — ${esc(nearest.name)}, ${distLabel(nearest)}.`, `<br>Ең жақыны — ${esc(nearest.name)}, ${distLabel(nearest)}.`) : '';
-    return `<div class="empty">${L(`В радиусе ${NEAR_KM} км от тебя пакетов нет.`, `Саған ${NEAR_KM} км жерде пакет жоқ.`)}${hint}
+    return `<div class="empty empty--art">${bagMood('search')}<p>${L(`В радиусе ${NEAR_KM} км от тебя пакетов нет.`, `Саған ${NEAR_KM} км жерде пакет жоқ.`)}${hint}</p>
       <br><button type="button" class="btn btn--small" data-pill-off="near">${L('Показать все', 'Барлығын көрсету')}</button></div>`;
   }
 
@@ -672,10 +735,10 @@
       </a>` : '';
     return venues.length
       ? groups.map(brandItemHTML).join('') + join
-      : state.search ? `<div class="empty">${L('Такого заведения пока нет.<br>Проверь название или очисти поиск.', 'Әзірге мұндай мекеме жоқ.<br>Атауын тексер немесе іздеуді тазала.')}</div>`
-      : state.pills.has('fav') ? `<div class="empty">${L(`Здесь будут избранные заведения.<br>Нажми ${icon('heart')} на заведении, чтобы добавить.`, `Мұнда таңдаулы мекемелер болады.<br>Қосу үшін мекемедегі ${icon('heart')} белгісін бас.`)}</div>`
-      : state.category !== 'all' ? `<div class="empty">${L('Заведений этого типа пока нет.', 'Бұл түрдегі мекемелер әзірге жоқ.')}</div>`
-      : `<div class="empty">${L('Скоро здесь появятся заведения.', 'Жақында мұнда мекемелер пайда болады.')}</div>`;
+      : state.search ? emptyHTML('search', L('Такого заведения пока нет.<br>Проверь название или очисти поиск.', 'Әзірге мұндай мекеме жоқ.<br>Атауын тексер немесе іздеуді тазала.'))
+      : state.pills.has('fav') ? emptyHTML('heart', L(`Здесь будут избранные заведения.<br>Нажми ${icon('heart')} на заведении, чтобы добавить.`, `Мұнда таңдаулы мекемелер болады.<br>Қосу үшін мекемедегі ${icon('heart')} белгісін бас.`))
+      : state.category !== 'all' ? emptyHTML('sleep', L('Заведений этого типа пока нет.', 'Бұл түрдегі мекемелер әзірге жоқ.'))
+      : emptyHTML('sleep', L('Скоро здесь появятся заведения.', 'Жақында мұнда мекемелер пайда болады.'));
   }
 
   // Нажали на заведение: одна точка — открываем её витрину, сеть из нескольких точек — пакеты всей сети в списке
@@ -1053,7 +1116,7 @@
             <span class="ticket__more">${L('Подробнее', 'Толығырақ')} ${icon('arrow')}</span>
           </div>
         </div>`;
-    }).join('') : `<div class="empty">${L('Пока нет броней.<br>Выбери пакет на вкладке «Пакеты».', 'Әзірге бронь жоқ.<br>«Пакеттер» қойындысынан пакет таңда.')}</div>`;
+    }).join('') : emptyHTML('ticket', L('Пока нет броней.<br>Выбери пакет на вкладке «Пакеты».', 'Әзірге бронь жоқ.<br>«Пакеттер» қойындысынан пакет таңда.'));
   }
 
   function cancelBooking(btn) {
@@ -1189,10 +1252,10 @@
       if (!p) { noPoint += 1; return; }
       if (p.approx) approx += 1;
       const { left } = venueStats(v);
-      const cls = `pin${left ? '' : ' is-empty'}${p.approx ? ' is-approx' : ''}${selectedVenue === v.id ? ' is-active' : ''}`;
+      const cls = `bpin${left ? '' : ' is-empty'}${p.approx ? ' is-approx' : ''}${selectedVenue === v.id ? ' is-active' : ''}`;
       const m = LF.marker([p.lat, p.lng], {
         title: v.name,
-        icon: LF.divIcon({ className: '', html: `<div class="${cls}"><span>${left}</span></div>`, iconSize: [40, 40], iconAnchor: [20, 48] }),
+        icon: LF.divIcon({ className: '', html: `<div class="${cls}"><svg viewBox="0 0 76 77" aria-hidden="true"><use href="#bbm-bag"/></svg><span>${left}</span></div>`, iconSize: [40, 46], iconAnchor: [20, 44] }),
       }).addTo(map).on('click', () => selectVenue(v.id));
       markers.push(m);
       pts.push([p.lat, p.lng]);
@@ -1225,7 +1288,7 @@
       ? `<a class="btn btn--light btn--block" target="_blank" rel="noopener" href="${routeUrl(p)}">${icon('arrow')}${L('Как добраться в 2ГИС', '2ГИС-те жол табу')}</a>` : '';
     $('#map-card').innerHTML = venueItemHTML(v, false)
       + `<button type="button" class="btn btn--block vt-open" data-vt="${esc(v.id)}">${icon('bag')}${L('Открыть витрину', 'Витринаны ашу')}</button>`
-      + (offers.length ? offers.map((o) => offerHTML(o)).join('') : `<div class="empty">${L('Сегодня пакетов нет. Загляни завтра!', 'Бүгін пакет жоқ. Ертең кіріп көр!')}</div>`)
+      + (offers.length ? offers.map((o) => offerHTML(o)).join('') : emptyHTML('sleep', L('Сегодня пакетов нет. Загляни завтра!', 'Бүгін пакет жоқ. Ертең кіріп көр!')))
       + route + tgHTML(v);
   }
 
@@ -1285,6 +1348,69 @@
     return t;
   }
 
+  // Дерево во «Вкладе»: каждый забранный пакет — новый листок. До 5 — росток, до 10 — саженец,
+  // дальше — дерево с кроной; с 25 появляются помидоры, с 50 — птицы. Новые листья с прошлого раза «распускаются».
+  const TREE_KEY = `bb_tree_seen_${Store.mode}`;
+  let treeVisit = null; // текущий заход во вкладку «Вклад»
+  const TOMATOES = [[-22, -20], [20, -26], [-36, 6], [34, 4], [-6, -36], [8, 10], [-20, 18], [24, 20], [-40, -8], [40, -12]];
+  const LEAF = 'M0 0Q9-8 19 0Q9 8 0 0z';
+  function treeSVG(n, seen) {
+    const nw = (i) => (i >= seen ? ' is-new' : '');
+    const k = (i) => `style="--k:${Math.max(0, i - seen)}"`;
+    const leaf = (i, x, y, ang, sc = 1) =>
+      `<g transform="translate(${x} ${y}) rotate(${ang}) scale(${sc})"><path class="bt-leaf${nw(i)}" ${k(i)} d="${LEAF}" fill="url(#bbm-leaf)"/></g>`;
+    let art = '';
+    if (!n) {
+      art = `<ellipse cx="100" cy="146" rx="8" ry="5" fill="#8a5a32"/><ellipse cx="98" cy="144.5" rx="3" ry="1.6" fill="#c08a58"/>
+        <path d="M100 142q-1-6 3-9" stroke="#5a8f3e" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+        <g transform="translate(103 133) rotate(-40) scale(.5)"><path d="${LEAF}" fill="url(#bbm-leaf)"/></g>`;
+    } else if (n < 10) {
+      const big = n >= 5;
+      const top = big ? 88 : 116;
+      art = `<path d="M100 147Q${big ? 95 : 98} ${(147 + top) / 2} 100 ${top}" stroke="#5a8f3e" stroke-width="${big ? 4.2 : 3}" fill="none" stroke-linecap="round"/>`;
+      for (let i = 0; i < n; i += 1) {
+        const last = i === n - 1;
+        const y = last ? top + 1 : 141 - i * ((141 - top - 6) / Math.max(1, n - 1));
+        const side = last ? (n % 2 ? -1 : 1) : (i % 2 ? 1 : -1);
+        const sc = big ? 1.15 : 0.9;
+        art += leaf(i, 100, y, last ? (side > 0 ? -70 : 250) : (side > 0 ? -28 : 208), sc);
+      }
+    } else {
+      const s = 0.75 + (Math.min(n, 50) / 50) * 0.35;
+      const tt = 147 - 52 * s;
+      const cy = tt - 12 * s;
+      const back = [[-30, 6, 24], [30, 6, 24], [0, -20, 30]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join('');
+      const front = [[-18, -4, 24], [18, -6, 26], [0, 12, 24], [-34, 14, 16], [34, 14, 16], [0, -24, 20]]
+        .map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join('');
+      const dots = [];
+      for (let i = 0, m = Math.min(n, 40); i < m; i += 1) {
+        const r = 38 * Math.sqrt((i + 0.5) / 40);
+        const a = i * 2.39996;
+        dots.push(`<circle class="bt-dot${nw(i)}" ${k(i)} cx="${(r * Math.cos(a)).toFixed(1)}" cy="${(r * Math.sin(a) * 0.82 - 2).toFixed(1)}" r="3.4"/>`);
+      }
+      const toms = n >= 25 ? TOMATOES.slice(0, Math.min(10, Math.floor((n - 20) / 3))).map(([x, y], j) =>
+        `<g transform="translate(${x} ${y})"><g class="bt-tom" style="--j:${j}"><circle r="5" fill="url(#bbm-tom)"/><path d="M-2.6-4.4l2.6 1.6 2.6-1.6" stroke="#2d6a33" stroke-width="1.6" fill="none" stroke-linecap="round"/></g></g>`).join('') : '';
+      art = `<path d="M92 147Q97 ${tt + 30} 96 ${tt}H104Q103 ${tt + 30} 108 147z" fill="url(#bbm-trunk)"/>
+        <path d="M99 ${tt + 18}q-9-4-13-12M101 ${tt + 12}q8-3 12-11" stroke="#7a4e2a" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <g transform="translate(100 ${cy.toFixed(1)}) scale(${s.toFixed(3)})">
+          <g fill="url(#bbm-crown-back)">${back}</g><g fill="url(#bbm-crown)">${front}</g>
+          <g fill="#b7e6a3" opacity=".9">${dots.join('')}</g>${toms}
+        </g>`;
+      if (n >= 50) {
+        art += `<g class="bt-bird" fill="none" stroke="#e8efe9" stroke-width="2" stroke-linecap="round">
+            <path d="M22 40q4-4 8 0q4-4 8 0"/><path d="M44 28q3-3 6 0q3-3 6 0"/></g>
+          <g fill="#ffe08a"><path class="bt-spark" d="M152 92l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path class="bt-spark bt-spark--2" d="M44 92l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5z"/></g>`;
+      }
+    }
+    return `
+      <svg class="bt${n > seen ? ' is-grow' : ''}" viewBox="0 0 200 170" aria-hidden="true">
+        <circle cx="166" cy="40" r="15" fill="url(#bbm-sun)"/>
+        <path d="M-10 172C20 140 60 124 120 130S180 122 210 120V172z" fill="#c4d99a"/>
+        <path d="M10 172C40 152 70 144 100 146S170 140 210 138V172z" fill="#7fa36b"/>
+        <g class="bt-tree">${n < 10 ? `<g transform="translate(100 147) scale(${n >= 5 ? 1.35 : 1.7}) translate(-100 -147)">${art}</g>` : art}</g>
+      </svg>`;
+  }
+
   function renderImpact() {
     const list = Object.values(trackImpact());
     const n = list.reduce((s, x) => s + (x.n || 1), 0);
@@ -1295,6 +1421,26 @@
     const next = LEVELS.find(([k]) => n < k);
     const pct = next ? Math.round((n / next[0]) * 100) : 100;
     const toNext = next ? next[0] - n : 0;
+    // Сколько листьев человек уже видел: запоминаем при входе во вкладку, чтобы «+N новых» не пропало
+    // при обновлении данных; анимируем только листья, которых ещё не было на экране
+    let stored = null;
+    try { stored = localStorage.getItem(TREE_KEY); } catch (e) { /* без памяти — просто без «новых» листьев */ }
+    stored = stored === null ? null : Number(stored) || 0;
+    let base = stored;
+    let shown = n;
+    if (tabNow === 'impact') {
+      if (!treeVisit) treeVisit = { base: stored, shown: null };
+      base = treeVisit.base;
+      shown = treeVisit.shown;
+      treeVisit.shown = n;
+      try { localStorage.setItem(TREE_KEY, String(n)); } catch (e) { /* ничего */ }
+    }
+    const seen = base === null ? 0 : Math.min(n, base);
+    const fresh = base !== null && n > seen ? n - seen : 0;
+    const svgSeen = shown === null ? seen : Math.min(n, shown);
+    const hint = !n ? L('Здесь вырастет твоё дерево 🌱', 'Мұнда сенің ағашың өседі 🌱')
+      : fresh ? L(`+${fresh} ${plural(fresh, ['новый листок', 'новых листка', 'новых листков'])} 🌿`, `+${fresh} жаңа жапырақ 🌿`)
+      : L('Каждый пакет — новый листок 🌿', 'Әр пакет — жаңа жапырақ 🌿');
 
     $('#impact').innerHTML = `
       <div class="impact-hero">
@@ -1302,11 +1448,8 @@
         <div class="impact-hero__label">${n
           ? L(`${plural(n, ['пакет', 'пакета', 'пакетов'])} еды ты спас от мусора`, 'пакет тағамды қоқыстан құтқардың')
           : L('Забери первый пакет — и здесь появится твой вклад', 'Алғашқы пакетіңді алып кет — мұнда сенің үлесің көрінеді')}</div>
-        <svg class="impact-hero__wave" viewBox="0 0 180 60" aria-hidden="true">
-          <circle cx="120" cy="30" r="20" fill="#e65c3a"/>
-          <path d="M0 36q15-8 30 0t30 0t30 0t30 0t30 0t30 0V60H0z" fill="#c4d99a"/>
-          <path d="M0 46q15-8 30 0t30 0t30 0t30 0t30 0t30 0V60H0z" fill="#7fa36b"/>
-        </svg>
+        <div class="impact-hero__hint${fresh ? ' is-fresh' : ''}${fresh && svgSeen < n ? ' is-pop' : ''}">${hint}</div>
+        ${treeSVG(n, svgSeen)}
       </div>
       <div class="impact-stats">
         <div class="impact-stat"><b>≈${num(kg)} кг</b><span>${L('еды не выброшено', 'тағам лақтырылмады')}</span></div>
@@ -1339,6 +1482,7 @@
   function switchTab(tab, { push = true } = {}) {
     if (!TABS.includes(tab)) tab = 'list';
     const changed = tab !== tabNow;
+    if (changed) treeVisit = null;
     tabNow = tab;
     $$('[data-tab]').forEach((b) => b.classList.toggle('is-active', b.dataset.tab === tab));
     $$('[data-view]').forEach((v) => { v.hidden = v.dataset.view !== tab; });
@@ -1454,7 +1598,7 @@
   readUrl();
   setHdr();
   syncSide();
-  $('#offers').innerHTML = `<div class="empty">${L('Загружаем пакеты…', 'Пакеттер жүктеліп жатыр…')}</div>`;
+  $('#offers').innerHTML = emptyHTML('load', L('Загружаем пакеты…', 'Пакеттер жүктеліп жатыр…'));
   Store.start('buyer')
     .then(() => {
       lastStatuses = statusMap(); renderList(); renderMy(); renderImpact(); openVenueFromUrl();
@@ -1463,6 +1607,6 @@
       setHdr();
     })
     .catch(() => {
-      $('#offers').innerHTML = `<div class="empty">${L('Не удалось загрузить пакеты.<br>Проверь интернет и обнови страницу.', 'Пакеттерді жүктеу мүмкін болмады.<br>Интернетті тексеріп, бетті жаңарт.')}</div>`;
+      $('#offers').innerHTML = emptyHTML('error', L('Не удалось загрузить пакеты.<br>Проверь интернет и обнови страницу.', 'Пакеттерді жүктеу мүмкін болмады.<br>Интернетті тексеріп, бетті жаңарт.'));
     });
 })();
