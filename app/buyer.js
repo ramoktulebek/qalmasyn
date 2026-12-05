@@ -678,10 +678,12 @@
       : `<div class="empty">${L('Скоро здесь появятся заведения.', 'Жақында мұнда мекемелер пайда болады.')}</div>`;
   }
 
-  // Нажали на заведение — показываем его пакеты на витрине
+  // Нажали на заведение: одна точка — открываем её витрину, сеть из нескольких точек — пакеты всей сети в списке
   function openVenueOffers(e) {
     const btn = e.target.closest('[data-venue]');
     if (!btn) return;
+    const same = Store.venues().filter((v) => norm(v.name) === norm(btn.dataset.venue));
+    if (same.length === 1) { openVenue(same[0].id); return; }
     $('#search').value = btn.dataset.venue;
     state.search = norm(btn.dataset.venue);
     switchTab('list');
@@ -691,6 +693,172 @@
   $('#partners').addEventListener('click', openVenueOffers);
   $('#cat-venues').addEventListener('click', openVenueOffers);
   $('#pstrip').addEventListener('click', openVenueOffers);
+
+  // ===== Витрина заведения =====
+  // Нарисованный фасад: вывеска, полосатый навес в цвет типа заведения, окно, дверь с табличкой,
+  // а на полке перед окном — пакеты этого заведения с ценами. «Подходим» к фасаду, навес раскрывается,
+  // окно загорается, пакеты падают на полку. Всё на CSS и SVG, без 3D-библиотек; объём — слоями,
+  // которые чуть сдвигаются за мышкой или при наклоне телефона (Android).
+  const VT_STYLE = {
+    'Пекарня': { aw: '#e39a45', decor: ['bakery', 'all', 'bakery'] },
+    'Кофейня': { aw: '#8a5a3c', decor: ['coffee', 'sweets', 'coffee'] },
+    'Кондитерская': { aw: '#ee8aa2', decor: ['sweets', 'coffee', 'sweets'] },
+    'Кафе / столовая': { aw: '#4c9a52', decor: ['meals', 'all', 'meals'] },
+    'Кулинария': { aw: '#4c9a52', decor: ['meals', 'bakery', 'meals'] },
+  };
+  const VT_MAX = 4;   // пакетов на полке; остальные — «+N»
+  const vtBagSymbol = `
+    <svg class="vt__defs" width="0" height="0" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id="vt-front" x1="0" x2="1"><stop offset="0" stop-color="#fbdcb0"/><stop offset=".55" stop-color="#f1c48c"/><stop offset="1" stop-color="#dba567"/></linearGradient>
+        <linearGradient id="vt-side" x1="0" x2="1"><stop offset="0" stop-color="#c88f50"/><stop offset="1" stop-color="#a87138"/></linearGradient>
+        <linearGradient id="vt-fold" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#f3c88e"/><stop offset="1" stop-color="#d29a59"/></linearGradient>
+        <symbol id="vt-bag" viewBox="0 0 76 77">
+          <path d="M56 18l9-4 4 56-9 6z" fill="url(#vt-side)" stroke="#7c4e20" stroke-opacity=".35" stroke-linejoin="round"/>
+          <path d="M9 18h47l4 58H5z" fill="url(#vt-front)" stroke="#a06a30" stroke-opacity=".35" stroke-linejoin="round"/>
+          <path d="M15 18l.6 40-8 13" fill="none" stroke="#b47a3b" stroke-width="1.6" stroke-linecap="round" opacity=".4"/>
+          <path d="M7 10h51v8H7a4 4 0 0 1 0-8z" fill="url(#vt-fold)" stroke="#a06a30" stroke-opacity=".35"/>
+          <path d="M58 10l9-4v8l-9 4z" fill="#b97e40"/>
+          <path d="M10 12.5h40" stroke="#fff" stroke-width="1.3" stroke-linecap="round" opacity=".55"/>
+          <path d="M27 33c0-6 4.2-9.4 9.8-9-.4 6-4.2 9.4-9.8 9z" fill="#4c9a52"/>
+        </symbol>
+      </defs>
+    </svg>`;
+
+  function vtBagHTML(o, i) {
+    const left = Store.available(o);
+    const ended = slotOf(o).kind === 'ended';
+    const out = !left || ended;
+    const name = o.title ? o.title : CATEGORIES[o.category]?.label || '';
+    return `
+      <button type="button" class="vt__bag${out ? ' is-out' : ''}" data-offer="${o.id}" style="--i:${i}"
+        aria-label="${esc(name)}, ${fmt(Store.buyerPrice(o))}${out ? `, ${L('разобрали', 'таусылды')}` : ''}">
+        <svg class="vt__bagart" viewBox="0 0 76 77" aria-hidden="true"><use href="#vt-bag"/></svg>
+        ${out ? '' : `<span class="vt__off">−${discount(o)}%</span>`}
+        ${!out && left > 1 ? `<span class="vt__left">×${left}</span>` : ''}
+        <span class="vt__price">${out ? L('Разобрали', 'Таусылды') : fmt(Store.buyerPrice(o))}</span>
+        <span class="vt__time">${o.pickupFrom}</span>
+      </button>`;
+  }
+
+  function vtSceneHTML(v, offers) {
+    const st = VT_STYLE[v.type] || { aw: '#e65c3a', decor: ['all', 'bakery', 'coffee'] };
+    const photo = Store.photoUrl(v.photo);
+    const now = nowMin();
+    const live = offers.filter((o) => Store.available(o) > 0 && slotOf(o, now).kind !== 'ended');
+    const isNow = live.some((o) => slotOf(o, now).kind === 'now');
+    const from = live.map((o) => o.pickupFrom).sort()[0];
+    const sign = isNow ? L('Выдача сейчас', 'Қазір беріледі')
+      : from ? L(`Выдача с ${from}`, `${from} бастап`) : L('Сегодня пусто', 'Бүгін бос');
+    const shown = offers.slice(0, offers.length > VT_MAX ? VT_MAX - 1 : VT_MAX);
+    const more = offers.length - shown.length;
+    return `
+      <div class="vt${isNow ? ' is-now' : ''}" style="--aw:${st.aw}" aria-hidden="false">
+        ${vtBagSymbol}
+        <div class="vt__sky vt__layer" style="--d:-5"></div>
+        <div class="vt__ground"></div>
+        <div class="vt__street">
+          <div class="vt__layer" style="--d:5">
+            <div class="vt__shop">
+              <span class="vt__side"></span>
+              <div class="vt__sign"><span class="vt__logo">${logo(v)}</span><b>${esc(v.name)}</b></div>
+              <div class="vt__awning"></div>
+              <div class="vt__window">
+                ${photo ? `<img class="vt__photo" src="${esc(photo)}" alt="">`
+                  : `<span class="vt__decor">${st.decor.map((c) => `<img src="img/cats/${c}.svg?v=3" alt="">`).join('')}</span>`}
+              </div>
+              <div class="vt__door"><span class="vt__open">${sign}</span></div>
+            </div>
+          </div>
+          <div class="vt__layer" style="--d:12">
+            <div class="vt__shelf">
+              <div class="vt__bags">
+                ${shown.map(vtBagHTML).join('')}
+                ${more > 0 ? `<button type="button" class="vt__more" data-vt-list style="--i:${shown.length}">+${more}</button>` : ''}
+                ${offers.length ? '' : `<span class="vt__empty">${L('Сегодня пакетов нет — загляни завтра', 'Бүгін пакет жоқ — ертең кіріп көр')}</span>`}
+              </div>
+              <div class="vt__board"></div>
+            </div>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  function openVenue(id) {
+    const v = Store.venue(id);
+    if (!v) return;
+    const offers = Store.offersOf(v.id);
+    const p = Maps.pointOf(v);
+    const meta = [typeLabel(v.type), v.address, distLabel(v), v.rating ? `★ ${v.rating}` : ''].filter(Boolean).map(esc).join(' · ');
+    const route = p && !p.approx
+      ? `<a class="btn btn--light" target="_blank" rel="noopener" href="${routeUrl(p)}">${icon('arrow')}${L('Маршрут', 'Бағыт')}</a>` : '';
+    sheetBody.innerHTML = `
+      <button class="sheet__close" type="button" data-close aria-label="${L('Закрыть', 'Жабу')}">×</button>
+      ${vtSceneHTML(v, offers)}
+      <div class="vt-info">
+        <div class="vt-info__head">
+          <h2>${esc(v.name)}</h2>
+          ${favHTML(v)}
+        </div>
+        <p class="vt-info__meta">${meta}</p>
+        ${v.about ? `<p class="vt-info__about">${esc(v.about)}</p>` : ''}
+        <div class="vt-info__btns">
+          ${route}
+          ${p ? `<button type="button" class="btn btn--light" data-vt-map="${esc(v.id)}">${icon('map')}${L('На карте', 'Картада')}</button>` : ''}
+        </div>
+      </div>
+      ${offers.length ? `<h3 class="vt-list" id="vt-list">${L('Пакеты на сегодня', 'Бүгінгі пакеттер')}</h3>
+        <div class="vt-offers">${offers.map((o) => offerHTML(o)).join('')}</div>` : ''}
+      ${tgHTML(v)}
+    `;
+    sheetBody.dataset.venue = v.id;
+    if (!sheet.open) sheet.showModal();
+    sheetBody.scrollTop = 0;
+    sheet.scrollTop = 0;
+  }
+
+  // Объём: слои витрины чуть сдвигаются за мышкой (компьютер) или при наклоне телефона (Android;
+  // на iPhone для этого нужно отдельное разрешение — там витрина просто стоит ровно)
+  let vtFrame = 0;
+  function vtTilt(x, y) {
+    const el = sheet.open && $('.vt', sheetBody);
+    if (!el || vtFrame) return;
+    vtFrame = requestAnimationFrame(() => {
+      vtFrame = 0;
+      el.style.setProperty('--px', Math.max(-1, Math.min(1, x)).toFixed(3));
+      el.style.setProperty('--py', Math.max(-1, Math.min(1, y)).toFixed(3));
+    });
+  }
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    sheet.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      const r = sheet.getBoundingClientRect();
+      vtTilt(((e.clientX - r.left) / r.width) * 2 - 1, ((e.clientY - r.top) / r.height) * 2 - 1);
+    });
+    window.addEventListener('deviceorientation', (e) => {
+      if (e.gamma == null) return;
+      vtTilt(e.gamma / 25, (e.beta - 45) / 30);
+    });
+  }
+
+  // «На карте»: закрываем витрину, открываем карту, она показывает город и «летит» к заведению
+  function showVenueOnMap(id) {
+    const v = Store.venue(id);
+    const p = v && Maps.pointOf(v);
+    if (!p) return;
+    sheet.close();
+    selectedVenue = id;
+    switchTab('map');
+    let tries = 0;
+    const wait = setInterval(() => {
+      tries += 1;
+      if (!map && tries < 60) return;
+      clearInterval(wait);
+      if (!map) return;
+      renderMap(false);
+      setTimeout(() => map.flyTo([p.lat, p.lng], 16, { duration: 1.4 }), 250);
+    }, 100);
+  }
 
   $('#offers').addEventListener('click', (e) => {
     if (e.target.closest('[data-go-map]')) { switchTab('map'); return; }
@@ -703,7 +871,7 @@
   });
 
   // ===== Карточка пакета и бронь =====
-  function openOffer(id) {
+  function openOffer(id, fromVenue = '') {
     const o = Store.offer(id);
     const v = Store.venue(o.venueId);
     const cat = CATEGORIES[o.category];
@@ -715,11 +883,12 @@
 
     sheetBody.innerHTML = `
       <button class="sheet__close" type="button" data-close aria-label="${L('Закрыть', 'Жабу')}">×</button>
+      ${fromVenue ? `<button type="button" class="vt-back" data-vt="${esc(fromVenue)}">‹ ${L('Витрина', 'Витрина')} · ${esc(v.name)}</button>` : ''}
       <div class="sheet__hero ocard__img--${o.category}">${photoOf(o, v)
         ? `<img src="${esc(photoOf(o, v))}" alt="">` : bagArt(o)}</div>
       <div class="osheet__head">
         <h2>${o.title ? esc(o.title) : `${L('Сюрприз-пакет', 'Тосынсый-пакет')} · ${cat.label}`}</h2>
-        <p class="osheet__venue"><span class="ocard__logo">${logo(v)}</span><b>${esc(v.name)}</b> · ${esc(typeLabel(v.type))} · ${esc(v.district)}${v.rating ? ` · ★ ${v.rating}` : ''}</p>
+        <p class="osheet__venue"><span class="ocard__logo">${logo(v)}</span><button type="button" class="osheet__vlink" data-vt="${esc(v.id)}">${esc(v.name)}</button> · ${esc(typeLabel(v.type))} · ${esc(v.district)}${v.rating ? ` · ★ ${v.rating}` : ''}</p>
         ${o.description ? `<p class="osheet__desc">${esc(o.description)}</p>` : ''}
         ${o.title ? `<span class="osheet__chip">${cat.emoji} ${cat.label}</span>` : ''}
       </div>
@@ -770,6 +939,7 @@
       </div>
     `;
 
+    sheetBody.dataset.venue = fromVenue;
     const form = $('#book-form', sheetBody);
     if (form) form.addEventListener('submit', (e) => { e.preventDefault(); submitBooking(o.id, form); });
     // − / + : сколько пакетов
@@ -919,6 +1089,14 @@
   sheet.addEventListener('click', (e) => {
     if (e.target === sheet || e.target.closest('[data-close]')) sheet.close();
     if (e.target.closest('[data-go-my]')) { sheet.close(); switchTab('my'); }
+    // Витрина заведения: пакет на полке или карточка → бронь; «← витрина»; «На карте»; «+N»
+    const vtOffer = e.target.closest('.vt [data-offer], .vt-offers [data-offer]');
+    if (vtOffer) { openOffer(vtOffer.dataset.offer, sheetBody.dataset.venue); return; }
+    const vt = e.target.closest('[data-vt]');
+    if (vt) { openVenue(vt.dataset.vt); return; }
+    const vtMap = e.target.closest('[data-vt-map]');
+    if (vtMap) { showVenueOnMap(vtMap.dataset.vtMap); return; }
+    if (e.target.closest('[data-vt-list]')) { $('#vt-list', sheetBody)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
     const cancel = e.target.closest('[data-cancel]');
     if (cancel) cancelBooking(cancel);
   });
@@ -1115,6 +1293,8 @@
   function selectVenue(id) {
     selectedVenue = id;
     renderMap(false);
+    const p = Maps.pointOf(Store.venue(id) || {});
+    if (map && p) map.flyTo([p.lat, p.lng], Math.max(map.getZoom(), 15), { duration: .8 });
     $('#map-card').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
 
@@ -1126,11 +1306,14 @@
     const route = p && !p.approx
       ? `<a class="btn btn--light btn--block" target="_blank" rel="noopener" href="${routeUrl(p)}">${icon('arrow')}${L('Как добраться в 2ГИС', '2ГИС-те жол табу')}</a>` : '';
     $('#map-card').innerHTML = venueItemHTML(v, false)
+      + `<button type="button" class="btn btn--block vt-open" data-vt="${esc(v.id)}">${icon('bag')}${L('Открыть витрину', 'Витринаны ашу')}</button>`
       + (offers.length ? offers.map((o) => offerHTML(o)).join('') : `<div class="empty">${L('Сегодня пакетов нет. Загляни завтра!', 'Бүгін пакет жоқ. Ертең кіріп көр!')}</div>`)
       + route + tgHTML(v);
   }
 
   $('#map-card').addEventListener('click', (e) => {
+    const vt = e.target.closest('[data-vt]');
+    if (vt) { openVenue(vt.dataset.vt); return; }
     const btn = e.target.closest('[data-offer]');
     if (btn) openOffer(btn.dataset.offer);
   });
@@ -1345,6 +1528,7 @@
     switchTab('list', { push: false });
     renderList();
     showResults();
+    openVenue(v.id);       // поверх списка — витрина заведения
   }
 
   // ===== Старт =====

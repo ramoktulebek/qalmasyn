@@ -383,3 +383,194 @@ button.today__tg { padding: 0; border: 0; background: none; font: inherit; font-
   .bbk *, .bbk-head h2, .bbk-head .hint, .bbk-code { animation: none !important; }
   .bbk__flap { display: none; }
 }
+
+/* ---------- Витрина заведения: нарисованный фасад и пакеты на полке ---------- */
+.vt {
+  --px: 0; --py: 0; --aw: #e65c3a;
+  position: relative; height: 290px; margin: -20px -20px 0; overflow: hidden;
+  border-radius: 24px 24px 0 0; isolation: isolate;
+}
+.vt__defs { position: absolute; width: 0; height: 0; }
+.vt__layer { position: absolute; inset: 0; transition: transform .25s ease-out;
+  transform: translate3d(calc(var(--px) * var(--d) * 1px), calc(var(--py) * var(--d) * .5px), 0); }
+.vt__sky {
+  inset: -12px;
+  background:
+    radial-gradient(circle at 16% 24%, #ffd27a 0 26px, rgba(255, 196, 120, .35) 27px 46px, transparent 47px),
+    linear-gradient(180deg, #ffe3c4 0%, #fff1de 55%, #fff7ec 100%);
+}
+.vt__ground {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 52px;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 46px, rgba(90, 60, 30, .07) 46px 48px),
+    linear-gradient(180deg, #eadcc4, #d9c6a8);
+}
+.vt__street { position: absolute; inset: 0; transform-origin: 50% 88%; animation: vt-walk 1s cubic-bezier(.25, .7, .3, 1) both; }
+
+.vt__shop {
+  position: absolute; left: 9%; right: 13%; top: 22px; bottom: 50px;
+  background: linear-gradient(180deg, #fdf4e6, #f1dfc2);
+  border-top: 9px solid #1b3b2b; border-radius: 6px 6px 0 0;
+  box-shadow: inset -10px 0 18px -12px rgba(90, 55, 20, .35);
+}
+.vt__side {
+  position: absolute; top: -9px; bottom: 0; left: 100%; width: 11%;
+  background: linear-gradient(90deg, #dcc39f, #c9ab80); border-top: 9px solid #12291e;
+  transform: skewY(-24deg); transform-origin: 0 0;
+}
+.vt__sign {
+  position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 7px; max-width: 88%; padding: 5px 12px 5px 5px;
+  border-radius: 10px; background: #1b3b2b; color: #fff6e8; box-shadow: 0 3px 0 rgba(0, 0, 0, .18);
+}
+.vt__sign b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 800; letter-spacing: .01em; }
+.vt__logo {
+  flex-shrink: 0; display: grid; place-items: center; width: 24px; height: 24px; overflow: hidden;
+  border-radius: 50%; background: #fff6e8; font-size: 14px; line-height: 1;
+}
+.vt__logo img { width: 100%; height: 100%; object-fit: cover; }
+.vt__awning {
+  position: absolute; top: 48px; left: -5%; right: -5%; height: 30px; transform-origin: 50% 0;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, .28), rgba(0, 0, 0, .14)),
+    repeating-linear-gradient(90deg, var(--aw) 0 22px, #fff6e8 22px 44px);
+  border-radius: 4px 4px 0 0; box-shadow: 0 6px 10px -4px rgba(60, 30, 10, .35);
+  animation: vt-unroll .45s .8s cubic-bezier(.3, 1.4, .5, 1) both;
+}
+.vt__awning::after {
+  content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 11px;
+  background:
+    radial-gradient(circle at 50% 0, var(--aw) 10.5px, transparent 11px) 0 0 / 44px 11px repeat-x,
+    radial-gradient(circle at 50% 0, #f3e6d0 10.5px, transparent 11px) 22px 0 / 44px 11px repeat-x;
+}
+.vt__window {
+  position: absolute; left: 7%; width: 57%; top: 94px; bottom: 0; overflow: hidden;
+  border: 5px solid #1b3b2b; border-bottom: 0; border-radius: 12px 12px 0 0;
+  background: radial-gradient(ellipse at 50% 25%, #fff3d2, #f4c886 65%, #d99d58);
+}
+.vt.is-now .vt__window { box-shadow: 0 0 22px 2px rgba(255, 196, 96, .65); }
+/* свет в окне выключен, пока подходим */
+.vt__window::before {
+  content: ""; position: absolute; inset: 0; z-index: 2; background: rgba(27, 59, 43, .55);
+  animation: vt-fade .5s 1s ease-out both;
+}
+/* блик на стекле */
+.vt__window::after {
+  content: ""; position: absolute; top: -20%; bottom: -20%; left: 0; width: 34%; z-index: 3;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .55), transparent);
+  transform: translateX(-120%) skewX(-12deg); animation: vt-glare 1s 1.2s ease-in-out both;
+}
+.vt__photo { width: 100%; height: 100%; object-fit: cover; filter: saturate(1.05); }
+.vt__decor {
+  position: absolute; left: 6%; right: 6%; bottom: 26%; display: flex; justify-content: space-around; align-items: flex-end;
+  border-bottom: 4px solid rgba(120, 70, 25, .45);
+}
+.vt__decor img { width: 30%; max-width: 46px; height: auto; }
+.vt__door {
+  position: absolute; right: 7%; width: 24%; top: 100px; bottom: 0;
+  border-radius: 10px 10px 0 0; background: linear-gradient(90deg, #24503a, #1b3b2b);
+}
+.vt__door::before { content: ""; position: absolute; inset: 9px 9px 46% 9px; border-radius: 6px; background: linear-gradient(160deg, #6f9d84, #3c6b54); }
+.vt__door::after { content: ""; position: absolute; right: 7px; top: 58%; width: 5px; height: 5px; border-radius: 50%; background: #f5b23e; }
+.vt__open {
+  position: absolute; top: 22%; left: 50%; z-index: 1; width: max-content; max-width: 130%;
+  padding: 3px 6px; border-radius: 5px; background: #fff6e8; color: #1b3b2b;
+  font-size: 9.5px; font-weight: 800; line-height: 1.15; text-align: center;
+  transform: translateX(-50%); transform-origin: 50% -8px; box-shadow: 0 2px 4px rgba(0, 0, 0, .25);
+  animation: vt-swing 1.8s 1.1s ease-out both;
+}
+.vt.is-now .vt__open { background: #4c9a52; color: #fff; }
+
+.vt__shelf { position: absolute; left: 4%; right: 4%; bottom: 20px; }
+.vt__bags { display: flex; justify-content: center; align-items: flex-end; gap: 6px; min-height: 40px; padding: 0 4px; }
+.vt__board {
+  height: 13px; border-radius: 4px;
+  background: linear-gradient(180deg, #dca46a 0 30%, #b9824a 30% 100%);
+  box-shadow: 0 8px 10px -4px rgba(60, 35, 10, .4);
+}
+.vt__bag {
+  position: relative; flex: 0 1 74px; min-width: 0; padding: 0; margin-bottom: -1px; border: 0; background: none; cursor: pointer;
+  display: grid; justify-items: center; color: var(--ink);
+  animation: vt-drop .55s calc(1.15s + var(--i) * .09s) cubic-bezier(.3, 1.5, .5, 1) both;
+  transition: transform .15s ease;
+}
+@media (hover: hover) { .vt__bag:hover { transform: translateY(-4px); } }
+.vt__bag:active { transform: scale(.96); }
+.vt__bag:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; border-radius: 10px; }
+.vt__bagart { display: block; width: 100%; max-width: 72px; height: auto; filter: drop-shadow(0 3px 2px rgba(80, 45, 10, .25)); }
+.vt__price {
+  position: absolute; left: 50%; bottom: 9px; transform: translateX(-56%);
+  padding: 2px 6px; border-radius: 6px; background: #fff; color: #1b3b2b;
+  font-size: 12px; font-weight: 800; white-space: nowrap; box-shadow: 0 1px 3px rgba(0, 0, 0, .18);
+}
+.vt__off {
+  position: absolute; top: 2px; left: 0; padding: 2px 5px; border-radius: 999px;
+  background: #e65c3a; color: #fff; font-size: 10.5px; font-weight: 800; transform: rotate(-8deg);
+}
+.vt__left {
+  position: absolute; top: 8px; right: 2px; min-width: 22px; padding: 2px 5px; border-radius: 999px;
+  background: #1b3b2b; color: #fff; font-size: 10.5px; font-weight: 800;
+}
+.vt__time {
+  position: absolute; top: calc(100% + 16px); left: 50%; transform: translateX(-50%);
+  font-size: 10.5px; font-weight: 700; color: #6b5134; white-space: nowrap;
+}
+.vt__bag.is-out .vt__bagart { filter: grayscale(.9) opacity(.55); }
+.vt__bag.is-out .vt__price { color: var(--muted); font-size: 10.5px; }
+.vt__more {
+  align-self: center; flex-shrink: 0; width: 46px; height: 46px; border: 0; border-radius: 50%;
+  background: #fff6e8; color: #1b3b2b; font: inherit; font-weight: 800; cursor: pointer;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .18);
+  animation: vt-drop .55s calc(1.15s + var(--i) * .09s) cubic-bezier(.3, 1.5, .5, 1) both;
+}
+.vt__empty {
+  margin-bottom: 6px; padding: 6px 10px; border-radius: 8px; background: #fff6e8; color: #6b5134;
+  font-size: 12px; font-weight: 700; text-align: center; box-shadow: 0 2px 4px rgba(0, 0, 0, .12);
+}
+
+.vt-info { display: grid; gap: 6px; }
+.vt-info__head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.vt-info__head h2 { padding: 0; }
+.vt-info__head .fav { position: static; flex-shrink: 0; }
+.vt-info__meta { margin: 0; font-size: 13.5px; color: var(--muted); }
+.vt-info__about { margin: 0; font-size: 14px; line-height: 1.45; }
+.vt-info__btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.vt-info__btns .btn { flex: 1 1 140px; }
+.vt-list { margin: 4px 0 -4px; font-size: 17px; }
+.vt-offers { display: grid; gap: 12px; }
+.vt-offers .ocard { width: 100%; }
+.vt-back {
+  justify-self: start; margin: -6px 0 -4px; padding: 6px 10px 6px 4px; border: 0; background: none;
+  color: var(--green); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
+}
+.osheet__vlink {
+  padding: 0; border: 0; background: none; font: inherit; font-weight: 700; color: inherit; cursor: pointer;
+  text-decoration: underline; text-decoration-color: rgba(27, 59, 43, .3); text-underline-offset: 3px;
+}
+.vt-open { margin: 2px 0 4px; }
+
+/* подходим к заведению: приближение с лёгким шагом */
+@keyframes vt-walk {
+  0% { opacity: 0; transform: scale(.45) translateY(34px); }
+  15% { opacity: 1; }
+  30% { transform: scale(.58) translateY(26px); }
+  45% { transform: scale(.68) translateY(31px); }
+  60% { transform: scale(.8) translateY(20px); }
+  75% { transform: scale(.9) translateY(23px); }
+  100% { transform: none; }
+}
+@keyframes vt-unroll { from { transform: scaleY(0); } }
+@keyframes vt-fade { to { opacity: 0; } }
+@keyframes vt-glare { to { transform: translateX(380%) skewX(-12deg); } }
+@keyframes vt-swing {
+  0% { transform: translateX(-50%) rotate(0); }
+  20% { transform: translateX(-50%) rotate(14deg); }
+  45% { transform: translateX(-50%) rotate(-9deg); }
+  70% { transform: translateX(-50%) rotate(4deg); }
+  100% { transform: translateX(-50%) rotate(0); }
+}
+@keyframes vt-drop { 0% { opacity: 0; transform: translateY(-70px); } 40% { opacity: 1; } 100% { transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .vt *, .vt *::before, .vt *::after { animation: none !important; transition: none !important; }
+  .vt__window::before, .vt__window::after { display: none; }
+}
