@@ -235,7 +235,7 @@
       return `
         <div class="rowitem">
           <div class="rowitem__main">
-            <div class="rowitem__title">${cat.emoji} ${cat.label} — ${L(`${booked} из ${o.qty} забронировано`, `${o.qty} пакеттің ${booked} брондалды`)}</div>
+            <div class="rowitem__title">${cat.emoji} ${o.title ? esc(o.title) : cat.label} — ${L(`${booked} из ${o.qty} забронировано`, `${o.qty} пакеттің ${booked} брондалды`)}</div>
             <div class="rowitem__meta">${L(
               `Выдача ${o.pickupFrom}–${o.pickupTo} · ваша цена ${fmt(o.price)} · покупатель видит ${fmt(Store.buyerPrice(o))} вместо ${fmt(o.oldPrice)} (−${discount(o)}%)`,
               `Беру ${o.pickupFrom}–${o.pickupTo} · сіздің бағаңыз ${fmt(o.price)} · сатып алушы ${fmt(o.oldPrice)} орнына ${fmt(Store.buyerPrice(o))} көреді (−${discount(o)}%)`)}</div>
@@ -267,7 +267,7 @@
         <div class="rowitem">
           <div class="rowitem__main">
             <div class="rowitem__title">${b.code} · ${esc(b.name)}</div>
-            <div class="rowitem__meta">${esc(b.phone)} · ${o ? CATEGORIES[o.category].label + ', ' + fmt(o.price) : ''} · ${L('бронь в', 'бронь уақыты')} ${time(b.createdAt)}</div>
+            <div class="rowitem__meta">${esc(b.phone)} · ${o ? (o.title ? esc(o.title) : CATEGORIES[o.category].label) + ', ' + fmt(o.price) : ''} · ${L('бронь в', 'бронь уақыты')} ${time(b.createdAt)}</div>
           </div>
           <div class="rowitem__actions">
             <span class="pill ${cls}">${label}</span>
@@ -304,7 +304,7 @@
     const info = `
       <div class="kv">
         <div><span>${L('Клиент', 'Клиент')}</span><b>${esc(b.name)}, ${esc(b.phone)}</b></div>
-        <div><span>${L('Пакет', 'Пакет')}</span><b>${o ? CATEGORIES[o.category].label : '—'}</b></div>
+        <div><span>${L('Пакет', 'Пакет')}</span><b>${o ? (o.title ? esc(o.title) : CATEGORIES[o.category].label) : '—'}</b></div>
         <div><span>${L('Получить оплату', 'Алынатын төлем')}</span><b>${o ? fmt(o.price) : '—'}</b></div>
       </div>`;
     const payBtn = L('Оплачено, выдать пакет', 'Төленді, пакетті беру');
@@ -374,7 +374,7 @@ ${CONFIG.maxNoShows || 2} рет келмей қалғаннан кейін ${b.
         if (!confirm(L(`Снять с продажи оставшиеся пакеты (${left})?\n\nБрони (${active}) остаются — выдайте их как обычно.`,
           `Қалған пакеттерді (${left}) сатылымнан алу керек пе?\n\nБроньдар (${active}) күшінде қалады — оларды әдеттегідей беріңіз.`))) return;
         try {
-          await Store.saveOffer({ id: o.id, venueId: o.venueId, category: o.category, description: o.description, qty: active,
+          await Store.saveOffer({ id: o.id, venueId: o.venueId, category: o.category, title: o.title, description: o.description, qty: active,
             price: o.price, oldPrice: o.oldPrice, pickupFrom: o.pickupFrom, pickupTo: o.pickupTo, photo: o.photo });
           toast(L('Остальные пакеты сняты с продажи', 'Қалған пакеттер сатылымнан алынды'));
           show();
@@ -449,6 +449,7 @@ ${CONFIG.maxNoShows || 2} рет келмей қалғаннан кейін ${b.
     $('#of-title').textContent = o ? L('Изменить пакеты', 'Пакеттерді өзгерту') : L('Выставить пакеты', 'Пакеттерді ұсыну');
     $('#of-submit').textContent = o ? L('Сохранить', 'Сақтау') : L('Выставить', 'Ұсыну');
     $('#of-category').value = src.category;
+    $('#of-name').value = o ? o.title || '' : (last ? last.title || '' : '');
     $('#of-desc').value = o ? o.description : (last ? last.description : '');
     $('#of-qty').value = src.qty;
     $('#of-price').value = src.price;
@@ -465,6 +466,7 @@ ${CONFIG.maxNoShows || 2} рет келмей қалғаннан кейін ${b.
   function readForm() {
     return {
       category: $('#of-category').value,
+      title: $('#of-name').value.trim().replace(/\s+/g, ' ').slice(0, 40),
       description: $('#of-desc').value.trim(),
       qty: parseInt($('#of-qty').value, 10) || 0,
       price: parseInt($('#of-price').value, 10) || 0,

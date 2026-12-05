@@ -40,7 +40,9 @@
     .replace(/[^a-z0-9]+/g, ' ').trim();
   const venueText = (v) => norm(`${v.name} ${v.type || ''} ${v.type ? typeLabel(v.type) : ''} ${v.district || ''} ${v.address || ''}`);
   const findIn = (text) => !state.search || text.includes(state.search);
-  const offerText = (o) => `${norm(o.description)} ${norm(CATEGORIES[o.category]?.label)}`;
+  const offerText = (o) => `${norm(o.title)} ${norm(o.description)} ${norm(CATEGORIES[o.category]?.label)}`;
+  // Название пакета от заведения, иначе — тип («Выпечка»)
+  const offerName = (o) => (o.title ? esc(o.title) : CATEGORIES[o.category].label);
   // Заведение находится по названию, типу, адресу — или по своим пакетам («десерт» → кондитерская)
   const venueFound = (v) => findIn(venueText(v)) || Store.offersOf(v.id).some((o) => findIn(offerText(o)));
   const sheet = $('#sheet');
@@ -407,7 +409,7 @@
             <span class="ocard__vname">${esc(v.name)}</span>
             ${v.rating ? `<span class="ocard__rating">${icon('star')}${v.rating}</span>` : ''}
           </span>
-          <span class="ocard__title">${L('Сюрприз-пакет', 'Тосынсый-пакет')} · ${cat.label}</span>
+          <span class="ocard__title">${o.title ? esc(o.title) : `${L('Сюрприз-пакет', 'Тосынсый-пакет')} · ${cat.label}`}</span>
           <span class="ocard__meta">${icon('clock')}${L('Сегодня', 'Бүгін')} ${o.pickupFrom}–${o.pickupTo} · ${distLabel(v) || esc(v.district)}</span>
           <span class="ocard__price">${fmt(Store.buyerPrice(o))} <s>${fmt(o.oldPrice)}</s><span class="ocard__qty${left && left <= 2 ? ' is-hot' : ''}">${leftLabel}</span></span>
         </span>
@@ -593,7 +595,7 @@
       </div>
       <div class="bigprice">${fmt(Store.buyerPrice(o))} <s>${fmt(o.oldPrice)}</s> <span class="pill pill--warn">−${discount(o)}%</span></div>
       <div class="kv">
-        <div><span>${L('Что внутри', 'Ішінде не бар')}</span><b>${cat.label}${o.description ? ': ' + esc(o.description) : ''}</b></div>
+        <div><span>${L('Что внутри', 'Ішінде не бар')}</span><b>${offerName(o)}${o.description ? ': ' + esc(o.description) : ''}</b></div>
         <div><span>${L('Забрать', 'Алып кету')}</span><b>${L('сегодня', 'бүгін')} ${o.pickupFrom}–${o.pickupTo}${slot.kind === 'now' ? L(' · уже можно', ' · қазір болады') : slot.kind === 'soon' && slot.wait <= 180 ? L(` · через ${dur(slot.wait)}`, ` · ${dur(slot.wait)} кейін`) : ''}</b></div>
         <div><span>${L('Адрес', 'Мекенжай')}</span><b>${esc(v.address)}</b></div>
         <div><span>${L('Осталось', 'Қалды')}</span><b>${L(`${left} из ${o.qty}`, `${o.qty} ішінен ${left}`)}</b></div>
@@ -738,7 +740,7 @@
           </div>
           <div class="rowitem__title">${esc(v.name)}</div>
           <div class="rowitem__meta">${o ? `${L('Сегодня', 'Бүгін')} ${o.pickupFrom}–${o.pickupTo} · ` : ''}${esc(v.address)}</div>
-          ${o ? `<div class="rowitem__meta">${CATEGORIES[o.category].label} · ${fmt(o.price)}${b.status === 'booked' ? L(' — оплатить на кассе', ' — кассада төлеу') : ''}</div>` : ''}
+          ${o ? `<div class="rowitem__meta">${offerName({ ...o, title: o.title || Store.offer(b.offerId)?.title })} · ${fmt(o.price)}${b.status === 'booked' ? L(' — оплатить на кассе', ' — кассада төлеу') : ''}</div>` : ''}
           <div class="ticket__foot">
             ${b.status === 'booked' ? `<button class="btn btn--danger btn--tiny" data-cancel="${b.id}">${L('Отменить бронь', 'Броньды болдырмау')}</button>` : '<span></span>'}
             <span class="ticket__more">${L('Подробнее', 'Толығырақ')} ${icon('arrow')}</span>
@@ -819,7 +821,7 @@
       <div class="kv">
         <div><span>${L('Когда', 'Қашан')}</span><b>${L('сегодня', 'бүгін')} ${o ? `${o.pickupFrom}–${o.pickupTo}` : '—'}</b></div>
         <div><span>${L('Адрес', 'Мекенжай')}</span><b>${esc(v.address || '—')}</b></div>
-        ${cat ? `<div><span>${L('Что внутри', 'Ішінде не бар')}</span><b>${cat.emoji} ${cat.label}${desc ? ': ' + esc(desc) : ''}</b></div>` : ''}
+        ${cat ? `<div><span>${L('Что внутри', 'Ішінде не бар')}</span><b>${cat.emoji} ${offerName({ ...o, title: (live && live.title) || o.title })}${desc ? ': ' + esc(desc) : ''}</b></div>` : ''}
         ${b.name ? `<div><span>${L('На имя', 'Кімнің атына')}</span><b>${esc(b.name)}${b.phone ? `, ${esc(b.phone)}` : ''}</b></div>` : ''}
       </div>
       ${o ? `<div class="kv">

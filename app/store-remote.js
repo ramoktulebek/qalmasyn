@@ -39,7 +39,7 @@
     id: r.id, venueId: r.venue_id, category: r.category, description: r.description || '',
     qty: r.qty, price: r.price, oldPrice: r.old_price,
     pickupFrom: hhmm(r.pickup_from), pickupTo: hhmm(r.pickup_to), booked: r.booked || 0,
-    photo: r.photo || null,
+    photo: r.photo || null, title: r.title || '',
   });
   const mapBooking = (r) => ({
     id: r.id, code: r.code, offerId: r.offer_id, venueId: r.venue_id, name: r.name, phone: r.phone,
@@ -183,10 +183,13 @@
       const row = {
         category: data.category, description: data.description, qty: data.qty,
         price: data.price, old_price: data.oldPrice, pickup_from: data.pickupFrom, pickup_to: data.pickupTo,
-        photo: data.photo || null,
+        photo: data.photo || null, title: data.title || null,
       };
-      if (data.id) check(await sb.from('offers').update(row).eq('id', data.id));
-      else check(await sb.from('offers').insert({ ...row, venue_id: data.venueId }));
+      const save = (r) => (data.id ? sb.from('offers').update(r).eq('id', data.id) : sb.from('offers').insert({ ...r, venue_id: data.venueId }));
+      let res = await save(row);
+      // база ещё без колонки «название» (offer_title.sql не запущен) — сохраняем без него
+      if (res.error && /title/.test(res.error.message || '')) { delete row.title; res = await save(row); }
+      check(res);
       await refresh();
     },
     async removeOffer(id) {
