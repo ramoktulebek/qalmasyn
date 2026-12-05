@@ -273,7 +273,7 @@
 
   $('#cats').innerHTML = CAT_LIST.map(([key, label, ic]) => `
     <button class="cat${key === 'all' ? ' is-active' : ''}" data-cat="${key}">
-      <span class="cat__icon cat__icon--${key}"><img src="img/cats/${key}.svg?v=2" alt="" width="64" height="64"></span>
+      <span class="cat__icon cat__icon--${key}"><img src="img/cats/${key}.svg?v=3" alt="" width="64" height="64"></span>
       <span class="cat__text"><span class="cat__label">${label}</span><span class="cat__count" data-count="${key}"></span></span>
     </button>`).join('');
 
@@ -838,17 +838,72 @@
     }
   }
 
+  // Экран «Пакет забронирован»: крафт-пакет падает, клапан отлетает, изнутри выпрыгивают
+  // круассан, багет, помидор и листик, вокруг искры. Только CSS-анимация, без библиотек;
+  // при «уменьшить движение» сразу видна последняя картинка.
+  const bookedScene = () => `
+    <div class="bbk" aria-hidden="true">
+      <svg viewBox="0 0 160 150">
+        <defs>
+          <radialGradient id="bbk-sh"><stop offset="0" stop-color="#5a3a14" stop-opacity=".3"/><stop offset="1" stop-color="#5a3a14" stop-opacity="0"/></radialGradient>
+          <linearGradient id="bbk-front" x1="0" x2="1"><stop offset="0" stop-color="#fbdcb0"/><stop offset=".55" stop-color="#f1c48c"/><stop offset="1" stop-color="#dba567"/></linearGradient>
+          <linearGradient id="bbk-side" x1="0" x2="1"><stop offset="0" stop-color="#c88f50"/><stop offset="1" stop-color="#a87138"/></linearGradient>
+          <linearGradient id="bbk-fold" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#f3c88e"/><stop offset="1" stop-color="#d29a59"/></linearGradient>
+          <linearGradient id="bbk-bread" x1="0" x2="1"><stop offset="0" stop-color="#f6cf8f"/><stop offset=".5" stop-color="#df9b4e"/><stop offset="1" stop-color="#b06a26"/></linearGradient>
+          <radialGradient id="bbk-crois" cx="36%" cy="26%" r="82%"><stop offset="0" stop-color="#ffecbf"/><stop offset=".3" stop-color="#f8c46a"/><stop offset=".72" stop-color="#db8a33"/><stop offset="1" stop-color="#a5561a"/></radialGradient>
+          <radialGradient id="bbk-tom" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#ffa184"/><stop offset=".5" stop-color="#e65c3a"/><stop offset="1" stop-color="#a5301a"/></radialGradient>
+          <radialGradient id="bbk-leaf" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#9fdc8f"/><stop offset=".6" stop-color="#4c9a52"/><stop offset="1" stop-color="#2c6534"/></radialGradient>
+          <radialGradient id="bbk-badge" cx="40%" cy="30%" r="80%"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#f1e4cf"/></radialGradient>
+        </defs>
+        <ellipse class="bbk__shadow" cx="84" cy="136" rx="46" ry="7" fill="url(#bbk-sh)"/>
+        <g class="bbk__bag">
+          <path d="M112 62l12-5 5 63-12 8z" fill="url(#bbk-side)" stroke="#7c4e20" stroke-opacity=".35" stroke-linejoin="round"/>
+          <path d="M48 62l12-6h64l-12 6z" fill="#8a5a28"/>
+          <g class="bbk__it bbk__it--4"><path d="M58 60c-6-11-1.5-21 9.5-23.5 4 9.5 2.5 18.5-4.5 25z" fill="url(#bbk-leaf)"/></g>
+          <g class="bbk__it bbk__it--3"><path d="M90 62l12-34a6.6 6.6 0 0 1 12.4 4.6L102 66z" fill="url(#bbk-bread)" stroke="#8a4f18" stroke-opacity=".35"/>
+            <path d="M103 38l5 2M100 46l5 2" stroke="#9a5a1e" stroke-width="2" stroke-linecap="round" opacity=".55"/></g>
+          <g class="bbk__it bbk__it--2"><circle cx="61" cy="46" r="10" fill="url(#bbk-tom)" stroke="#8a2412" stroke-opacity=".35"/>
+            <path d="M61 36c0-3 1.2-5 3.8-6.2" fill="none" stroke="#3f8a45" stroke-width="2.4" stroke-linecap="round"/>
+            <ellipse cx="57.5" cy="42" rx="3" ry="1.8" fill="#fff" opacity=".6"/></g>
+          <g class="bbk__it bbk__it--1"><g transform="translate(51 21) scale(.62)">
+            <path d="M10 63c-4.5-6.5-1-15 7.5-17 4.5 5.5 4.5 13 0 19.5-3 1-5.5.3-7.5-2.5z" fill="url(#bbk-crois)"/>
+            <path d="M86 63c4.5-6.5 1-15-7.5-17-4.5 5.5-4.5 13 0 19.5 3 1 5.5.3 7.5-2.5z" fill="url(#bbk-crois)"/>
+            <path d="M18 52c-1-11.5 7.5-19 16-19 5.5 9.5 4.5 24.5-2 34.5-8.5 1-14-5.5-14-15.5z" fill="url(#bbk-crois)" stroke="#8a4512" stroke-opacity=".35"/>
+            <path d="M78 52c1-11.5-7.5-19-16-19-5.5 9.5-4.5 24.5 2 34.5 8.5 1 14-5.5 14-15.5z" fill="url(#bbk-crois)" stroke="#8a4512" stroke-opacity=".35"/>
+            <path d="M33.5 34c3.5-12 25.5-12 29 0 3 14.5-2 29-14.5 37.5-12.5-8.5-17.5-23-14.5-37.5z" fill="url(#bbk-crois)" stroke="#8a4512" stroke-opacity=".35"/>
+            <path d="M37.5 43c6.5-2.6 14.5-2.6 21 0M37 53c7-2.6 15-2.6 22 0" fill="none" stroke="#9a4d14" stroke-width="2" stroke-linecap="round" opacity=".45"/>
+          </g></g>
+          <path d="M48 62h64l5 66H43z" fill="url(#bbk-front)" stroke="#a06a30" stroke-opacity=".35" stroke-linejoin="round"/>
+          <path d="M55 62l.8 46-11 15" fill="none" stroke="#b47a3b" stroke-width="2" stroke-linecap="round" opacity=".4"/>
+          <path d="M48 62h64" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".6"/>
+          <circle cx="80" cy="95" r="14" fill="url(#bbk-badge)"/>
+          <path d="M73.5 101c0-9 6.2-14 14.5-13.3-.7 9-6.2 14-14.5 13.3z" fill="url(#bbk-leaf)"/>
+          <g class="bbk__flap">
+            <path d="M45 52h68v10H45a5 5 0 0 1 0-10z" fill="url(#bbk-fold)" stroke="#a06a30" stroke-opacity=".35"/>
+            <path d="M113 52l12-5v10l-12 5z" fill="#b97e40"/>
+          </g>
+        </g>
+        <g fill="#f5b23e">
+          <path class="bbk__sp bbk__sp--1" d="M30 40l2.2 5.8L38 48l-5.8 2.2L30 56l-2.2-5.8L22 48l5.8-2.2z"/>
+          <path class="bbk__sp bbk__sp--2" d="M134 26l1.8 4.2L140 32l-4.2 1.8L134 38l-1.8-4.2L128 32l4.2-1.8z"/>
+          <path class="bbk__sp bbk__sp--3" d="M140 78l1.5 3.5L145 83l-3.5 1.5L140 88l-1.5-3.5L135 83l3.5-1.5z" fill="#4c9a52"/>
+          <path class="bbk__sp bbk__sp--4" d="M22 86l1.5 3.5L27 91l-3.5 1.5L22 96l-1.5-3.5L17 91l3.5-1.5z" fill="#e65c3a"/>
+        </g>
+      </svg>
+    </div>`;
+
   function showBooked(b) {
     const o = Store.offer(b.offerId);
     const v = Store.venue(b.venueId);
+    try { navigator.vibrate?.(30); } catch (e) { /* не везде есть вибрация */ }
     sheetBody.innerHTML = `
       <button class="sheet__close" type="button" data-close aria-label="${L('Закрыть', 'Жабу')}">×</button>
-      <div class="center">
-        <div class="big-emoji">✅</div>
+      <div class="center bbk-head">
+        ${bookedScene()}
         <h2 style="padding:0">${L('Пакет забронирован', 'Пакет брондалды')}</h2>
         <p class="hint">${L('Покажи этот код на кассе', 'Осы кодты кассада көрсет')}</p>
       </div>
-      <div class="code">${b.code}</div>
+      <div class="code bbk-code">${b.code}</div>
       <div class="kv">
         <div><span>${L('Где', 'Қайда')}</span><b>${esc(v.name)}, ${esc(v.address)}</b></div>
         <div><span>${L('Когда', 'Қашан')}</span><b>${L('сегодня', 'бүгін')} ${o.pickupFrom}–${o.pickupTo}</b></div>

@@ -1,16 +1,22 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" fill="none" stroke="#1b3b2b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
-  <ellipse cx="48" cy="77" rx="34" ry="3.5" fill="#1b3b2b" stroke="none" opacity=".13"/>
-  <!-- кончики -->
-  <path d="M12 64c-4-6-1-14 7-16 4 5 4 12 0 18-3 1-5 0-7-2z" fill="#e9b97f"/>
-  <path d="M84 64c4-6 1-14-7-16-4 5-4 12 0 18 3 1 5 0 7-2z" fill="#e9b97f"/>
-  <!-- боковые дольки -->
-  <path d="M19 52c-1-11 7-18 15-18 5 9 4 23-2 33-8 1-13-5-13-15z" fill="#f4cf9e"/>
-  <path d="M77 52c1-11-7-18-15-18-5 9-4 23 2 33 8 1 13-5 13-15z" fill="#f4cf9e"/>
-  <!-- центр -->
-  <path d="M34 35c3-11 25-11 28 0 3 14-2 28-14 36-12-8-17-22-14-36z" fill="#f4cf9e"/>
-  <!-- полоски слоёв -->
-  <path d="M38 41c6-2.5 14-2.5 20 0M37 51c7-2.5 15-2.5 22 0M40 61c5-2 11-2 16 0" stroke-width="2" opacity=".45"/>
-  <path d="M23 46c3-.5 6 0 8.5 1.5M23 56c3-.5 6 0 8.5 1.5M73 46c-3-.5-6 0-8.5 1.5M73 56c-3-.5-6 0-8.5 1.5" stroke-width="2" opacity=".45"/>
-  <!-- блик -->
-  <path d="M42 33c3-1.5 7-1.5 10 0" stroke="#fff6e8" stroke-width="2.6"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
+  <defs>
+    <radialGradient id="sh"><stop offset="0" stop-color="#6b3f12" stop-opacity=".32"/><stop offset="1" stop-color="#6b3f12" stop-opacity="0"/></radialGradient>
+    <radialGradient id="d" cx="36%" cy="26%" r="82%"><stop offset="0" stop-color="#ffecbf"/><stop offset=".3" stop-color="#f8c46a"/><stop offset=".72" stop-color="#db8a33"/><stop offset="1" stop-color="#a5561a"/></radialGradient>
+    <radialGradient id="t" cx="40%" cy="30%" r="85%"><stop offset="0" stop-color="#fbd286"/><stop offset=".55" stop-color="#d4802c"/><stop offset="1" stop-color="#93480f"/></radialGradient>
+    <linearGradient id="hl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+  </defs>
+  <ellipse cx="48" cy="77" rx="38" ry="7" fill="url(#sh)"/>
+  <path d="M10 63c-4.5-6.5-1-15 7.5-17 4.5 5.5 4.5 13 0 19.5-3 1-5.5.3-7.5-2.5z" fill="url(#t)" stroke="#7a3a0c" stroke-opacity=".38" stroke-width="1.1" stroke-linejoin="round"/>
+  <path d="M86 63c4.5-6.5 1-15-7.5-17-4.5 5.5-4.5 13 0 19.5 3 1 5.5.3 7.5-2.5z" fill="url(#t)" stroke="#7a3a0c" stroke-opacity=".38" stroke-width="1.1" stroke-linejoin="round"/>
+  <path d="M18 52c-1-11.5 7.5-19 16-19 5.5 9.5 4.5 24.5-2 34.5-8.5 1-14-5.5-14-15.5z" fill="url(#d)" stroke="#8a4512" stroke-opacity=".38" stroke-width="1.1" stroke-linejoin="round"/>
+  <path d="M78 52c1-11.5-7.5-19-16-19-5.5 9.5-4.5 24.5 2 34.5 8.5 1 14-5.5 14-15.5z" fill="url(#d)" stroke="#8a4512" stroke-opacity=".38" stroke-width="1.1" stroke-linejoin="round"/>
+  <path d="M33.5 34c3.5-12 25.5-12 29 0 3 14.5-2 29-14.5 37.5-12.5-8.5-17.5-23-14.5-37.5z" fill="url(#d)" stroke="#8a4512" stroke-opacity=".38" stroke-width="1.1" stroke-linejoin="round"/>
+  <g fill="none" stroke="#9a4d14" stroke-linecap="round" opacity=".45">
+    <path d="M37.5 43c6.5-2.6 14.5-2.6 21 0M37 53c7-2.6 15-2.6 22 0M40 63c5-2.2 11-2.2 16 0" stroke-width="1.8"/>
+    <path d="M22.5 46c3-.6 6.2 0 8.8 1.6M22.5 56.5c3-.6 6.2 0 8.8 1.6M73.5 46c-3-.6-6.2 0-8.8 1.6M73.5 56.5c-3-.6-6.2 0-8.8 1.6" stroke-width="1.6"/>
+  </g>
+  <ellipse cx="44" cy="32.5" rx="7.5" ry="3" fill="url(#hl)" transform="rotate(-8 44 32.5)"/>
+  <ellipse cx="25.5" cy="40" rx="4" ry="2.2" fill="url(#hl)" transform="rotate(-35 25.5 40)"/>
+  <ellipse cx="66" cy="38" rx="3.6" ry="2" fill="url(#hl)" transform="rotate(25 66 38)" opacity=".7"/>
+  <ellipse cx="13" cy="50" rx="2.4" ry="1.4" fill="url(#hl)" transform="rotate(-50 13 50)" opacity=".8"/>
 </svg>

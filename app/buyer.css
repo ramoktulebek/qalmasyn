@@ -329,3 +329,57 @@ button.today__tg { padding: 0; border: 0; background: none; font: inherit; font-
 /* Длинная подсказка внизу экрана — в несколько строк */
 .toast { max-width: calc(100% - 32px); width: max-content; text-align: center; }
 .toast.is-long { border-radius: 16px; line-height: 1.4; }
+
+/* ---------- «Пакет забронирован»: пакет открывается ---------- */
+.bbk { width: 150px; margin: -6px auto -2px; }
+.bbk svg { display: block; width: 100%; height: auto; overflow: visible; }
+.bbk g, .bbk path, .bbk ellipse { transform-box: fill-box; }
+.bbk__shadow { transform-origin: 50% 50%; animation: bbk-shadow .55s ease-out both; }
+.bbk__bag { transform-origin: 50% 100%; animation: bbk-drop .6s cubic-bezier(.3, .9, .4, 1) both; }
+.bbk__flap { transform-origin: 0% 100%; animation: bbk-flap .5s .52s cubic-bezier(.4, 0, .6, 1) both; }
+.bbk__it { transform-origin: 50% 100%; animation: bbk-pop .6s cubic-bezier(.34, 1.56, .64, 1) both; }
+.bbk__it--3 { animation-delay: .7s; }
+.bbk__it--1 { animation-delay: .78s; }
+.bbk__it--2 { animation-delay: .88s; }
+.bbk__it--4 { animation-delay: .95s; }
+.bbk__sp { transform-origin: 50% 50%; animation: bbk-spark .7s cubic-bezier(.34, 1.56, .64, 1) both; }
+.bbk__sp--1 { animation-delay: 1s; }
+.bbk__sp--2 { animation-delay: 1.08s; }
+.bbk__sp--3 { animation-delay: 1.16s; }
+.bbk__sp--4 { animation-delay: 1.22s; }
+.bbk-head h2, .bbk-head .hint { animation: bbk-up .45s .3s ease-out both; }
+.bbk-code { animation: bbk-stamp .5s .95s cubic-bezier(.3, 1.4, .5, 1) both; }
+
+@keyframes bbk-shadow { from { opacity: 0; transform: scale(.4); } }
+@keyframes bbk-drop {
+  0% { opacity: 0; transform: translateY(-40px); }
+  25% { opacity: 1; }
+  55% { transform: translateY(0) scale(1.07, .9); }
+  78% { transform: scale(.97, 1.04); }
+  100% { transform: none; }
+}
+@keyframes bbk-flap {
+  0% { transform: none; }
+  35% { transform: translateY(-7px) rotate(-5deg); }
+  100% { opacity: 0; transform: translate(-30px, -34px) rotate(-42deg); }
+}
+@keyframes bbk-pop {
+  0% { opacity: 0; transform: translateY(36px) scale(.9); }
+  30% { opacity: 1; }
+  100% { transform: none; }
+}
+@keyframes bbk-spark {
+  0% { opacity: 0; transform: scale(0) rotate(-45deg); }
+  60% { opacity: 1; }
+  100% { opacity: .9; transform: none; }
+}
+@keyframes bbk-up { from { opacity: 0; transform: translateY(8px); } }
+@keyframes bbk-stamp {
+  0% { opacity: 0; transform: scale(1.3); }
+  60% { opacity: 1; }
+  100% { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bbk *, .bbk-head h2, .bbk-head .hint, .bbk-code { animation: none !important; }
+  .bbk__flap { display: none; }
+}
