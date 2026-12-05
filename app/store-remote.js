@@ -33,6 +33,7 @@
     id: r.id, name: r.name, type: r.type, district: r.district, address: r.address,
     emoji: r.emoji, rating: r.rating == null ? null : Number(r.rating), active: r.is_active ?? true,
     photo: r.photo || null, phone: r.phone || null, about: r.about || '',
+    vtColor: r.vt_color || null, vtSlogan: r.vt_slogan || '', vtPhoto: r.vt_photo || null,   // «Моя витрина»
     lat: r.lat == null ? null : Number(r.lat), lng: r.lng == null ? null : Number(r.lng),
   });
   const mapOffer = (r) => ({
@@ -59,6 +60,7 @@
     if (/foreign key/i.test(msg)) return new Error('has_bookings');
     if (/failed to fetch|network/i.test(msg)) return new Error('network');
     if (/exceeded the maximum allowed size|payload too large/i.test(msg)) return new Error('too_big');
+    if (/vt_(color|slogan|photo)/.test(msg)) return new Error('vt_missing');   // vitrina.sql ещё не запущен
     const code = KNOWN.find((k) => msg.includes(k));
     const err = new Error(code || 'server');
     err.details = msg;
@@ -104,7 +106,11 @@
     if (!user) { cache.session = null; cache.venues = []; cache.offers = []; cache.bookings = []; return; }
 
     const cols = 'id,name,type,district,address,emoji,rating,is_active,photo,phone';
-    let res = await sb.from('venues').select(cols + ',lat,lng,about').eq('owner_id', user.id).limit(1);
+    let res = await sb.from('venues').select(cols + ',lat,lng,about,vt_color,vt_slogan,vt_photo').eq('owner_id', user.id).limit(1);
+    // база ещё без колонок «Моя витрина» (vitrina.sql не запущен)
+    if (res.error && /vt_/.test(res.error.message || '')) {
+      res = await sb.from('venues').select(cols + ',lat,lng,about').eq('owner_id', user.id).limit(1);
+    }
     // база ещё без колонки «о себе» (venue_about.sql не запущен)
     if (res.error && /about/.test(res.error.message || '')) {
       res = await sb.from('venues').select(cols + ',lat,lng').eq('owner_id', user.id).limit(1);
@@ -230,12 +236,21 @@
     photoUrl: (photo) => (!photo ? null : photo.startsWith('data:') ? photo : PHOTO_BASE + photo),
     // patch: { photo } и/или { lat, lng } — меняются только переданные поля
     async saveVenue(id, patch) {
-      const old = cache.venues.find((v) => v.id === id)?.photo;
+      const cur = cache.venues.find((v) => v.id === id) || {};
+      const old = cur.photo;
+      const oldVt = cur.vtPhoto;
       const row = {};
       if ('photo' in patch) row.photo = patch.photo || null;
       if ('lat' in patch) { row.lat = patch.lat; row.lng = patch.lng; }
       ['name', 'type', 'district', 'address', 'phone', 'emoji', 'about'].forEach((k) => { if (k in patch) row[k] = patch[k]; }); // данные заведения
+      if ('vtColor' in patch) row.vt_color = patch.vtColor || null;     // «Моя витрина»
+      if ('vtSlogan' in patch) row.vt_slogan = patch.vtSlogan || null;
+      if ('vtPhoto' in patch) row.vt_photo = patch.vtPhoto || null;
       check(await sb.from('venues').update(row).eq('id', id));
+      // старое фото витрины больше не нужно
+      if ('vtPhoto' in patch && oldVt && oldVt !== patch.vtPhoto && oldVt !== (row.photo || old)) {
+        sb.storage.from('photos').remove([oldVt]).catch(() => {});
+      }
       // старое фото больше не нужно (если его не использует пакет)
       if ('photo' in patch && old && old !== patch.photo && !cache.offers.some((o) => o.photo === old)) {
         sb.storage.from('photos').remove([old]).catch(() => {});

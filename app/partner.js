@@ -23,6 +23,7 @@
     too_early: L('Время выдачи ещё не закончилось — клиент может успеть прийти', 'Беру уақыты әлі аяқталған жоқ — клиент келіп үлгеруі мүмкін'),
     bad_image: L('Не получилось открыть фото. Выберите снимок в формате JPG или PNG', 'Фотоны ашу мүмкін болмады. JPG немесе PNG форматындағы суретті таңдаңыз'),
     too_big: L('Фото не поместилось. Попробуйте другое', 'Фото сыймады. Басқасын таңдап көріңіз'),
+    vt_missing: L('Настройки витрины скоро заработают — мы обновляем сервер. Попробуйте позже', 'Витрина баптаулары жақында іске қосылады — серверді жаңартып жатырмыз. Кейінірек қайталап көріңіз'),
   };
   const errText = (e, fallback) => ERRORS[e && e.message] || fallback || L('Что-то пошло не так. Попробуйте ещё раз', 'Бірдеңе дұрыс болмады. Қайталап көріңіз');
 
@@ -257,6 +258,180 @@
     window.BBPush.sync().then(() => { if (window.BBPush.partnerOn() !== before && venueId) { pushTip.dataset.html = ''; renderDash(); } }).catch(() => {});
   }
 
+  // ===== «Моя витрина»: фото в окне, цвет навеса, надпись на стекле =====
+  // Карточку с предпросмотром и окно настроек создаём здесь (partner.html не трогаем). Рисунок — vitrina.js.
+  const VT_ON = Boolean(window.Vitrina);
+  const SLOGAN_MAX = VT_ON ? Vitrina.SLOGAN_MAX : 25;
+  const vtCard = document.createElement('div');
+  vtCard.className = 'vtp';
+  vtCard.hidden = true;
+  $('#stats').after(vtCard);
+  const vtDialog = document.createElement('dialog');
+  vtDialog.className = 'sheet sheet--center vtd';
+  vtDialog.innerHTML = `
+    <div class="sheet__inner">
+      <button class="sheet__close" type="button" data-vt-close aria-label="${L('Закрыть', 'Жабу')}">×</button>
+      <div id="vtd-prev"></div>
+      <h2 class="vtd__title">${L('Моя витрина', 'Менің витринам')}</h2>
+      <p class="hint vtd__lead">${L('Так покупатели видят ваше заведение, когда нажимают на него. Пакеты на полке появляются сами, когда вы их выставляете.',
+        'Сатып алушылар мекемеңізді басқанда осылай көреді. Сөредегі пакеттер оларды ұсынғанда өздігінен шығады.')}</p>
+      <div class="field">
+        <span class="vtd__label">${L('Фото в окне', 'Терезедегі фото')}</span>
+        <div class="vtd__photo">
+          <span class="vtd__pic" id="vtd-pic"></span>
+          <span class="vtd__photo-text"><b id="vtd-photo-state"></b>
+            <span class="hint">${L('Лучше всего — фото вашей витрины или зала, горизонтальное.', 'Ең жақсысы — витринаңыздың немесе залдың көлденең фотосы.')}</span></span>
+        </div>
+        <div class="vtd__photo-btns">
+          <label class="btn btn--light btn--small" id="vtd-upload"><span id="vtd-upload-text"></span><input type="file" accept="image/*" id="vtd-file" hidden></label>
+          <button type="button" class="btn btn--light btn--small" id="vtd-photo-remove">${L('Убрать', 'Алып тастау')}</button>
+        </div>
+      </div>
+      <div class="field">
+        <span class="vtd__label">${L('Цвет навеса', 'Шатыр түсі')}</span>
+        <div class="vtd__colors" id="vtd-colors" role="radiogroup" aria-label="${L('Цвет навеса', 'Шатыр түсі')}"></div>
+      </div>
+      <div class="field">
+        <label for="vtd-slogan" class="vtd__label">${L('Надпись на стекле', 'Әйнектегі жазу')}</label>
+        <input id="vtd-slogan" maxlength="${SLOGAN_MAX}" autocomplete="off" placeholder="${L('Например: Хлеб на закваске', 'Мысалы: Ашытқысыз нан')}">
+        <span class="hint"><span id="vtd-count">0</span>/${SLOGAN_MAX} · ${L('коротко: чем вы особенные', 'қысқаша: ерекшелігіңіз')}</span>
+      </div>
+      <p class="error-text" id="vtd-error"></p>
+      <button class="btn btn--block" type="button" id="vtd-save">${L('Сохранить витрину', 'Витринаны сақтау')}</button>
+    </div>`;
+  document.body.append(vtDialog);
+  document.head.insertAdjacentHTML('beforeend', `<style>
+    .vtp { display: grid; gap: 10px; padding: 14px; border: 1px solid var(--line); border-radius: 18px; background: #fff; }
+    .vtp__head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .vtp__head b { font-size: 16px; }
+    .vtp__frame { position: relative; height: 174px; overflow: hidden; border-radius: 14px; cursor: pointer; }
+    .vtp__frame .vt { width: 166.667%; margin: 0; border-radius: 0; transform: scale(.6); transform-origin: 0 0; pointer-events: none; }
+    .vtd .vt { pointer-events: none; }
+    .vtd #vtd-prev { position: sticky; top: 0; z-index: 2; margin: -20px -20px 0; }
+    .vtd #vtd-prev .vt { margin: 0; }
+    .vtd .sheet__close { z-index: 3; }
+    .vtd__title { padding: 0; }
+    .vtd__lead { margin: -8px 0 0; }
+    .vtd__label { font-size: 14px; font-weight: 700; }
+    .vtd__photo { display: flex; align-items: center; gap: 12px; }
+    .vtd__pic { flex-shrink: 0; display: grid; place-items: center; width: 64px; height: 48px; overflow: hidden;
+      border-radius: 10px; background: var(--bg); font-size: 22px; }
+    .vtd__pic img { width: 100%; height: 100%; object-fit: cover; }
+    .vtd__photo-text { display: grid; gap: 2px; }
+    .vtd__photo-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+    .vtd__photo-btns .btn { cursor: pointer; }
+    .vtd__colors { display: flex; flex-wrap: wrap; gap: 10px; }
+    .vtd__color { width: 38px; height: 38px; padding: 0; border: 3px solid #fff; border-radius: 50%; cursor: pointer;
+      box-shadow: 0 0 0 1px var(--line); background: var(--c); }
+    .vtd__color[aria-checked="true"] { box-shadow: 0 0 0 2.5px var(--ink); }
+    .vtd__color--auto { width: auto; padding: 0 12px; border-radius: 999px; background: var(--bg); font: inherit; font-size: 13px; font-weight: 700; color: var(--ink); }
+  </style>`);
+
+  let vtDraft = null;      // что выбрано в окне, пока не сохранено
+  let vtBusy = false;
+  const vtView = (v) => ({ ...v, ...(vtDraft || {}) });
+  const vtPreview = (v) => Vitrina.sceneHTML(v, Store.offersOf(venueId), { still: true, sample: true });
+
+  function renderVtCard(v) {
+    vtCard.hidden = !VT_ON;
+    if (!VT_ON) return;
+    const set = Boolean(v.vtPhoto || v.vtSlogan || v.vtColor);
+    const html = `
+      <div class="vtp__head">
+        <b>${L('🏪 Моя витрина', '🏪 Менің витринам')}</b>
+        <button class="btn btn--small${set ? ' btn--light' : ''}" type="button" data-vt-open>${set ? L('Изменить', 'Өзгерту') : L('Настроить', 'Баптау')}</button>
+      </div>
+      <span class="hint">${set ? L('Так вас видят покупатели. Нажмите, чтобы поменять фото, цвет или надпись.', 'Сатып алушылар сізді осылай көреді. Фото, түс немесе жазуды өзгерту үшін басыңыз.')
+        : L('Добавьте фото витрины, цвет навеса и надпись — покупатели увидят ваше заведение «вживую».', 'Витрина фотосын, шатыр түсін және жазуды қосыңыз — сатып алушылар мекемеңізді «тірідей» көреді.')}</span>
+      <div class="vtp__frame" data-vt-open aria-hidden="true">${vtPreview(v)}</div>`;
+    // кабинет перерисовывается каждые 15 секунд — трогаем, только если изменилось
+    if (vtCard.dataset.html !== html) { vtCard.innerHTML = html; vtCard.dataset.html = html; }
+  }
+
+  function renderVtDialog() {
+    const v = vtView(Store.venue(venueId));
+    $('#vtd-prev').innerHTML = vtPreview(v);
+    const vtPic = Store.photoUrl(v.vtPhoto);
+    const venuePic = Store.photoUrl(v.photo);
+    $('#vtd-pic').innerHTML = vtPic || venuePic ? `<img src="${esc(vtPic || venuePic)}" alt="">` : '🥐';
+    $('#vtd-photo-state').textContent = vtPic ? L('Ваше фото витрины', 'Витринаңыздың фотосы')
+      : venuePic ? L('Сейчас: фото заведения', 'Қазір: мекеме фотосы') : L('Сейчас: рисунки', 'Қазір: суреттер');
+    $('#vtd-upload-text').textContent = vtPic ? L('Заменить фото', 'Фотоны ауыстыру') : L('Загрузить фото', 'Фото жүктеу');
+    $('#vtd-photo-remove').hidden = !vtPic;
+    const cur = v.vtColor && Vitrina.COLORS[v.vtColor] ? v.vtColor : '';
+    $('#vtd-colors').innerHTML = `<button type="button" class="vtd__color vtd__color--auto" role="radio" data-vt-color=""
+        aria-checked="${!cur}" title="${L('Как у типа заведения', 'Мекеме түріне сай')}">${L('Авто', 'Авто')}</button>`
+      + Object.entries(Vitrina.COLORS).map(([k, c]) => `<button type="button" class="vtd__color" role="radio" data-vt-color="${k}"
+        aria-checked="${cur === k}" aria-label="${esc(c.name)}" title="${esc(c.name)}" style="--c:${c.hex}"></button>`).join('');
+    $('#vtd-count').textContent = String($('#vtd-slogan').value.length);
+  }
+
+  function openVtDialog() {
+    if (!VT_ON) return;
+    const v = Store.venue(venueId);
+    vtDraft = { vtColor: v.vtColor || null, vtSlogan: v.vtSlogan || '', vtPhoto: v.vtPhoto || null };
+    $('#vtd-slogan').value = vtDraft.vtSlogan;
+    $('#vtd-error').textContent = '';
+    renderVtDialog();
+    vtDialog.showModal();
+  }
+  vtCard.addEventListener('click', (e) => { if (e.target.closest('[data-vt-open]')) openVtDialog(); });
+  vtDialog.addEventListener('click', (e) => {
+    if (e.target === vtDialog || e.target.closest('[data-vt-close]')) { vtDialog.close(); return; }
+    const c = e.target.closest('[data-vt-color]');
+    if (c && vtDraft) { vtDraft.vtColor = c.dataset.vtColor || null; renderVtDialog(); }
+  });
+  vtDialog.addEventListener('close', () => { vtDraft = null; });
+  $('#vtd-slogan').addEventListener('input', (e) => {
+    if (!vtDraft) return;
+    vtDraft.vtSlogan = e.target.value;
+    $('#vtd-count').textContent = String(e.target.value.length);
+    $('#vtd-prev').innerHTML = vtPreview(vtView(Store.venue(venueId)));
+  });
+  $('#vtd-photo-remove').addEventListener('click', () => { if (vtDraft) { vtDraft.vtPhoto = null; renderVtDialog(); } });
+  $('#vtd-file').addEventListener('change', async (e) => {
+    const file = e.target.files[0];
+    e.target.value = '';
+    if (!file || vtBusy || !vtDraft) return;
+    vtBusy = true;
+    $('#vtd-save').disabled = true;
+    $('#vtd-photo-state').textContent = L('Загружаем фото…', 'Фото жүктелуде…');
+    try {
+      const path = await Store.uploadPhoto(venueId, file);
+      if (vtDraft) vtDraft.vtPhoto = path;
+      $('#vtd-error').textContent = '';
+    } catch (ex) {
+      $('#vtd-error').textContent = errText(ex, L('Не получилось загрузить фото. Проверьте интернет', 'Фотоны жүктеу мүмкін болмады. Интернетті тексеріңіз'));
+    }
+    vtBusy = false;
+    $('#vtd-save').disabled = false;
+    if (vtDraft) renderVtDialog();
+  });
+  $('#vtd-save').addEventListener('click', async () => {
+    if (!vtDraft) return;
+    const v = Store.venue(venueId);
+    const slogan = $('#vtd-slogan').value.trim().replace(/\s+/g, ' ').slice(0, SLOGAN_MAX);
+    if (/https?:|www\.|\.(kz|com|ru)\b/i.test(slogan)) {
+      $('#vtd-error').textContent = L('Без ссылок, пожалуйста — коротко о заведении', 'Сілтемесіз, өтінеміз — мекеме туралы қысқаша');
+      return;
+    }
+    // отправляем только изменённое
+    const patch = {};
+    if ((vtDraft.vtColor || null) !== (v.vtColor || null)) patch.vtColor = vtDraft.vtColor || null;
+    if (slogan !== (v.vtSlogan || '')) patch.vtSlogan = slogan || null;
+    if ((vtDraft.vtPhoto || null) !== (v.vtPhoto || null)) patch.vtPhoto = vtDraft.vtPhoto || null;
+    if (!Object.keys(patch).length) { vtDialog.close(); return; }
+    try {
+      await busy($('#vtd-save'), L('Сохраняем…', 'Сақтап жатырмыз…'), () => Store.saveVenue(venueId, patch));
+      vtDialog.close();
+      vtCard.dataset.html = '';
+      renderDash();
+      toast(L('Витрина сохранена — покупатели уже видят', 'Витрина сақталды — сатып алушылар көріп тұр'));
+    } catch (ex) {
+      $('#vtd-error').textContent = errText(ex);
+    }
+  });
+
   // ===== Кабинет =====
   function renderDash() {
     const v = Store.venue(venueId);
@@ -281,6 +456,7 @@
     $('#map-tip').hidden = !!(pt && !pt.approx);
     // «О себе» — подсказка, когда фото и точка уже есть (чтобы не вываливать все советы сразу)
     $('#about-tip').hidden = Boolean(v.about) || !$('#photo-tip').hidden || !$('#map-tip').hidden;
+    renderVtCard(v);
 
     const offers = Store.offersOf(venueId);
     const bookings = Store.bookingsOf(venueId);
