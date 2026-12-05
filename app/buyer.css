@@ -315,3 +315,17 @@ body.buyer { background: #fff; }
 .stepper button:disabled { color: var(--line); cursor: default; }
 .stepper output { min-width: 22px; text-align: center; font-size: 17px; font-weight: 800; }
 .qty-badge { color: var(--green); font-weight: 800; }
+
+/* Кнопка «Уведомления на телефон» (push) — рядом с Telegram, в цветах сайта */
+button.tgbtn { width: 100%; font: inherit; text-align: left; cursor: pointer; }
+.tgbtn--push .tgbtn__ico { background: var(--green); }
+.tgbtn--push:hover { border-color: var(--green); }
+.tgbtn--push.tgbtn--wide { background: var(--green-soft); border-color: #f6cdbf; }
+.tgbtn--push.is-on .tgbtn__ico { background: var(--olive); }
+.tgbtn--push.is-on { background: #fff; border-color: var(--olive-soft); }
+.tgbtn--push:disabled { opacity: .6; cursor: progress; }
+button.today__tg { padding: 0; border: 0; background: none; font: inherit; font-weight: 700; cursor: pointer; }
+.today__tg--push { color: var(--green-dark); }
+/* Длинная подсказка внизу экрана — в несколько строк */
+.toast { max-width: calc(100% - 32px); width: max-content; text-align: center; }
+.toast.is-long { border-radius: 16px; line-height: 1.4; }

@@ -4,6 +4,7 @@
 //     на iPhone в Safari — подсказка «Поделиться → На экран „Домой“».
 //     Плашка только на витрине и в кабинете заведения, не раньше чем через 8 секунд,
 //     «Не сейчас» прячет её на 14 дней, после установки — навсегда.
+//  3) window.BBPush — включить/выключить push-уведомления «Новые пакеты» (кнопки рисует buyer.js).
 (function () {
   const me = document.currentScript;
   const VERSION = (me && new URL(me.src, location.href).searchParams.get('v')) || '0';
@@ -17,6 +18,72 @@
 
   const T = (ru, kk) => (window.L ? window.L(ru, kk) : ru);
   const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  const ua = navigator.userAgent;
+  const iOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const iosSafari = iOS && /Safari\//.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS|YaBrowser|GSA\//.test(ua);
+
+  // ===== Push-уведомления «Новые пакеты»: подписка этого телефона =====
+  // Публичный ключ приходит с сервера (Store.CONFIG.pushKey). Список заведений, на которые подписан телефон
+  // ('all' — все), хранится и на сервере, и здесь — чтобы кнопки сразу показывали «включено».
+  const PUSH_LIST = 'bb_push_venues';
+  const fromB64u = (s) => {
+    const t = s.replace(/-/g, '+').replace(/_/g, '/');
+    return Uint8Array.from(atob(t + '='.repeat((4 - (t.length % 4)) % 4)), (c) => c.charCodeAt(0));
+  };
+  const sameBytes = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
+  const saveList = (list) => { try { localStorage.setItem(PUSH_LIST, JSON.stringify(list || [])); } catch (e) { /* ничего */ } return list || []; };
+  const fail = (code) => { const e = new Error(code); e.code = code; return e; };
+  async function swReg() {
+    const reg = await navigator.serviceWorker.getRegistration('./')
+      || await navigator.serviceWorker.register(`sw.js?v=${VERSION}`, { scope: './' });
+    await navigator.serviceWorker.ready;
+    return reg;
+  }
+  window.BBPush = {
+    // браузер умеет push (в Telegram и других встроенных браузерах — обычно нет)
+    supported: () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window,
+    // на iPhone push работает только в установленном приложении (с экрана «Домой»)
+    needsInstall: () => iOS && !standalone,
+    iosSafari: () => iosSafari,
+    list: () => { try { return JSON.parse(localStorage.getItem(PUSH_LIST)) || []; } catch (e) { return []; } },
+    has: (key) => window.BBPush.list().includes(key),
+    async enable(key) {
+      const Store = window.Store;
+      const pub = Store && Store.CONFIG && Store.CONFIG.pushKey;
+      if (!window.BBPush.supported()) throw fail(iOS ? 'ios_install' : 'unsupported');
+      if (window.BBPush.needsInstall()) throw fail('ios_install');
+      if (!pub || !Store.pushSave) throw fail('off');
+      if (Notification.permission === 'denied') throw fail('denied');
+      if (Notification.permission !== 'granted' && await Notification.requestPermission() !== 'granted') throw fail('denied');
+      const reg = await swReg();
+      const want = fromB64u(pub);
+      let sub = await reg.pushManager.getSubscription();
+      const had = sub && sub.options && sub.options.applicationServerKey;
+      if (sub && had && !sameBytes(new Uint8Array(had), want)) { await sub.unsubscribe().catch(() => {}); sub = null; }
+      if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: want });
+      const j = sub.toJSON();
+      const res = await Store.pushSave(j.endpoint, j.keys.p256dh, j.keys.auth, key, window.LANG || 'ru');
+      return saveList(res && res.venues);
+    },
+    async disable(key) {
+      const reg = 'serviceWorker' in navigator ? await navigator.serviceWorker.getRegistration('./') : null;
+      const sub = reg && await reg.pushManager.getSubscription();
+      if (!sub || !window.Store || !window.Store.pushRemove) return saveList([]);
+      const res = await window.Store.pushRemove(sub.endpoint, key);
+      const left = (res && res.venues) || [];
+      if (!left.length) await sub.unsubscribe().catch(() => {});
+      return saveList(left);
+    },
+    // если уведомления запретили в настройках или подписка пропала — забываем список
+    async sync() {
+      if (!window.BBPush.supported() || !window.BBPush.list().length) return window.BBPush.list();
+      if (Notification.permission !== 'granted') return saveList([]);
+      const reg = await navigator.serviceWorker.getRegistration('./');
+      const sub = reg && await reg.pushManager.getSubscription();
+      return sub ? window.BBPush.list() : saveList([]);
+    },
+  };
+
   if (standalone) return;
 
   const path = location.pathname;
@@ -28,10 +95,6 @@
   const hiddenUntil = () => { try { return Number(localStorage.getItem(KEY)) || 0; } catch (e) { return 0; } };
   const hideFor = (days) => { try { localStorage.setItem(KEY, String(Date.now() + days * 864e5)); } catch (e) { /* приватный режим */ } };
   if (hiddenUntil() > Date.now()) return;
-
-  const ua = navigator.userAgent;
-  const iOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  const iosSafari = iOS && /Safari\//.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS|YaBrowser|GSA\//.test(ua);
 
   let deferred = null;
   let shown = false;

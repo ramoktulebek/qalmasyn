@@ -146,7 +146,78 @@
   // ===== Telegram: «Сообщить, когда выложат» =====
   // Имя бота приходит с сервера (app_settings). В демо кнопка есть, но только показывает подсказку.
   const tgOn = () => Store.mode === 'demo' || Boolean(Store.CONFIG.telegramBot);
-  function tgHTML(v, { wide = false } = {}) {
+  // Кнопки «сообщать о новых пакетах»: сначала push на телефон (если сервер и браузер умеют), потом Telegram
+  function tgHTML(v, opts = {}) { return pushHTML(v, opts) + tgOnlyHTML(v, opts); }
+
+  // ===== Push на телефон: «Уведомления о новых пакетах» =====
+  // Ключ приходит с сервера (app_settings.push_key). Подписка и проверки — в pwa.js (window.BBPush, подключён в <head> без defer).
+  const pushOn = () => Boolean(window.BBPush) && (Store.mode === 'demo' || Boolean(Store.CONFIG.pushKey))
+    && (window.BBPush.supported() || window.BBPush.needsInstall());
+  function pushHTML(v, { wide = false } = {}) {
+    if (!pushOn()) return '';
+    const key = v ? v.id : 'all';
+    const mine = window.BBPush.has(key);
+    const viaAll = !mine && v && window.BBPush.has('all');
+    const title = mine || viaAll
+      ? L('Уведомления включены', 'Хабарландыру қосулы')
+      : v ? L(`Уведомления о пакетах «${esc(v.name)}»`, `«${esc(v.name)}» пакеттері туралы хабарландыру`)
+        : L('Уведомления о новых пакетах', 'Жаңа пакеттер туралы хабарландыру');
+    const sub = viaAll ? L('Приходят от всех заведений · нажмите, чтобы отключить', 'Барлық мекемеден келеді · өшіру үшін басыңыз')
+      : mine ? L('Нажмите, чтобы отключить', 'Өшіру үшін басыңыз')
+      : v ? L('Придёт на телефон, когда заведение выложит пакеты', 'Мекеме пакет салғанда телефонға келеді')
+        : L('На телефон — не чаще раза в день от каждого заведения', 'Телефонға — әр мекемеден күніне бір реттен жиі емес');
+    return `<button type="button" class="tgbtn tgbtn--push${wide ? ' tgbtn--wide' : ''}${mine || viaAll ? ' is-on' : ''}"
+      data-push="${esc(viaAll ? 'all' : key)}" data-push-on="${mine || viaAll ? '1' : ''}" data-wide="${wide ? '1' : ''}" data-venue="${v ? esc(v.id) : ''}">
+      <span class="tgbtn__ico">${icon('bell')}</span>
+      <span class="tgbtn__text"><b>${title}</b><small>${sub}</small></span>
+    </button>`;
+  }
+  const PUSH_ERR = {
+    denied: () => L('Уведомления запрещены в настройках браузера. Разрешите их для berekebox.kz и попробуйте снова.',
+      'Браузер баптауында хабарландыруға тыйым салынған. berekebox.kz үшін рұқсат беріп, қайталап көріңіз.'),
+    ios_install: () => L('На iPhone уведомления работают из приложения: «Поделиться» → «На экран „Домой“», затем откройте Bereke Box с экрана.',
+      'iPhone-да хабарландыру қосымшадан жұмыс істейді: «Бөлісу» → «Басты экранға», содан кейін Bereke Box-ты экраннан ашыңыз.'),
+    unsupported: () => L('Этот браузер не умеет уведомления. Откройте berekebox.kz в Chrome или Safari.',
+      'Бұл браузер хабарландыруды қолдамайды. berekebox.kz-ті Chrome немесе Safari-де ашыңыз.'),
+  };
+  function refreshPush() {
+    $$('[data-push]:not([data-inline])').forEach((btn) => {
+      const v = btn.dataset.venue ? Store.venue(btn.dataset.venue) : null;
+      btn.outerHTML = pushHTML(v, { wide: btn.dataset.wide === '1' });
+    });
+    if ($('[data-push][data-inline]') || pushOn()) renderList();     // строка «Сегодня» под заголовком
+  }
+  document.addEventListener('click', async (e) => {
+    const btn = e.target.closest('[data-push]');
+    if (!btn || btn.disabled) return;
+    e.preventDefault();
+    if (Store.mode === 'demo') {
+      toast(L('В демо уведомления не подключены — в рабочей версии придут на телефон', 'Демода хабарландыру қосылмаған — жұмыс нұсқасында телефонға келеді'));
+      return;
+    }
+    const key = btn.dataset.push;
+    const on = btn.dataset.pushOn === '1';
+    btn.disabled = true;
+    try {
+      if (on) {
+        await window.BBPush.disable(key);
+        toast(L('Уведомления отключены', 'Хабарландыру өшірілді'));
+      } else {
+        await window.BBPush.enable(key);
+        toast(L('Готово! Сейчас придёт проверочное уведомление', 'Дайын! Қазір тексеру хабарландыруы келеді'));
+      }
+    } catch (err) {
+      const msg = PUSH_ERR[err && err.code];
+      toast(msg ? msg() : L('Не получилось. Проверьте интернет и попробуйте ещё раз.', 'Болмады. Интернетті тексеріп, қайталап көріңіз.'));
+    }
+    refreshPush();
+  });
+  if (window.BBPush) {
+    const before = window.BBPush.list().join();
+    window.BBPush.sync().then((list) => { if (list.join() !== before && Store.venues().length) refreshPush(); }).catch(() => {});
+  }
+
+  function tgOnlyHTML(v, { wide = false } = {}) {
     if (!tgOn()) return '';
     const bot = Store.CONFIG.telegramBot;
     const href = bot ? `https://t.me/${encodeURIComponent(bot)}?start=${v ? `v_${v.id}` : 'all'}` : '';
@@ -300,6 +371,8 @@
       ? `<i class="today__dot"></i>${L(`Сейчас выдают в ${nowVenues} ${plural(nowVenues, ['заведении', 'заведениях', 'заведениях'])}`, `Қазір ${nowVenues} мекемеде беріп жатыр`)}`
       : next ? L(`Ближайшая выдача в ${esc(next.pickupFrom)} · через ${dur(slotOf(next, now).wait)}`,
         `Жақын беру уақыты — ${esc(next.pickupFrom)} · ${dur(slotOf(next, now).wait)} кейін`)
+      : pushOn() && !window.BBPush.has('all')
+        ? `<button type="button" class="today__tg today__tg--push" data-push="all" data-push-on="" data-inline="1">${icon('bell')}${L('Сообщить на телефон, когда появятся', 'Пакеттер шыққанда телефонға хабарлау')}</button>`
       : tgOn() && Store.CONFIG.telegramBot
         ? `<a class="today__tg" href="https://t.me/${encodeURIComponent(Store.CONFIG.telegramBot)}?start=all" target="_blank" rel="noopener">${icon('bell')}${L('Сообщить в Telegram, когда появятся', 'Пакеттер шыққанда Telegram-ға хабарлау')}</a>`
         : L('Новые пакеты появляются к вечеру — загляни завтра', 'Жаңа пакеттер кешке қарай шығады — ертең кіріп көр');

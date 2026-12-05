@@ -413,9 +413,10 @@
       let el = document.querySelector('.toast');
       if (!el) { el = document.createElement('div'); el.className = 'toast'; el.setAttribute('role', 'status'); document.body.append(el); }
       el.textContent = text;
+      el.classList.toggle('is-long', text.length > 60);   // длинная подсказка: в несколько строк и дольше
       el.classList.add('is-on');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.remove('is-on'), 2600);
+      toastTimer = setTimeout(() => el.classList.remove('is-on'), Math.max(2600, text.length * 55));
     },
   };
 

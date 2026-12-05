@@ -76,6 +76,7 @@
     CONFIG.buyerFee = Number(s.buyer_fee);
     CONFIG.minDiscount = Number(s.min_discount);
     CONFIG.telegramBot = s.telegram_bot || null;   // имя бота для «🔔 Сообщить в Telegram»
+    CONFIG.pushKey = s.push_key || null;           // публичный ключ push: есть — кнопка «Уведомления на телефон»
   }
 
   async function loadBuyer() {
@@ -169,6 +170,14 @@
     },
     refresh,
     subscribe: (fn) => listeners.add(fn),
+
+    // Push-уведомления «Новые пакеты»: venue — id заведения или 'all'
+    pushSave: async (endpoint, p256dh, auth, venue, lang) => check(await sb.rpc('push_subscribe', {
+      p_endpoint: endpoint, p_p256dh: p256dh, p_auth: auth, p_venue: venue, p_lang: lang,
+    })),
+    pushRemove: async (endpoint, venue) => check(await sb.rpc('push_unsubscribe', {
+      p_endpoint: endpoint, p_venue: venue || null,
+    })),
 
     // Заведения
     venues: () => cache.venues,

@@ -70,3 +70,35 @@ self.addEventListener('fetch', (event) => {
   }
   // всё остальное (файлы без ?v=, данные) — обычной загрузкой, без памяти
 });
+
+// ===== Push-уведомления: «Новые пакеты в …» =====
+// Текст приходит зашифрованным от функции push (Supabase): { title, body, url, tag }.
+self.addEventListener('push', (event) => {
+  let d = {};
+  try { d = event.data ? event.data.json() : {}; } catch (e) { d = { body: event.data ? event.data.text() : '' }; }
+  event.waitUntil(self.registration.showNotification(d.title || 'Bereke Box', {
+    body: d.body || '',
+    icon: '/img/icon-192.png',
+    badge: '/img/badge-96.png',
+    tag: d.tag || undefined,          // одно заведение — одно уведомление, новое заменяет старое
+    renotify: Boolean(d.tag),
+    data: { url: d.url || '/app/' },
+  }));
+});
+
+// Нажали на уведомление → открываем витрину (или переключаем уже открытую вкладку/приложение)
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const target = new URL((event.notification.data && event.notification.data.url) || '/app/', self.location.origin);
+  if (target.origin !== self.location.origin) target.href = new URL('/app/', self.location.origin).href;
+  event.waitUntil((async () => {
+    const wins = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    const win = wins.find((w) => new URL(w.url).pathname.startsWith('/app/'));
+    if (win) {
+      await win.focus();
+      if ('navigate' in win) return win.navigate(target.href).catch(() => {});
+      return;
+    }
+    return self.clients.openWindow(target.href);
+  })());
+});
