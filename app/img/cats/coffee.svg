@@ -1,42 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
-  <defs>
-    <linearGradient id="cup" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#FFFFFF"/>
-      <stop offset=".6" stop-color="#F3EEE7"/>
-      <stop offset="1" stop-color="#D8CDBF"/>
-    </linearGradient>
-    <linearGradient id="sl" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#D49A5E"/>
-      <stop offset=".6" stop-color="#C2834A"/>
-      <stop offset="1" stop-color="#9E6634"/>
-    </linearGradient>
-    <linearGradient id="lid" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#7A513A"/>
-      <stop offset="1" stop-color="#4E3223"/>
-    </linearGradient>
-  </defs>
-  <ellipse cx="48" cy="84" rx="24" ry="4" fill="#3b2a1c" opacity=".15"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" fill="none" stroke="#1b3b2b" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+  <ellipse cx="48" cy="86" rx="21" ry="3.5" fill="#1b3b2b" stroke="none" opacity=".13"/>
   <!-- пар -->
-  <path d="M42 13c-3-3 3-6 0-9M50 14c-3-4 4-6 1-10" stroke="#BFAE9C" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".7"/>
+  <path d="M43 13c-2.5-2.5 2.5-4.5 0-7.5M52 13c-2.5-2.5 2.5-4.5 0-7.5" stroke-width="2" opacity=".35"/>
   <!-- стакан -->
-  <path d="M27 28h42l-6 54c-1 3-4 4-15 4s-14-1-15-4z" fill="url(#cup)"/>
+  <path d="M29 30h38l-5.5 52h-27z" fill="#fff6e8"/>
   <!-- манжета -->
-  <path d="M29.6 46h36.8l-2 19H31.6z" fill="url(#sl)"/>
-  <path d="M43 52c3-2 7-1 9 2-3 4-7 5-10 3 0-2 0-3 1-5z" fill="#3E8E5A"/>
-  <path d="M43.5 56.5c2-1.5 4-2.5 7-2.5" stroke="#E9F5EC" stroke-width="1" fill="none" stroke-linecap="round"/>
+  <path d="M31.2 47h33.6l-1.9 18H33.1z" fill="#e9b97f"/>
+  <path d="M43 59c0-5.5 3.5-8.5 8-8-.5 5.5-3.5 8.5-8 8z" fill="#4c9a52" stroke-width="2"/>
   <!-- крышка -->
-  <rect x="23" y="22" width="50" height="9" rx="4.5" fill="url(#lid)"/>
-  <path d="M30 22c1-6 6-8 18-8s17 2 18 8z" fill="#86593F"/>
-  <rect x="44" y="15.5" width="9" height="3" rx="1.5" fill="#4E3223"/>
-  <!-- блик -->
-  <path d="M33 34l3 38" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".9"/>
-  <!-- зёрна -->
-  <g transform="rotate(-25 76 79)">
-    <ellipse cx="76" cy="79" rx="6" ry="4.2" fill="#6B4026"/>
-    <path d="M70.5 79c3-1.5 8-1.5 11 0" stroke="#3E2414" stroke-width="1.4" fill="none"/>
-  </g>
-  <g transform="rotate(20 19 80)">
-    <ellipse cx="19" cy="80" rx="5.4" ry="3.8" fill="#7B4A2C"/>
-    <path d="M14 80c3-1.4 7-1.4 10 0" stroke="#3E2414" stroke-width="1.3" fill="none"/>
-  </g>
+  <path d="M33 23c1-5 5-7 15-7s14 2 15 7" fill="#e65c3a"/>
+  <rect x="25" y="23" width="46" height="8" rx="4" fill="#e65c3a"/>
+  <path d="M35 36l3 40" stroke="#fff" stroke-width="2.6" opacity=".9"/>
 </svg>

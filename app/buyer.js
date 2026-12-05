@@ -202,7 +202,7 @@
 
   $('#cats').innerHTML = CAT_LIST.map(([key, label, ic]) => `
     <button class="cat${key === 'all' ? ' is-active' : ''}" data-cat="${key}">
-      <span class="cat__icon cat__icon--${key}"><img src="img/cats/${key}.svg" alt="" width="64" height="64"></span>
+      <span class="cat__icon cat__icon--${key}"><img src="img/cats/${key}.svg?v=2" alt="" width="64" height="64"></span>
       <span class="cat__text"><span class="cat__label">${label}</span><span class="cat__count" data-count="${key}"></span></span>
     </button>`).join('');
 
