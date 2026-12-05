@@ -180,6 +180,9 @@
     return (d.approx ? '≈' : '') + s;
   };
   const byDistance = (a, b) => (distKm(a)?.km ?? 1e9) - (distKm(b)?.km ?? 1e9);
+  // «Рядом» — только заведения в этом радиусе (Актау небольшой: 3 км — пешком или пара минут на такси)
+  const NEAR_KM = 3;
+  const isNear = (v) => { const d = distKm(v); return Boolean(d) && d.km <= NEAR_KM; };
 
   function locate() {
     if (!navigator.geolocation) { toast(L('Телефон не даёт определить место', 'Телефон орныңды анықтауға мүмкіндік бермейді')); setPill('near', false); return; }
@@ -266,6 +269,7 @@
     if (state.pills.has('discount') && discount(o) < 60) return false;
     if (state.pills.has('last') && !(left > 0 && left <= 2)) return false;
     if (state.pills.has('fav') && !isFav(o.venueId)) return false;
+    if (state.pills.has('near') && here && !isNear(v)) return false;
     // «Скоро выдача»: уже выдают или начнут в ближайший час
     if (state.pills.has('soon')) { const s = slotOf(o); if (!(s.kind === 'now' || (s.kind === 'soon' && s.wait <= 60))) return false; }
     return true;
@@ -365,9 +369,19 @@
       : state.pills.has('fav') && !favs.size
         ? `<div class="empty">${L(`В избранном пока пусто.<br>Нажми ${icon('heart')} на карточке, чтобы следить за любимыми заведениями.`,
           `Таңдаулыларда әзірге ештеңе жоқ.<br>Сүйікті мекемелеріңді бақылау үшін карточкадағы ${icon('heart')} белгісін бас.`)}</div>`
+        : state.pills.has('near') && here ? nearEmpty(all)
         : `<div class="empty">${L('Ничего не нашлось.<br>Попробуй другую категорию или убери фильтры.', 'Ештеңе табылмады.<br>Басқа санатты таңдап көр немесе сүзгілерді алып таста.')}</div>`;
 
     renderPartners();
+  }
+
+  // «Рядом» ничего нет — подсказываем, где ближайший пакет
+  function nearEmpty(all) {
+    const nearest = [...new Set(all.filter((o) => Store.available(o) > 0).map((o) => Store.venue(o.venueId)))]
+      .filter((v) => v && distKm(v)).sort(byDistance)[0];
+    const hint = nearest ? L(`<br>Ближайшее — ${esc(nearest.name)}, ${distLabel(nearest)}.`, `<br>Ең жақыны — ${esc(nearest.name)}, ${distLabel(nearest)}.`) : '';
+    return `<div class="empty">${L(`В радиусе ${NEAR_KM} км от тебя пакетов нет.`, `Саған ${NEAR_KM} км жерде пакет жоқ.`)}${hint}
+      <br><button type="button" class="btn btn--small" data-pill-off="near">${L('Показать все', 'Барлығын көрсету')}</button></div>`;
   }
 
   function offerHTML(o, now = nowMin()) {
@@ -539,6 +553,8 @@
 
   $('#offers').addEventListener('click', (e) => {
     if (e.target.closest('[data-go-map]')) { switchTab('map'); return; }
+    const off = e.target.closest('[data-pill-off]');
+    if (off) { setPill(off.dataset.pillOff, false); return; }
     const jump = e.target.closest('[data-jump]');
     if (jump) { $(`#slot-${jump.dataset.jump}`).scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
     const btn = e.target.closest('[data-offer]');
