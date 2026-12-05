@@ -266,6 +266,37 @@
       saveNoShows([...noShows(), { id: b.id, phone: b.phone, at: Date.now() }]);
       commit();
     },
+    // Отчёт за месяц ('2026-12'). В демо: сегодняшние брони + пример прошлых дней
+    // (одинаковый при каждом открытии, чтобы было видно, как выглядит отчёт)
+    async report(venueId, month) {
+      const t = today();
+      const [y, m] = month.split('-').map(Number);
+      if (month > t.slice(0, 7)) return [];
+      const base = SEED_OFFERS.find((o) => o.venueId === venueId) || { category: 'bakery', price: 1200, oldPrice: 3500 };
+      let h = 7;
+      for (const ch of venueId + month) h = (h * 31 + ch.charCodeAt(0)) % 2147483647;
+      const rnd = () => { h = (h * 48271) % 2147483647; return h / 2147483647; };
+      const lastDay = month === t.slice(0, 7) ? Number(t.slice(8)) - 1 : new Date(y, m, 0).getDate();
+      const rows = [];
+      for (let d = 1; d <= lastDay; d++) {
+        const day = `${month}-${String(d).padStart(2, '0')}`;
+        for (let i = Math.floor(rnd() * 4); i > 0; i--) {
+          const r = rnd();
+          const status = r < 0.82 ? 'picked' : r < 0.92 ? 'no_show' : 'cancelled';
+          const at = new Date(y, m - 1, d, 20, 30 + Math.floor(rnd() * 30)).getTime();
+          rows.push({ day, code: 'Q-' + (100 + Math.floor(rnd() * 900)), status, category: base.category,
+            price: base.price, oldPrice: base.oldPrice, createdAt: at - 3600000, pickedAt: status === 'picked' ? at : null });
+        }
+      }
+      if (month === t.slice(0, 7)) {
+        state.bookings.filter((b) => b.venueId === venueId).forEach((b) => {
+          const o = offer(b.offerId);
+          rows.push({ day: t, code: b.code, status: b.status, category: o ? o.category : 'mixed',
+            price: o ? o.price : 0, oldPrice: o ? o.oldPrice : 0, createdAt: b.createdAt, pickedAt: b.pickedAt || null });
+        });
+      }
+      return rows;
+    },
     // Найти бронь по коду: подходит «Q-482», «q482» или просто «482»
     findByCode(venueId, input) {
       const digits = String(input).replace(/\D/g, '');

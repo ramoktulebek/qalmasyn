@@ -476,6 +476,25 @@ html[lang="kk"] [data-only="ru"], html:not([lang="kk"]) [data-only="kk"] { displ
   .rowitem__actions { flex-wrap: wrap; flex-shrink: 1; }
 }
 
+/* Отчёт для бухгалтерии */
+.rp-month { width: auto; padding: 8px 12px; font: inherit; font-size: 15px; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 12px; }
+.stats--report { margin: 12px 0 8px; }
+.rp-table { max-height: 440px; margin: 12px 0; overflow: auto; border: 1px solid var(--line); border-radius: 14px; }
+.rp-table table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.rp-table th, .rp-table td { padding: 8px 10px; text-align: left; white-space: nowrap; border-bottom: 1px solid var(--line); }
+.rp-table th { position: sticky; top: 0; z-index: 1; font-size: 12px; font-weight: 600; line-height: 1.25; white-space: normal; vertical-align: bottom; color: var(--muted); background: var(--bg); }
+.rp-table .num { text-align: right; }
+.rp-table tfoot td { position: sticky; bottom: 0; font-weight: 700; border-bottom: 0; background: var(--bg); }
+@media (max-width: 640px) {
+  .rp-table table { font-size: 13px; }
+  .rp-table th, .rp-table td { padding: 7px 6px; }
+}
+@media (max-width: 400px) {
+  .rp-table .rp-time { display: none; }
+  .rp-table table { font-size: 12.5px; }
+  .rp-table th, .rp-table td { padding: 7px 5px; }
+}  /* время выдачи есть в файле Excel */
+
 /* Страница для заведений */
 .calc { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; padding: 28px; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
 .calc .field { margin-bottom: 18px; }

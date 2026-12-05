@@ -237,6 +237,25 @@
       check(await sb.rpc('pick_up_booking', { p_id: id }));
       await refresh();
     },
+    // Отчёт за месяц ('2026-12'): все брони заведения с ценами пакетов
+    async report(venueId, month) {
+      const [y, m] = month.split('-').map(Number);
+      const next = m === 12 ? `${y + 1}-01-01` : `${y}-${String(m + 1).padStart(2, '0')}-01`;
+      const rows = [];
+      for (let from = 0; ; from += 1000) {   // сервер отдаёт не больше 1000 строк за раз
+        const page = check(await sb.from('bookings')
+          .select('code,day,status,created_at,picked_at,offer:offers(price,old_price,category)')
+          .eq('venue_id', venueId).gte('day', `${month}-01`).lt('day', next)
+          .order('day').order('created_at').range(from, from + 999));
+        rows.push(...page);
+        if (page.length < 1000) break;
+      }
+      return rows.map((r) => ({
+        day: r.day, code: r.code, status: r.status, category: (r.offer && r.offer.category) || 'mixed',
+        price: (r.offer && r.offer.price) || 0, oldPrice: (r.offer && r.offer.old_price) || 0,
+        createdAt: Date.parse(r.created_at), pickedAt: r.picked_at ? Date.parse(r.picked_at) : null,
+      }));
+    },
     pickupEnded: demo.pickupEnded,
     async markNoShow(id) {
       check(await sb.rpc('mark_no_show', { p_id: id }));

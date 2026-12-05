@@ -223,6 +223,7 @@
     renderOffers(offers);
     renderBookings(bookings);
     renderLookup();
+    ensureReport();
   }
 
   function renderOffers(offers) {
@@ -522,6 +523,104 @@ ${CONFIG.maxNoShows || 2} рет келмей қалғаннан кейін ${b.
     if (e.target === dialog || e.target.closest('[data-close]')) dialog.close();
   });
   $('#add-offer').addEventListener('click', () => openOfferForm());
+
+  // ===== Отчёт для бухгалтерии: брони за месяц и выгрузка в Excel =====
+  const MONTHS = L(
+    ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'],
+    ['Қаңтар', 'Ақпан', 'Наурыз', 'Сәуір', 'Мамыр', 'Маусым', 'Шілде', 'Тамыз', 'Қыркүйек', 'Қазан', 'Қараша', 'Желтоқсан']);
+  const ddmm = (day) => `${day.slice(8, 10)}.${day.slice(5, 7)}`;
+  const num = (n) => new Intl.NumberFormat('ru-RU').format(n);   // в таблице без «₸» — он в заголовке
+  let reportVenue = null;
+  let reportRows = [];
+
+  // Список месяцев и первая загрузка — один раз после входа
+  function ensureReport() {
+    if (reportVenue === venueId) return;
+    reportVenue = venueId;
+    const now = new Date();
+    const opts = [];
+    for (let i = 0; i < 12; i++) {
+      const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+      const val = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+      opts.push(`<option value="${val}">${MONTHS[d.getMonth()]} ${d.getFullYear()}</option>`);
+    }
+    $('#rp-month').innerHTML = opts.join('');
+    loadReport();
+  }
+
+  async function loadReport() {
+    const month = $('#rp-month').value;
+    const vid = venueId;
+    $('#rp-csv').disabled = true;
+    $('#rp-body').innerHTML = `<div class="empty">${L('Загружаем отчёт…', 'Есеп жүктелуде…')}</div>`;
+    try {
+      const rows = await Store.report(vid, month);
+      if (vid !== venueId || month !== $('#rp-month').value) return; // пока грузили, выбрали другой месяц
+      reportRows = rows;
+      renderReport();
+    } catch (e) {
+      if (month === $('#rp-month').value) $('#rp-body').innerHTML = `<div class="empty">${esc(errText(e))}</div>`;
+    }
+  }
+  $('#rp-month').addEventListener('change', loadReport);
+
+  function reportTotals(rows) {
+    const picked = rows.filter((r) => r.status === 'picked');
+    const revenue = picked.reduce((s, r) => s + r.price, 0);
+    const full = picked.reduce((s, r) => s + r.oldPrice, 0);
+    const count = (st) => rows.filter((r) => r.status === st).length;
+    return { picked, revenue, full, discount: full - revenue,
+      noShow: count('no_show'), cancelled: count('cancelled'), waiting: count('booked') };
+  }
+
+  function renderReport() {
+    $('#rp-csv').disabled = !reportRows.length;
+    if (!reportRows.length) {
+      $('#rp-body').innerHTML = `<div class="empty">${L('В этом месяце броней не было.', 'Бұл айда бронь болған жоқ.')}</div>`;
+      return;
+    }
+    const t = reportTotals(reportRows);
+    const lines = t.picked.map((r) => `
+          <tr><td>${ddmm(r.day)}</td><td class="rp-time">${r.pickedAt ? time(r.pickedAt) : ''}</td><td>${esc(r.code)}</td>
+            <td class="num">${num(r.oldPrice)}</td><td class="num">${num(r.price)}</td><td class="num">−${num(r.oldPrice - r.price)}</td></tr>`).join('');
+    $('#rp-body').innerHTML = `
+      <div class="stats stats--report">
+        <div class="stat"><b>${t.picked.length}</b><span>${L('пакетов выдано', 'пакет берілді')}</span></div>
+        <div class="stat"><b>${fmt(t.revenue)}</b><span>${L('выручка по вашим ценам', 'сіздің бағаңызбен түсім')}</span></div>
+        <div class="stat"><b>${fmt(t.full)}</b><span>${L('по обычным ценам', 'әдеттегі бағамен')}</span></div>
+        <div class="stat"><b>${fmt(t.discount)}</b><span>${L('скидка «Bereke Box»', '«Bereke Box» жеңілдігі')}</span></div>
+      </div>
+      <p class="hint">${L(`Не пришли: ${t.noShow} · отменены: ${t.cancelled}`, `Келмегендер: ${t.noShow} · бас тартылғандар: ${t.cancelled}`)}${t.waiting ? L(` · ждут выдачи: ${t.waiting}`, ` · беруді күтуде: ${t.waiting}`) : ''}. ${L('В выручку они не входят.', 'Олар түсімге кірмейді.')}</p>
+      ${t.picked.length ? `<div class="rp-table"><table>
+        <thead><tr><th>${L('Дата', 'Күні')}</th><th class="rp-time">${L('Выдан', 'Берілді')}</th><th>${L('Код', 'Код')}</th>
+          <th class="num">${L('Обычная', 'Әдеттегі')}, ₸</th><th class="num">${L('Цена', 'Баға')}, ₸</th><th class="num">${L('Скидка', 'Жеңілдік')}, ₸</th></tr></thead>
+        <tbody>${lines}</tbody>
+        <tfoot><tr><td>${L('Итого', 'Барлығы')}</td><td class="rp-time"></td><td></td><td class="num">${num(t.full)}</td><td class="num">${num(t.revenue)}</td><td class="num">−${num(t.discount)}</td></tr></tfoot>
+      </table></div>` : ''}`;
+  }
+
+  // CSV для Excel: точка с запятой и BOM — русский Excel откроет сразу, без кракозябр
+  $('#rp-csv').addEventListener('click', () => {
+    const month = $('#rp-month').value;
+    const t = reportTotals(reportRows);
+    const cell = (v) => { const s = String(v == null ? '' : v); return /[;"\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+    const head = L(
+      ['Дата', 'Время выдачи', 'Код брони', 'Статус', 'Что в пакете', 'Обычная стоимость, ₸', 'Цена пакета, ₸', 'Скидка Bereke Box, ₸'],
+      ['Күні', 'Берілген уақыты', 'Бронь коды', 'Мәртебесі', 'Пакетте не бар', 'Әдеттегі құны, ₸', 'Пакет бағасы, ₸', 'Bereke Box жеңілдігі, ₸']);
+    const body = reportRows.map((r) => [
+      `${ddmm(r.day)}.${r.day.slice(0, 4)}`, r.pickedAt ? time(r.pickedAt) : '', r.code,
+      (STATUS[r.status] || [r.status])[0], (CATEGORIES[r.category] || {}).label || '',
+      r.oldPrice, r.price, r.status === 'picked' ? r.oldPrice - r.price : 0]);
+    const total = [L('Итого выдано', 'Барлығы берілді'), '', t.picked.length, '', '', t.full, t.revenue, t.discount];
+    const csv = '\ufeff' + [head, ...body, [], total].map((row) => row.map(cell).join(';')).join('\r\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    a.download = `bereke-box-${month}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  });
 
   // ===== Переключение экранов =====
   function show() {
