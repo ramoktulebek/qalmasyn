@@ -23,7 +23,7 @@
 .vt__street { position: absolute; inset: 0; transform-origin: 50% 88%; animation: vt-walk 1s cubic-bezier(.25, .7, .3, 1) both; }
 
 .vt__shop {
-  position: absolute; left: 9%; right: 13%; top: 22px; bottom: 50px;
+  position: absolute; left: 9%; right: 13%; top: 14px; bottom: 50px;
   background: linear-gradient(180deg, #fdf4e6, #f1dfc2);
   border-top: 9px solid #1b3b2b; border-radius: 6px 6px 0 0;
   box-shadow: inset -10px 0 18px -12px rgba(90, 55, 20, .35);
@@ -34,18 +34,26 @@
   transform: skewY(-24deg); transform-origin: 0 0;
 }
 .vt__sign {
-  position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
-  display: flex; align-items: center; gap: 7px; max-width: 88%; padding: 5px 12px 5px 5px;
-  border-radius: 10px; background: #1b3b2b; color: #fff6e8; box-shadow: 0 3px 0 rgba(0, 0, 0, .18);
+  /* вывеска — широкая доска во весь фасад, как у настоящего заведения */
+  position: absolute; top: 8px; left: 5%; right: 5%; height: 48px;
+  display: flex; align-items: center; justify-content: center; gap: 10px; padding: 0 12px;
+  border-radius: 12px; border: 2px solid rgba(255, 246, 232, .16);
+  background: linear-gradient(180deg, #2a5a42, #1b3b2b 60%, #163223); color: #fff6e8;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, .2), 0 8px 14px -6px rgba(0, 0, 0, .35);
 }
-.vt__sign b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 800; letter-spacing: .01em; }
+.vt__sign b {
+  min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-size: 21px; font-weight: 800; letter-spacing: .01em; text-shadow: 0 1px 0 rgba(0, 0, 0, .3);
+}
+.vt__sign--m b { font-size: 17px; }
+.vt__sign--s b { font-size: 14px; }
 .vt__logo {
-  flex-shrink: 0; display: grid; place-items: center; width: 24px; height: 24px; overflow: hidden;
-  border-radius: 50%; background: #fff6e8; font-size: 14px; line-height: 1;
+  flex-shrink: 0; display: grid; place-items: center; width: 36px; height: 36px; overflow: hidden;
+  border-radius: 50%; background: #fff6e8; font-size: 20px; line-height: 1; box-shadow: 0 0 0 2px rgba(255, 246, 232, .35);
 }
 .vt__logo img { width: 100%; height: 100%; object-fit: cover; }
 .vt__awning {
-  position: absolute; top: 48px; left: -5%; right: -5%; height: 30px; transform-origin: 50% 0;
+  position: absolute; top: 62px; left: -5%; right: -5%; height: 30px; transform-origin: 50% 0;
   background:
     linear-gradient(180deg, rgba(255, 255, 255, .28), rgba(0, 0, 0, .14)),
     repeating-linear-gradient(90deg, var(--aw) 0 22px, #fff6e8 22px 44px);
@@ -59,7 +67,7 @@
     radial-gradient(circle at 50% 0, #f3e6d0 10.5px, transparent 11px) 22px 0 / 44px 11px repeat-x;
 }
 .vt__window {
-  position: absolute; left: 7%; width: 57%; top: 94px; bottom: 0; overflow: hidden;
+  position: absolute; left: 7%; width: 57%; top: 108px; bottom: 0; overflow: hidden;
   border: 5px solid #1b3b2b; border-bottom: 0; border-radius: 12px 12px 0 0;
   background: radial-gradient(ellipse at 50% 25%, #fff3d2, #f4c886 65%, #d99d58);
 }
@@ -82,7 +90,7 @@
 }
 .vt__decor img { width: 30%; max-width: 46px; height: auto; }
 .vt__door {
-  position: absolute; right: 7%; width: 24%; top: 100px; bottom: 0;
+  position: absolute; right: 7%; width: 24%; top: 114px; bottom: 0;
   border-radius: 10px 10px 0 0; background: linear-gradient(90deg, #24503a, #1b3b2b);
 }
 .vt__door::before { content: ""; position: absolute; inset: 9px 9px 46% 9px; border-radius: 6px; background: linear-gradient(160deg, #6f9d84, #3c6b54); }

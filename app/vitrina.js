@@ -30,6 +30,8 @@
   const MAX = 4;          // пакетов на полке; остальные — «+N»
   const SLOGAN_MAX = 25;  // надпись на стекле
 
+  // длинное название — буквы на вывеске помельче, чтобы влезло целиком
+  const signSize = (name) => { const n = String(name || '').length; return n > 20 ? ' vt__sign--s' : n > 13 ? ' vt__sign--m' : ''; };
   const typeColor = (v) => (TYPE_STYLE[v.type] || OTHER).color;
   const colorKey = (v) => (COLORS[v.vtColor] ? v.vtColor : typeColor(v));
 
@@ -104,7 +106,7 @@
           <div class="vt__layer" style="--d:5">
             <div class="vt__shop">
               <span class="vt__side"></span>
-              <div class="vt__sign"><span class="vt__logo">${logoPic ? `<img src="${esc(logoPic)}" alt="">` : esc(v.emoji || '🛍️')}</span><b>${esc(v.name)}</b></div>
+              <div class="vt__sign${signSize(v.name)}"><span class="vt__logo">${logoPic ? `<img src="${esc(logoPic)}" alt="">` : esc(v.emoji || '🛍️')}</span><b>${esc(v.name)}</b></div>
               <div class="vt__awning"></div>
               <div class="vt__window${slogan ? ' has-slogan' : ''}">
                 ${photo ? `<img class="vt__photo" src="${esc(photo)}" alt="">`
