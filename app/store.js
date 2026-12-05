@@ -49,11 +49,11 @@
 
   // Условные заведения для демо
   const SEED_VENUES = [
-    { id: 'v1', name: 'Пекарня в 14 мкр', type: 'Пекарня', district: '14 мкр', address: '14 мкр, дом 12', rating: 4.8, lat: 43.6515, lng: 51.1468 },
+    { id: 'v1', name: 'Пекарня в 14 мкр', type: 'Пекарня', district: '14 мкр', address: '14 мкр, дом 12', rating: 4.8, lat: 43.6515, lng: 51.1468, about: 'Круассаны и хлеб на закваске — печём каждое утро с 7:00' },
     { id: 'v2', name: 'Кулинария в 5 мкр', type: 'Кулинария', district: '5 мкр', address: '5 мкр, дом 3', rating: 4.7, lat: 43.6405, lng: 51.1612 },
-    { id: 'v3', name: 'Кондитерская в 7 мкр', type: 'Кондитерская', district: '7 мкр', address: '7 мкр, дом 21', rating: 4.9, lat: 43.6448, lng: 51.1652 },
+    { id: 'v3', name: 'Кондитерская в 7 мкр', type: 'Кондитерская', district: '7 мкр', address: '7 мкр, дом 21', rating: 4.9, lat: 43.6448, lng: 51.1652, about: 'Торты и эклеры ручной работы' },
     { id: 'v4', name: 'Пекарня в 3 мкр', type: 'Пекарня', district: '3 мкр', address: '3 мкр, дом 8', rating: 4.5, lat: 43.638, lng: 51.1795 },
-    { id: 'v5', name: 'Кофейня у набережной', type: 'Кофейня', district: '1 мкр', address: '1 мкр, набережная', rating: 4.6, lat: 43.6318, lng: 51.181 },
+    { id: 'v5', name: 'Кофейня у набережной', type: 'Кофейня', district: '1 мкр', address: '1 мкр, набережная', rating: 4.6, lat: 43.6318, lng: 51.181, about: 'Кофе на зерне и десерты с видом на море' },
     { id: 'v6', name: 'Кафе в 12 мкр', type: 'Кафе / столовая', district: '12 мкр', address: '12 мкр, дом 40', rating: 4.4, lat: 43.6608, lng: 51.1508 },
   ];
 
@@ -188,7 +188,7 @@
       const before = { ...v };
       if ('photo' in patch) v.photo = patch.photo || null;
       if ('lat' in patch) { v.lat = patch.lat; v.lng = patch.lng; }
-      ['name', 'type', 'district', 'address', 'phone', 'emoji'].forEach((k) => { if (k in patch) v[k] = patch[k]; }); // данные заведения
+      ['name', 'type', 'district', 'address', 'phone', 'emoji', 'about'].forEach((k) => { if (k in patch) v[k] = patch[k]; }); // данные заведения
       try { commit(); } catch (e) { Object.assign(v, before); throw new Error('too_big'); }
     },
 

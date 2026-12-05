@@ -205,6 +205,8 @@
     $('#vb-meta').textContent = `${typeLabel(v.type)} · ${v.address}`;
     const pt = Maps.pointOf(v);
     $('#map-tip').hidden = !!(pt && !pt.approx);
+    // «О себе» — подсказка, когда фото и точка уже есть (чтобы не вываливать все советы сразу)
+    $('#about-tip').hidden = Boolean(v.about) || !$('#photo-tip').hidden || !$('#map-tip').hidden;
 
     const offers = Store.offersOf(venueId);
     const bookings = Store.bookingsOf(venueId);
@@ -542,7 +544,7 @@ ${CONFIG.maxNoShows || 2} рет келмей қалғаннан кейін ${b.
   const venueDialog = $('#venue-dialog');
   $('#vf-type').innerHTML = TYPES.map((t) => `<option value="${t}">${typeLabel(t)}</option>`).join('');
 
-  $('#edit-venue').addEventListener('click', () => {
+  function openVenueEdit(focus) {
     const v = Store.venue(venueId);
     if (!v) return;
     $('#vf-name').value = v.name || '';
@@ -550,9 +552,13 @@ ${CONFIG.maxNoShows || 2} рет келмей қалғаннан кейін ${b.
     $('#vf-district').value = v.district || '';
     $('#vf-address').value = v.address || '';
     $('#vf-phone').value = v.phone || '';
+    $('#vf-about').value = v.about || '';
     $('#vf-error').textContent = '';
     venueDialog.showModal();
-  });
+    if (focus) $(focus).focus();
+  }
+  $('#edit-venue').addEventListener('click', () => openVenueEdit());
+  $('#about-tip-btn').addEventListener('click', () => openVenueEdit('#vf-about'));
   venueDialog.addEventListener('click', (e) => {
     if (e.target === venueDialog || e.target.closest('[data-close-venue]')) venueDialog.close();
   });
@@ -571,6 +577,9 @@ ${CONFIG.maxNoShows || 2} рет келмей қалғаннан кейін ${b.
     };
     if (!data.name || !data.district || !data.address) { error.textContent = L('Заполните название, микрорайон и адрес', 'Атауын, шағын ауданын және мекенжайын толтырыңыз'); return; }
     if (!data.phone) { error.textContent = L('Укажите телефон для связи: 11 цифр, например +7 701 123 45 67', 'Байланыс телефонын көрсетіңіз: 11 цифр, мысалы +7 701 123 45 67'); return; }
+    // «О себе» отправляем, только если изменили (так сохранение работает и до запуска venue_about.sql)
+    const about = $('#vf-about').value.trim().replace(/\s+/g, ' ').slice(0, 120);
+    if (about !== (v.about || '')) data.about = about || null;
     // Сменили тип — меняем и значок (если стоял значок прежнего типа)
     const oldDef = TYPE_DEFAULTS[v.type] || TYPE_DEFAULTS['Другое'];
     if (data.type !== v.type && (!v.emoji || v.emoji === oldDef.emoji)) data.emoji = (TYPE_DEFAULTS[data.type] || TYPE_DEFAULTS['Другое']).emoji;

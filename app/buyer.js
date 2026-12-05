@@ -496,15 +496,27 @@
     $('#partners').innerHTML = venueListHTML(venues);
     $('#tg-all').innerHTML = tgHTML(null, { wide: true });
 
-    // «Наши заведения»: круглые логотипы, сначала те, у кого есть пакеты
-    const strip = brandsOf(Store.venues()).map((g) => [g, brandStats(g)]).sort((a, b) => b[1].left - a[1].left);
+    // «Наши партнёры»: карточки с фото и парой слов о заведении. Сначала те, у кого сегодня есть пакеты, потом с фото
+    const strip = brandsOf(Store.venues()).map((g) => {
+      const withPhoto = g.find((v) => Store.photoUrl(v.photo));
+      return { g, s: brandStats(g), photo: withPhoto && Store.photoUrl(withPhoto.photo), about: (g.find((v) => v.about) || {}).about || '' };
+    }).sort((a, b) => (b.s.left > 0) - (a.s.left > 0) || !!b.photo - !!a.photo || !!b.about - !!a.about).slice(0, 8);
     $('#pstrip-wrap').hidden = !strip.length || state.category !== 'all';
-    $('#pstrip').innerHTML = strip.map(([g, s]) => `
-      <button type="button" class="pcircle${s.left ? ' has-offers' : ''}" data-venue="${esc(g[0].name)}">
-        <span class="pcircle__logo">${brandLogo(g)}</span>
-        <b>${esc(g[0].name)}</b>
-        <small>${g.length > 1 ? pointsLabel(g.length) : s.slot ? `${L('сегодня', 'бүгін')} ${s.slot}` : L('сегодня без пакетов', 'бүгін пакет жоқ')}</small>
-      </button>`).join('');
+    $('#pstrip').innerHTML = strip.map(({ g, s, photo, about }) => {
+      const v = g[0];
+      const cat = (Store.TYPE_DEFAULTS[v.type] || Store.TYPE_DEFAULTS['Другое']).category;
+      const meta = g.length > 1 ? `${typeLabel(v.type)} · ${pointsLabel(g.length)}` : [typeLabel(v.type), v.district].filter(Boolean).join(' · ');
+      return `
+      <button type="button" class="pcard${s.left ? ' has-offers' : ''}" data-venue="${esc(v.name)}">
+        <span class="pcard__img ocard__img--${cat}">${photo ? `<img src="${esc(photo)}" alt="" loading="lazy">` : esc(v.emoji)}
+          ${s.left ? `<span class="pcard__status"><i></i>${L('Сегодня', 'Бүгін')} ${esc(s.slot)}</span>` : ''}</span>
+        <span class="pcard__body">
+          <b>${esc(v.name)}</b>
+          <span class="pcard__meta">${esc(meta)}</span>
+          ${about ? `<span class="pcard__about">${esc(about)}</span>` : ''}
+        </span>
+      </button>`;
+    }).join('');
     const nv = Store.venues().length;
     $('#fact-venues').textContent = nv;
     $('#fact-venues-l').textContent = L(`${plural(nv, ['заведение-партнёр', 'заведения-партнёра', 'заведений-партнёров'])} в Актау`, 'Ақтаудағы серіктес мекеме');

@@ -216,3 +216,32 @@ body.buyer { background: #fff; }
   .buyer .cat { width: 96px; }
   .buyer .vlist { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* ---------- «Наши партнёры»: карточки с фото заведения ---------- */
+.pstrip__sub { margin: -6px 0 12px; color: var(--muted); font-size: 14px; line-height: 1.4; }
+.pstrip--cards { gap: 12px; scroll-snap-type: x mandatory; scroll-padding: 0 16px; }
+.pcard {
+  flex-shrink: 0; width: 236px; display: flex; flex-direction: column; overflow: hidden; scroll-snap-align: start;
+  padding: 0; border: 1px solid var(--line); border-radius: 20px; background: #fff; color: var(--ink);
+  font: inherit; text-align: left; cursor: pointer; transition: transform .15s ease, box-shadow .15s ease;
+}
+.pcard:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(20, 40, 30, .08); }
+.pcard__img { position: relative; display: grid; place-items: center; height: 140px; font-size: 54px; overflow: hidden; }
+.pcard__img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.pcard__status {
+  position: absolute; left: 10px; bottom: 10px; display: inline-flex; align-items: center; gap: 6px;
+  padding: 5px 10px; border-radius: 999px; background: rgba(255, 255, 255, .94); font-size: 12px; font-weight: 700;
+}
+.pcard__status i { width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
+.pcard__body { display: grid; gap: 3px; padding: 12px 14px 14px; }
+.pcard__body b { font-size: 15.5px; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pcard__meta { font-size: 12.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pcard__about {
+  margin-top: 4px; font-size: 13.5px; line-height: 1.4; color: var(--ink);
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere;
+}
+@media (min-width: 960px) {
+  .buyer .pstrip--cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; overflow: visible; }
+  .buyer .pcard { width: auto; }
+  .buyer .pcard__img { height: 160px; }
+}

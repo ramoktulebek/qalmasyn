@@ -8,10 +8,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
-  <link rel="icon" type="image/svg+xml" href="../img/logo.svg?v=2612062300">
-  <link rel="stylesheet" href="../styles.css?v=2612062300">
-  <link rel="stylesheet" href="app.css?v=2612062300">
-  <script src="lang.js?v=2612062300"></script>
+  <link rel="icon" type="image/svg+xml" href="../img/logo.svg?v=2612070100">
+  <link rel="stylesheet" href="../styles.css?v=2612070100">
+  <link rel="stylesheet" href="app.css?v=2612070100">
+  <script src="lang.js?v=2612070100"></script>
   <style>
     /* Переключатель языка над входом и кабинетом */
     .langbar { width: min(920px, 100%); margin-inline: auto; padding: 10px 16px 0; display: flex; justify-content: flex-end; }
@@ -34,7 +34,7 @@
 
 <!-- Вход -->
 <div class="login" id="login" hidden>
-  <a href="index.html" class="logo"><img class="logo__mark" src="../img/logo.svg?v=2612062300" alt="" width="34" height="34"><span>Bereke <span class="logo__accent">Box</span></span></a>
+  <a href="index.html" class="logo"><img class="logo__mark" src="../img/logo.svg?v=2612070100" alt="" width="34" height="34"><span>Bereke <span class="logo__accent">Box</span></span></a>
   <div>
     <h1 data-kk="Мекеме панелі">Панель заведения</h1>
     <p class="hint" data-kk="Кешке пакеттерді ұсынып, оларды код бойынша беріңіз.">Выставляйте пакеты на вечер и выдавайте их по коду.</p>
@@ -151,6 +151,12 @@
     <button class="btn btn--small map-tip__btn" type="button" data-pick-point data-kk="Картада белгілеу">Отметить на карте</button>
   </div>
 
+  <div class="result result--tip" id="about-tip" hidden>
+    <b data-kk="✍️ Өзіңіз туралы бірер сөз жазыңыз">✍️ Расскажите о себе в двух словах</b>
+    <span class="hint" data-kk="Сатып алушылар оны басты беттегі «Біздің серіктестер» бөлімінде көреді. Мысалы: «Күн сайын таңғы 8:00-ден жаңа піскен тоқаштар».">Покупатели увидят это на главной, в блоке «Наши партнёры». Например: «Свежая выпечка каждое утро с 8:00».</span>
+    <button class="btn btn--small map-tip__btn" type="button" id="about-tip-btn" data-kk="Жазу">Написать</button>
+  </div>
+
   <div class="stats" id="stats"></div>
 
   <div class="box">
@@ -227,6 +233,11 @@
         <label for="vf-phone" data-kk="Байланыс телефоны / WhatsApp">Телефон / WhatsApp для связи</label>
         <input id="vf-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+7 701 123 45 67">
       </div>
+      <div class="field">
+        <label for="vf-about" data-kk="Мекеме туралы бірер сөз">Пара слов о заведении</label>
+        <textarea id="vf-about" rows="2" maxlength="120" placeholder="Например: свежая выпечка каждое утро с 8:00" data-kk-placeholder="Мысалы: күн сайын таңғы 8:00-ден жаңа піскен тоқаштар"></textarea>
+        <span class="hint" data-kk="Сатып алушылар оны басты беттегі «Біздің серіктестер» бөлімінде көреді. 120 таңбаға дейін.">Покупатели увидят это на главной, в блоке «Наши партнёры». До 120 символов.</span>
+      </div>
       <p class="error-text" id="vf-error"></p>
       <button class="btn btn--block" type="submit" data-kk="Сақтау">Сохранить</button>
     </form>
@@ -297,16 +308,16 @@
 </dialog>
 
 <script>applyLang()</script>
-<script src="config.js?v=2612062300"></script>
-<script src="store.js?v=2612062300"></script>
+<script src="config.js?v=2612070100"></script>
+<script src="store.js?v=2612070100"></script>
 <script>
   // Библиотека сервера нужна только в рабочем режиме (когда в config.js есть ключи)
   if ((window.QALMASYN_CONFIG || {}).supabaseUrl) {
     document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha256-Qdi7c0qBLEG4dqVb60EP6Be185EO/6LAyuUZnv3R5HQ=" crossorigin="anonymous"><\/script>'); // версия закреплена, браузер проверяет контрольную сумму
   }
 </script>
-<script src="store-remote.js?v=2612062300"></script>
-<script src="map.js?v=2612062300"></script>
-<script src="partner.js?v=2612062300"></script>
+<script src="store-remote.js?v=2612070100"></script>
+<script src="map.js?v=2612070100"></script>
+<script src="partner.js?v=2612070100"></script>
 </body>
 </html>

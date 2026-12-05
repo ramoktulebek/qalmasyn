@@ -32,7 +32,7 @@
   const mapVenue = (r) => ({
     id: r.id, name: r.name, type: r.type, district: r.district, address: r.address,
     emoji: r.emoji, rating: r.rating == null ? null : Number(r.rating), active: r.is_active ?? true,
-    photo: r.photo || null, phone: r.phone || null,
+    photo: r.photo || null, phone: r.phone || null, about: r.about || '',
     lat: r.lat == null ? null : Number(r.lat), lng: r.lng == null ? null : Number(r.lng),
   });
   const mapOffer = (r) => ({
@@ -103,7 +103,11 @@
     if (!user) { cache.session = null; cache.venues = []; cache.offers = []; cache.bookings = []; return; }
 
     const cols = 'id,name,type,district,address,emoji,rating,is_active,photo,phone';
-    let res = await sb.from('venues').select(cols + ',lat,lng').eq('owner_id', user.id).limit(1);
+    let res = await sb.from('venues').select(cols + ',lat,lng,about').eq('owner_id', user.id).limit(1);
+    // база ещё без колонки «о себе» (venue_about.sql не запущен)
+    if (res.error && /about/.test(res.error.message || '')) {
+      res = await sb.from('venues').select(cols + ',lat,lng').eq('owner_id', user.id).limit(1);
+    }
     // база ещё без колонок карты (schema.sql не перезапущен) — работаем без точки
     if (res.error && /lat|lng/.test(res.error.message || '')) {
       res = await sb.from('venues').select(cols).eq('owner_id', user.id).limit(1);
@@ -209,7 +213,7 @@
       const row = {};
       if ('photo' in patch) row.photo = patch.photo || null;
       if ('lat' in patch) { row.lat = patch.lat; row.lng = patch.lng; }
-      ['name', 'type', 'district', 'address', 'phone', 'emoji'].forEach((k) => { if (k in patch) row[k] = patch[k]; }); // данные заведения
+      ['name', 'type', 'district', 'address', 'phone', 'emoji', 'about'].forEach((k) => { if (k in patch) row[k] = patch[k]; }); // данные заведения
       check(await sb.from('venues').update(row).eq('id', id));
       // старое фото больше не нужно (если его не использует пакет)
       if ('photo' in patch && old && old !== patch.photo && !cache.offers.some((o) => o.photo === old)) {
