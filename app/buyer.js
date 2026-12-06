@@ -354,7 +354,7 @@
 
   $('#cats').innerHTML = CAT_LIST.map(([key, label, ic]) => `
     <button class="cat${key === 'all' ? ' is-active' : ''}" data-cat="${key}">
-      <span class="cat__icon cat__icon--${key}"><img src="img/cats/cat-${key}.webp?v=1" alt="" width="64" height="64"></span>
+      <span class="cat__icon cat__icon--${key}"><img src="img/cats/${key}.svg?v=3" alt="" width="64" height="64"></span>
       <span class="cat__text"><span class="cat__label">${label}</span><span class="cat__count" data-count="${key}"></span></span>
     </button>`).join('');
 
@@ -698,7 +698,7 @@
     $('#vcats').innerHTML = `<div class="vcats">${CAT_LIST.map(([key, label, ic]) => {
       const n = Store.venues().filter((v) => inCat(v, key)).length;
       return `<button type="button" class="vcat vcat--${key}${key === state.category ? ' is-active' : ''}${n ? '' : ' is-empty'}" data-cat="${key}">
-        <span class="vcat__img"><img src="img/cats/cat-${key}.webp?v=1" alt="" width="48" height="48"></span>
+        <span class="vcat__img"><img src="img/cats/${ic}.svg?v=3" alt="" width="48" height="48"></span>
         <span class="vcat__label">${label}</span><span class="vcat__n">${n}</span></button>`;
     }).join('')}</div>`
       + [['near', 'locate', L('Рядом', 'Жақын маңда')], ['fav', 'heart', `${L('Избранные', 'Таңдаулылар')}<small>${favs.size}</small>`]].map(([key, ic, label]) =>

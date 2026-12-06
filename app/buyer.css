@@ -545,18 +545,3 @@ button.today__tg { padding: 0; border: 0; background: none; font: inherit; font-
   .vhead__n b { font-size: 17px; }
   .vhead__sub { max-width: none; font-size: 16px; }
 }
-
-/* Категории — настоящие фото еды в круглом окошке (Unsplash) */
-.buyer .cat .cat__icon { padding: 0; }
-.buyer .cat__icon img {
-  width: 100%; height: 100%; object-fit: cover; border-radius: 50%;
-  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .04);
-}
-.buyer .cat .cat__icon { box-shadow: 0 0 0 2.5px #fff, 0 4px 12px rgba(40, 30, 20, .16); }
-.buyer .cat.is-active .cat__icon { box-shadow: 0 0 0 2.5px #fff, 0 0 0 4.5px var(--green), 0 4px 12px rgba(40, 30, 20, .16); }
-.buyer .cat:hover .cat__icon img { transform: scale(1.06); }
-.vcat__img { width: 48px; height: 48px; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 2.5px #fff, 0 4px 10px rgba(40, 30, 20, .18); }
-.vcat__img img { object-fit: cover; border-radius: 50%; }
-.vcat:hover .vcat__img img { transform: scale(1.08); }
-@media (min-width: 960px) { .vcat__img { width: 60px; height: 60px; } }
-@media (max-width: 359px) { .vcat__img { width: 40px; height: 40px; } }
