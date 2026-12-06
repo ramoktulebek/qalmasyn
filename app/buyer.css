@@ -475,17 +475,55 @@ button.today__tg { padding: 0; border: 0; background: none; font: inherit; font-
   .buyer .pills { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
-/* Фильтры во вкладке «Заведения»: каждый ряд тянется на всю ширину, «Рядом» и «Избранные» — отдельным рядом пополам */
+/* Фильтры во вкладке «Заведения»: категории — ровный ряд плиток с 3D-картинками, под ними «Рядом» и «Избранные» */
 .buyer .vchips { gap: 8px; }
-.buyer .vchips .chip { flex: 1 1 auto; justify-content: center; }
-.buyer .vchips .chip.chip--line { flex: 1 1 0; }
-.buyer .vchips__sep { flex: 0 0 100%; width: auto; height: 0; margin: 0 0 -8px; background: none; }
+.buyer .vchips .chip.chip--line { flex: 1 1 0; justify-content: center; min-width: 0; }
+.buyer .vchips .vcats { grid-column: 1 / -1; flex: 0 0 100%; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.vcat {
+  position: relative; display: grid; justify-items: center; align-content: start; gap: 6px; min-width: 0;
+  padding: 10px 3px 10px; border: 0; border-radius: 18px; background: var(--vc, var(--soft)); color: var(--ink);
+  font: inherit; cursor: pointer; box-shadow: inset 0 0 0 1px rgba(27, 59, 43, .06);
+  transition: box-shadow .15s ease, transform .15s ease;
+}
+.vcat:active { transform: scale(.97); }
+.vcat--all { --vc: #FFF1E6; }
+.vcat--bakery { --vc: #FFF4DF; }
+.vcat--coffee { --vc: #F3ECE4; }
+.vcat--meals { --vc: #E7F3EA; }
+.vcat--sweets { --vc: #FDECF1; }
+.vcat__img { display: grid; place-items: center; width: 46px; height: 46px; }
+.vcat__img img { width: 100%; height: 100%; object-fit: contain; transition: transform .2s ease; }
+.vcat:hover .vcat__img img { transform: scale(1.08) rotate(-4deg); }
+.vcat__label { max-width: 100%; font-size: 11.5px; font-weight: 700; line-height: 1.15; text-align: center; }
+.vcat__n {
+  position: absolute; top: 6px; right: 6px; display: grid; place-items: center; box-sizing: border-box;
+  min-width: 19px; height: 19px; padding: 0 5px; border-radius: 10px; background: #fff;
+  color: var(--muted); font-size: 11px; font-weight: 800; line-height: 1;
+}
+.vcat.is-active { box-shadow: inset 0 0 0 2px var(--green); }
+.vcat.is-active .vcat__label { color: var(--green); }
+.vcat.is-active .vcat__n { background: var(--green); color: #fff; }
+.vcat.is-empty:not(.is-active) .vcat__img { opacity: .55; filter: grayscale(.5); }
+.vcat.is-empty:not(.is-active) .vcat__label { color: var(--muted); }
 @media (max-width: 959px) {
   .buyer .vchips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .buyer .vchips .chip { min-width: 0; }
-  .buyer .vchips .chip[data-cat="all"] { grid-column: 1 / -1; }
-  .buyer .vchips__sep { display: none; }
+}
+@media (max-width: 419px) {
+  .buyer .vchips .vcats { gap: 6px; }
+  .vcat { padding-left: 1px; padding-right: 1px; }
+  .vcat__label { font-size: 11px; letter-spacing: -.015em; }
+}
+@media (max-width: 359px) {
+  .buyer .vchips .vcats { gap: 5px; }
+  .vcat__img { width: 38px; height: 38px; }
+  .vcat__label { font-size: 10.5px; }
 }
 @media (min-width: 960px) {
+  .buyer .vchips .vcats { gap: 12px; margin-bottom: 4px; }
+  .vcat { gap: 8px; padding: 14px 8px 13px; border-radius: 22px; }
+  .vcat__img { width: 60px; height: 60px; }
+  .vcat__label { font-size: 14px; }
+  .vcat__n { top: 9px; right: 9px; min-width: 22px; height: 22px; font-size: 12px; border-radius: 11px; }
   .buyer .vchips .chip.chip--line { flex: 0 0 auto; padding-left: 20px; padding-right: 20px; }
 }
+@media (prefers-reduced-motion: reduce) { .vcat, .vcat__img img { transition: none; } }

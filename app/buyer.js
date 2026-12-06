@@ -674,10 +674,13 @@
 
   function renderPartners() {
     // Чипы категорий во вкладке «Заведения» — с числом заведений
-    $('#vcats').innerHTML = CAT_LIST.map(([key, label]) => {
+    // Категории — плитки с 3D-картинкой, как на главной; под ними «Рядом» и «Избранные»
+    $('#vcats').innerHTML = `<div class="vcats">${CAT_LIST.map(([key, label, ic]) => {
       const n = Store.venues().filter((v) => inCat(v, key)).length;
-      return `<button type="button" class="chip${key === state.category ? ' is-active' : ''}" data-cat="${key}">${label}<small>${n}</small></button>`;
-    }).join('') + `<span class="vchips__sep" aria-hidden="true"></span>`
+      return `<button type="button" class="vcat vcat--${key}${key === state.category ? ' is-active' : ''}${n ? '' : ' is-empty'}" data-cat="${key}">
+        <span class="vcat__img"><img src="img/cats/${ic}.svg?v=3" alt="" width="48" height="48"></span>
+        <span class="vcat__label">${label}</span><span class="vcat__n">${n}</span></button>`;
+    }).join('')}</div>`
       + [['near', 'locate', L('Рядом', 'Жақын маңда')], ['fav', 'heart', `${L('Избранные', 'Таңдаулылар')}<small>${favs.size}</small>`]].map(([key, ic, label]) =>
         `<button type="button" class="chip chip--line${state.pills.has(key) ? ' is-active' : ''}" data-pill="${key}" aria-pressed="${state.pills.has(key)}">${icon(ic)}${label}</button>`).join('');
 
