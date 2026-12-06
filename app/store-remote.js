@@ -9,14 +9,36 @@
   const forceDemo = sessionStorage.getItem('qalmasyn_force_demo') === '1';
 
   if (!cfg.supabaseUrl || !cfg.supabaseAnonKey || forceDemo) return; // остаётся демо (store.js)
-  if (!window.supabase) {
+  // Полная библиотека Supabase (218 КБ) нужна только панели заведения: вход, фото, таблицы.
+  // Витрине покупателя хватает вызовов rpc — их шлём сами (lite ниже), и страница открывается на секунду быстрее.
+  const wantsFull = Boolean(document.querySelector('script[src*="supabase-js"]'));
+  if (wantsFull && !window.supabase) {
     console.error('Не загрузилась библиотека Supabase — проверьте интернет');
     return;
   }
 
   const demo = window.Store;                 // берём оттуда справочники и CONFIG
   const CONFIG = demo.CONFIG;                // тот же объект: UI.discount видит обновлённый сбор
-  const sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey);
+  const API = cfg.supabaseUrl.replace(/\/+$/, '');
+  const lite = {
+    // То же, что supabase.rpc(): POST /rest/v1/rpc/имя, ответ { data, error }
+    async rpc(fn, args = {}) {
+      try {
+        const r = await fetch(`${API}/rest/v1/rpc/${fn}`, {
+          method: 'POST',
+          headers: { apikey: cfg.supabaseAnonKey, Authorization: `Bearer ${cfg.supabaseAnonKey}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify(args),
+        });
+        const text = await r.text();
+        let body = null;
+        try { body = text ? JSON.parse(text) : null; } catch (e) { body = { message: text }; }
+        return r.ok ? { data: body, error: null } : { data: null, error: body || { message: `HTTP ${r.status}` } };
+      } catch (e) {
+        return { data: null, error: { message: 'Failed to fetch' } };
+      }
+    },
+  };
+  const sb = window.supabase ? window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey) : lite;
   const TOKENS_KEY = 'qalmasyn_booking_tokens';
   const POLL_MS = 15000;
 
@@ -144,10 +166,44 @@
     });
   }
 
+  // Последние данные витрины храним на телефоне: при следующем открытии пакеты видны сразу,
+  // а свежие с сервера подменяют их через долю секунды. Снимок берём только за сегодня и не старше 3 часов.
+  const SNAP_KEY = 'bb_snapshot_v1';
+  const SNAP_MAX = 3 * 3600 * 1000;
+  function saveSnap() {
+    try {
+      localStorage.setItem(SNAP_KEY, JSON.stringify({
+        at: Date.now(), day: today(), venues: cache.venues, offers: cache.offers, my: cache.my,
+        cfg: { buyerFee: CONFIG.buyerFee, minDiscount: CONFIG.minDiscount, telegramBot: CONFIG.telegramBot, pushKey: CONFIG.pushKey },
+      }));
+    } catch (e) { /* память переполнена — просто без снимка */ }
+  }
+  function loadSnap() {
+    try {
+      const s = JSON.parse(localStorage.getItem(SNAP_KEY));
+      if (!s || s.day !== today() || Date.now() - s.at > SNAP_MAX) return false;
+      cache.venues = s.venues || [];
+      cache.offers = s.offers || [];
+      cache.my = s.my || [];
+      Object.assign(CONFIG, s.cfg || {});
+      return true;
+    } catch (e) { return false; }
+  }
+
+  // Экран перерисовываем, только если данные правда изменились: опрос раз в 15 секунд не дёргает страницу зря
+  let lastSig = '';
+  const sig = () => JSON.stringify([cache.venues, cache.offers, cache.my, cache.bookings, cache.session]);
+  function emitIfChanged() {
+    const now = sig();
+    if (now === lastSig) return;
+    lastSig = now;
+    if (kind === 'buyer') saveSnap();
+    emit();
+  }
   async function refresh() {
     if (kind === 'buyer') await loadBuyer();
     if (kind === 'partner') await loadPartner();
-    emit();
+    emitIfChanged();
   }
 
   function startPolling() {
@@ -170,8 +226,12 @@
     // Экран вызывает один раз: Store.start('buyer') или Store.start('partner')
     async start(pageKind) {
       kind = pageKind;
-      await loadSettings();
-      await refresh();
+      if (kind === 'buyer' && loadSnap()) { lastSig = sig(); emit(); }   // сразу показываем прошлые данные
+      // Настройки и пакеты покупателя грузим одновременно, а не по очереди
+      const settings = loadSettings();
+      await Promise.all([settings, kind === 'buyer' ? loadBuyer() : settings.then(loadPartner)]);
+      lastSig = '';   // после старта экран обновляем всегда (свежие настройки, сбор)
+      emitIfChanged();
       startPolling();
     },
     refresh,

@@ -26,6 +26,8 @@ self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
     await Promise.all(keys.filter((k) => k.startsWith('bb-') && k !== CACHE).map((k) => caches.delete(k)));
+    // Страница запрашивается из сети сразу, параллельно с запуском service worker — открывается быстрее
+    if (self.registration.navigationPreload) await self.registration.navigationPreload.enable().catch(() => {});
     await self.clients.claim();
   })());
 });
@@ -42,7 +44,7 @@ self.addEventListener('fetch', (event) => {
   if (req.mode === 'navigate') {
     event.respondWith((async () => {
       try {
-        const res = await fetch(req);
+        const res = (await event.preloadResponse) || await fetch(req);
         if (res.ok) {
           const copy = res.clone();
           caches.open(CACHE).then((c) => c.put(url.pathname, copy)).catch(() => {});

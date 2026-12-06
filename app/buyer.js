@@ -1005,7 +1005,7 @@
       <button class="sheet__close" type="button" data-close aria-label="${L('Закрыть', 'Жабу')}">×</button>
       ${fromVenue ? `<button type="button" class="vt-back" data-vt="${esc(fromVenue)}">‹ ${L('Витрина', 'Витрина')} · ${esc(v.name)}</button>` : ''}
       <div class="sheet__hero ocard__img--${o.category}">${photoOf(o, v)
-        ? `<img src="${esc(photoOf(o, v))}" alt="">` : bagArt(o)}</div>
+        ? `<img src="${esc(photoOf(o, v))}" alt="" loading="lazy" decoding="async">` : bagArt(o)}</div>
       <div class="osheet__head">
         <h2>${o.title ? esc(o.title) : `${L('Сюрприз-пакет', 'Тосынсый-пакет')} · ${cat.label}`}</h2>
         <p class="osheet__venue"><span class="ocard__logo">${logo(v)}</span><button type="button" class="osheet__vlink" data-vt="${esc(v.id)}">${esc(v.name)}</button> · ${esc(typeLabel(v.type))} · ${esc(v.district)}${v.rating ? ` · ★ ${v.rating}` : ''}</p>
