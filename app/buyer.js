@@ -416,6 +416,122 @@
     if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); if (state.search) showResults(); }
   });
 
+  // ===== Поиск в шапке: на телефоне при нажатии поле растёт влево, логотип сжимается в кружок,
+  // под полем — подсказки (недавние, категории, заведения). Закончил искать — всё возвращается. =====
+  const sInput = $('#search');
+  const sBox = sInput.closest('.search');
+  const topbar = $('.topbar');
+  const MOBILE = window.matchMedia('(max-width: 959px)');
+  $('.topbar .logo').insertAdjacentHTML('beforeend', '<img class="logo__mini" src="../img/logo.svg" alt="" width="34" height="34">');
+  sBox.insertAdjacentHTML('beforeend', `<button type="button" class="search__x" aria-label="${L('Очистить', 'Тазалау')}">×</button>`);
+  topbar.insertAdjacentHTML('beforeend', '<div class="ssug" id="ssug" hidden></div>');
+  const sug = $('#ssug');
+  // Короткая подсказка в узком поле, полная — когда поле раскрыто (lang.js её не трогает)
+  sInput.removeAttribute('data-kk-placeholder');
+  const PH_FULL = L('Кофе, выпечка, кафе…', 'Кофе, тоқаш, кафе…');
+  const PH_SHORT = L('Найти', 'Іздеу');
+  const setPH = () => { sInput.placeholder = MOBILE.matches && !topbar.classList.contains('is-searching') ? PH_SHORT : PH_FULL; };
+  setPH();
+  MOBILE.addEventListener('change', setPH);
+
+  const RECENT_KEY = 'bb_recent_search';
+  const recent = () => { try { return JSON.parse(localStorage.getItem(RECENT_KEY)) || []; } catch (e) { return []; } };
+  const remember = (q) => {
+    q = String(q || '').trim();
+    if (q.length < 2) return;
+    try { localStorage.setItem(RECENT_KEY, JSON.stringify([q, ...recent().filter((x) => norm(x) !== norm(q))].slice(0, 4))); } catch (e) { /* ничего */ }
+  };
+  // Совпавшую часть названия выделяем цветом (если набрано теми же буквами)
+  const mark = (text, raw) => {
+    const q = raw.trim().toLowerCase();
+    const i = q ? text.toLowerCase().indexOf(q) : -1;
+    return i < 0 ? esc(text) : `${esc(text.slice(0, i))}<mark>${esc(text.slice(i, i + q.length))}</mark>${esc(text.slice(i + q.length))}`;
+  };
+  const catOfVenue = (v) => Object.values(VCATS).find((c) => c.types.includes(v.type))?.icon || 'all';
+  const venuePic = (v) => (Store.photoUrl(v.photo)
+    ? `<img src="${esc(Store.photoUrl(v.photo))}" alt="" loading="lazy">`
+    : `<img class="is-cat" src="img/cats/${catOfVenue(v)}.svg?v=4" alt="">`);
+
+  function renderSug() {
+    const raw = sInput.value;
+    const q = norm(raw);
+    let html = '';
+    if (!q) {
+      const rec = recent();
+      if (rec.length) {
+        html += `<div class="ssug__h">${L('Недавние', 'Соңғы іздеулер')}</div>
+          <div class="ssug__chips">${rec.map((r) => `<button type="button" class="ssug__chip" data-q="${esc(r)}">${icon('clock')}${esc(r)}</button>`).join('')}</div>`;
+      }
+      html += `<div class="ssug__h">${L('Что ищем?', 'Не іздейміз?')}</div>
+        <div class="ssug__cats">${Object.entries(VCATS).map(([k, c]) => `<button type="button" class="ssug__cat" data-scat="${k}"><img src="img/cats/${c.icon}.svg?v=4" alt="" width="40" height="40"><span>${c.label}</span></button>`).join('')}</div>`;
+    } else {
+      const cats = Object.entries(VCATS).filter(([, c]) => norm(c.label).includes(q) || norm(c.of).includes(q) || c.types.some((t) => norm(t).includes(q)));
+      const items = Store.venues().filter(venueFound).map((v) => [v, venueStats(v).left]).sort((a, b) => b[1] - a[1]).slice(0, 5);
+      html += cats.map(([k, c]) => `<button type="button" class="ssug__row" data-scat="${k}">
+          <span class="ssug__ic"><img class="is-cat" src="img/cats/${c.icon}.svg?v=4" alt=""></span>
+          <span class="ssug__t"><b>${c.label}</b><small>${L(`Все ${c.of}`, `Барлық ${c.of}`)}</small></span></button>`).join('');
+      html += items.map(([v, left]) => `<button type="button" class="ssug__row" data-vid="${esc(v.id)}">
+          <span class="ssug__ic">${venuePic(v)}</span>
+          <span class="ssug__t"><b>${mark(v.name, raw)}</b><small>${esc([typeLabel(v.type), v.address].filter(Boolean).join(' · '))}</small></span>
+          <span class="ssug__n${left ? '' : ' is-0'}">${left ? `${left} ${L(plural(left, ['пакет', 'пакета', 'пакетов']), 'пакет')}` : L('нет пакетов', 'пакет жоқ')}</span></button>`).join('');
+      html += cats.length || items.length
+        ? `<button type="button" class="ssug__all" data-sall>${L('Показать все результаты', 'Барлық нәтижені көрсету')} ${icon('arrow')}</button>`
+        : `<div class="ssug__none">${bagMood('search')}<p>${L('Ничего не нашлось.<br>Попробуй «кофе» или «выпечка».', 'Ештеңе табылмады.<br>«Кофе» не «тоқаш» деп көр.')}</p></div>`;
+    }
+    sug.innerHTML = html;
+  }
+  // На компьютере подсказки — ровно под полем, на телефоне — на всю ширину шапки (buyer.css)
+  function placeSug() {
+    if (MOBILE.matches) { sug.style.left = ''; sug.style.width = ''; return; }
+    const r = sBox.getBoundingClientRect();
+    const t = topbar.getBoundingClientRect();
+    sug.style.left = `${r.left - t.left}px`;
+    sug.style.width = `${Math.max(r.width, 380)}px`;
+  }
+  let closeT;
+  function openSug() {
+    clearTimeout(closeT);
+    topbar.classList.add('is-searching');
+    setPH();
+    renderSug();
+    placeSug();
+    sug.hidden = false;
+  }
+  function closeSug() {
+    topbar.classList.remove('is-searching');
+    sug.hidden = true;
+    setPH();
+  }
+  const setQuery = (q) => { sInput.value = q; sInput.dispatchEvent(new Event('input', { bubbles: true })); };
+
+  sInput.addEventListener('focus', openSug);
+  sInput.addEventListener('input', () => { if (document.activeElement === sInput) { if (sug.hidden) openSug(); else renderSug(); } });
+  sInput.addEventListener('blur', () => { closeT = setTimeout(closeSug, 150); });
+  sInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') remember(sInput.value);
+    if (e.key === 'Escape') sInput.blur();
+  });
+  // Нажатие по подсказке не должно уводить фокус из поля раньше времени
+  sug.addEventListener('mousedown', (e) => e.preventDefault());
+  sug.addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    if (b.dataset.q != null) { setQuery(b.dataset.q); return; }
+    if (b.dataset.scat) {
+      setQuery('');
+      sInput.blur();
+      if (!$('[data-view="venues"]').hidden || !$('[data-view="list"]').hidden) setCategory(b.dataset.scat);
+      else { switchTab('list'); setCategory(b.dataset.scat); }
+      return;
+    }
+    if (b.dataset.vid) { remember(Store.venue(b.dataset.vid)?.name); sInput.blur(); openVenue(b.dataset.vid); return; }
+    if ('sall' in b.dataset) { remember(sInput.value); sInput.blur(); if (state.search) showResults(); }
+  });
+  const sX = sBox.querySelector('.search__x');
+  sX.addEventListener('mousedown', (e) => e.preventDefault());
+  sX.addEventListener('click', (e) => { e.preventDefault(); setQuery(''); sInput.focus(); });
+  window.addEventListener('resize', () => { if (!sug.hidden) placeSug(); });
+
   // ===== Витрина =====
   function matches(o) {
     const v = Store.venue(o.venueId);
