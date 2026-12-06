@@ -527,3 +527,21 @@ button.today__tg { padding: 0; border: 0; background: none; font: inherit; font-
   .buyer .vchips .chip.chip--line { flex: 0 0 auto; padding-left: 20px; padding-right: 20px; }
 }
 @media (prefers-reduced-motion: reduce) { .vcat, .vcat__img img { transition: none; } }
+
+/* Шапка вкладки «Заведения» */
+.vhead { display: grid; gap: 6px; margin: 6px 0 16px; }
+.vhead__row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.vhead .apptitle { margin: 0; }
+.vhead__n {
+  flex-shrink: 0; display: inline-flex; align-items: baseline; gap: 5px; padding: 7px 13px; border-radius: 999px;
+  background: var(--soft); color: var(--ink); font-size: 13px; font-weight: 600; white-space: nowrap;
+}
+.vhead__n b { font-size: 15px; font-weight: 800; color: var(--green); }
+.vhead__n:empty { display: none; }
+.vhead__sub { margin: 0; max-width: 44ch; font-size: 15px; line-height: 1.45; color: var(--muted); text-wrap: balance; }
+@media (min-width: 960px) {
+  .vhead { gap: 8px; margin: 28px 0 20px; }
+  .vhead__n { padding: 8px 16px; font-size: 14px; }
+  .vhead__n b { font-size: 17px; }
+  .vhead__sub { max-width: none; font-size: 16px; }
+}

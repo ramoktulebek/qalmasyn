@@ -72,6 +72,26 @@
     </svg>`;
   const emptyHTML = (mood, html) => `<div class="empty empty--art">${bagMood(mood)}<p>${html}</p></div>`;
 
+  // Шапка вкладки «Заведения»: заголовок и число заведений в одну строку, под ними — короткое ровное описание
+  (() => {
+    const view = $('[data-view="venues"]');
+    const h = view && view.querySelector('.apptitle');
+    const sub = view && view.querySelector('.appsub');
+    const cnt = $('#venues-count');
+    if (!h || !sub || !cnt) return;
+    const head = document.createElement('div');
+    head.className = 'vhead';
+    const row = document.createElement('div');
+    row.className = 'vhead__row';
+    h.replaceWith(head);
+    row.append(h, cnt);
+    cnt.className = 'vhead__n';
+    sub.className = 'vhead__sub';
+    sub.innerHTML = L('Пекарни, кофейни и кафе Актау — вечером отдают остатки дня со скидкой',
+      'Ақтаудың наубайханалары, кофеханалары мен кафелері — кешке күннің қалған тағамын жеңілдікпен береді');
+    head.append(row, sub);
+  })();
+
   // Статичные иконки в разметке: <span data-icon="search">
   $$('[data-icon]').forEach((el) => { el.outerHTML = icon(el.dataset.icon); });
 
@@ -686,8 +706,8 @@
 
     const venues = venuesOf(state.category);
     const nb = brandsOf(venues).length;
-    $('#venues-count').textContent = nb
-      ? L(`Сейчас: ${nb} ${plural(nb, ['заведение', 'заведения', 'заведений'])}.`, `Қазір: ${nb} мекеме.`) : '';
+    $('#venues-count').innerHTML = nb
+      ? `<b>${nb}</b> ${L(plural(nb, ['заведение', 'заведения', 'заведений']), 'мекеме')}` : '';
     $('#partners').innerHTML = venueListHTML(venues);
     $('#tg-all').innerHTML = tgHTML(null, { wide: true });
 
