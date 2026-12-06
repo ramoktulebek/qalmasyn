@@ -1,5 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
   <defs>
+    <filter id="hb" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.3"/></filter><filter id="sb" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.4"/></filter>
     <radialGradient id="sh"><stop offset="0" stop-color="#1b3b2b" stop-opacity=".32"/><stop offset="1" stop-color="#1b3b2b" stop-opacity="0"/></radialGradient>
     <linearGradient id="bowl" x1="0" x2="1" y1="0" y2=".35"><stop offset="0" stop-color="#a8d394"/><stop offset=".35" stop-color="#77ab62"/><stop offset=".8" stop-color="#4b7d3d"/><stop offset="1" stop-color="#3a6730"/></linearGradient>
     <radialGradient id="rice" cx="40%" cy="25%" r="80%"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#f6efe1"/><stop offset="1" stop-color="#dccfb6"/></radialGradient>
@@ -7,21 +8,18 @@
     <radialGradient id="yolk" cx="38%" cy="32%" r="70%"><stop offset="0" stop-color="#ffe08a"/><stop offset=".6" stop-color="#f5b23e"/><stop offset="1" stop-color="#d4861c"/></radialGradient>
     <radialGradient id="leaf" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#9fdc8f"/><stop offset=".6" stop-color="#4c9a52"/><stop offset="1" stop-color="#2c6534"/></radialGradient>
   </defs>
-  <ellipse cx="48" cy="82" rx="30" ry="5.5" fill="url(#sh)"/>
-  <g fill="none" stroke="#9fb7a0" stroke-width="2.6" stroke-linecap="round" opacity=".55">
-    <path d="M37 21c-2.5-3 2.5-5 0-8.5M48 19c-2.5-3 2.5-5 0-8.5M59 21c-2.5-3 2.5-5 0-8.5"/>
-  </g>
+  <ellipse cx="48" cy="80" rx="27" ry="3.8" fill="#1b3b2b" opacity=".36" filter="url(#sb)"/>
   <ellipse cx="48" cy="47" rx="33" ry="9" fill="#2f5a27"/>
-  <path d="M19 48c0-10 12.5-16.5 29-16.5S77 38 77 48z" fill="url(#rice)" stroke="#b8a888" stroke-opacity=".38" stroke-width="1.1" stroke-linejoin="round"/>
+  <path d="M19 48c0-10 12.5-16.5 29-16.5S77 38 77 48z" fill="url(#rice)"/>
   <path d="M23 45c2.2-7.6 9.6-11 16.2-8.2-3.2 6-9.7 9.3-16.2 8.2z" fill="url(#leaf)"/>
-  <path d="M27 41.5c3-2.4 6.5-3.6 10-3.6" stroke="#d5f2c8" stroke-width="1.2" fill="none" stroke-linecap="round" opacity=".7"/>
-  <circle cx="62" cy="39.5" r="6.8" fill="url(#tom)" stroke="#8a2412" stroke-opacity=".38" stroke-width="1.1" stroke-linejoin="round"/>
-  <ellipse cx="59.8" cy="37" rx="2.2" ry="1.3" fill="#fff" opacity=".6"/>
-  <ellipse cx="47.5" cy="37" rx="8.5" ry="6" fill="url(#rice)" stroke="#b8a888" stroke-opacity=".38" stroke-width="1.1" stroke-linejoin="round"/>
+  
+  <circle cx="62" cy="39.5" r="6.8" fill="url(#tom)"/>
+  <ellipse cx="59.8" cy="37" rx="2.2" ry="1.3" fill="#fff" opacity=".6" filter="url(#hb)"/>
+  <ellipse cx="47.5" cy="37" rx="8.5" ry="6" fill="url(#rice)"/>
   <circle cx="48.5" cy="37.2" r="3.5" fill="url(#yolk)"/>
-  <circle cx="47.4" cy="36" r="1" fill="#fff" opacity=".75"/>
-  <path d="M15 47h66c0 19-14.5 32.5-33 32.5S15 66 15 47z" fill="url(#bowl)" stroke="#2c5524" stroke-opacity=".38" stroke-width="1.1" stroke-linejoin="round"/>
-  <path d="M15 47a33 9 0 0 0 66 0" fill="none" stroke="#c9e8b6" stroke-width="2.2"/>
-  <path d="M22 55c3 9 10.5 15.5 20.5 17" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".45"/>
-  <path d="M38 79.2q10 2 20 0" fill="none" stroke="#2c5524" stroke-width="2" stroke-linecap="round" opacity=".5"/>
+  <circle cx="47.4" cy="36" r="1" fill="#fff" opacity=".7" filter="url(#hb)"/>
+  <path d="M15 47h66c0 19-14.5 32.5-33 32.5S15 66 15 47z" fill="url(#bowl)"/>
+  <path d="M15 47a33 9 0 0 0 66 0" fill="none" stroke="#c9e8b6" stroke-width="1.6" opacity=".8"/>
+  <path d="M22 55c3 9 10.5 15.5 20.5 17" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".4" filter="url(#hb)"/>
+  
 </svg>

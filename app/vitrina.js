@@ -110,7 +110,7 @@
               <div class="vt__awning"></div>
               <div class="vt__window${slogan ? ' has-slogan' : ''}">
                 ${photo ? `<img class="vt__photo" src="${esc(photo)}" alt="">`
-                  : `<span class="vt__decor">${st.decor.map((c) => `<img src="img/cats/${c}.svg?v=3" alt="">`).join('')}</span>`}
+                  : `<span class="vt__decor">${st.decor.map((c) => `<img src="img/cats/${c}.svg?v=4" alt="">`).join('')}</span>`}
                 ${slogan ? `<span class="vt__glass">${esc(slogan)}</span>` : ''}
               </div>
               <div class="vt__door"><span class="vt__open">${sign}</span></div>
